@@ -62,14 +62,14 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       {/* Hero */}
       <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.about.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight max-w-3xl">{d.about.title}</h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl">{d.about.intro}</p>
+        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight max-w-3xl text-balance">{d.about.title}</h1>
+        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">{d.about.intro}</p>
       </section>
 
       {/* Brand Story · 九鼎由来 */}
       <section className="py-20 lg:py-28 px-6 lg:px-14">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-4">{d.about.brandStory.kicker}</p>
-        <h2 className="text-3xl lg:text-5xl font-bold tracking-tight max-w-3xl mb-12 lg:mb-16">{d.about.brandStory.title}</h2>
+        <h2 className="text-3xl lg:text-5xl font-bold tracking-tight max-w-3xl mb-12 lg:mb-16 text-balance">{d.about.brandStory.title}</h2>
 
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Text column */}

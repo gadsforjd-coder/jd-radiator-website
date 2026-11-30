@@ -49,8 +49,8 @@ export default async function CasesPage({ params }: { params: Promise<{ lang: st
     <div className="py-24 px-6 lg:px-14">
       <div className="max-w-4xl mb-16">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.cases.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight">{d.cases.title}</h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7">{d.cases.intro}</p>
+        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">{d.cases.title}</h1>
+        <p className="text-xl text-gray-500 leading-relaxed mt-7 text-pretty">{d.cases.intro}</p>
       </div>
 
       {/* Landmark Projects */}
@@ -83,8 +83,8 @@ export default async function CasesPage({ params }: { params: Promise<{ lang: st
 
       {/* CTA */}
       <div className="bg-gray-50 p-12 text-center rounded-xl">
-        <h2 className="text-2xl lg:text-3xl font-bold tracking-tight mb-3">{d.cases.ctaTitle}</h2>
-        <p className="text-gray-500 text-lg mb-6 max-w-2xl mx-auto">{d.cases.ctaDesc}</p>
+        <h2 className="text-2xl lg:text-3xl font-bold tracking-tight mb-3 text-balance">{d.cases.ctaTitle}</h2>
+        <p className="text-gray-500 text-lg mb-6 max-w-2xl mx-auto text-pretty">{d.cases.ctaDesc}</p>
         <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="cases" className="inline-flex h-12 items-center px-6 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors">{d.nav.contact}</Link>
       </div>
     </div>

@@ -48,8 +48,8 @@ export default async function CollaboratePage({ params }: { params: Promise<{ la
 
       <div className="max-w-4xl mb-16">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{c.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight">{c.title}</h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl">{c.lead}</p>
+        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">{c.title}</h1>
+        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">{c.lead}</p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8 mb-20">

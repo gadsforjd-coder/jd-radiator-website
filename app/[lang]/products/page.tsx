@@ -64,7 +64,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         <div className="absolute inset-0 flex items-end px-6 lg:px-14 pb-8 lg:pb-12">
           <div className="max-w-4xl w-full">
             <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-4">{d.products.kicker}</p>
-            <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-white mb-6">{d.products.title}</h1>
+            <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-white mb-6 text-balance">{d.products.title}</h1>
             {/* Above-the-fold inquiry CTA — visible immediately on cold mobile.
                 Reuses existing contact dict strings so no new translation keys.
                 WhatsApp rotates to the visitor's assigned salesperson (SalesWaLink). */}

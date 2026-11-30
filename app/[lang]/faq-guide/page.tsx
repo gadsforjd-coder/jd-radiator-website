@@ -131,10 +131,10 @@ export default function FaqGuidePage() {
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">
           Knowledge Base
         </p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight max-w-3xl">
+        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight max-w-3xl text-balance">
           Steel Panel Radiator Buying &amp; Installation Guide
         </h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl">
+        <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">
           Practical answers on choosing, sizing, installing and maintaining steel
           panel radiators — from {SITE_NAME}, a family-run manufacturer since 2002.
         </p>

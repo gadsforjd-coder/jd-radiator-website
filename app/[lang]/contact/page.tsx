@@ -43,8 +43,8 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
     <div className="py-24 px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.contact.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight">{d.contact.title}</h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7">{d.contact.lead}</p>
+        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">{d.contact.title}</h1>
+        <p className="text-xl text-gray-500 leading-relaxed mt-7 text-pretty">{d.contact.lead}</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-12">

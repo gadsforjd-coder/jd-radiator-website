@@ -195,7 +195,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
           <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.products.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight">{d.products.title}</h2>
+          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.products.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -257,7 +257,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
           <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.applications.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight">{d.applications.title}</h2>
+          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.applications.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
@@ -294,7 +294,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
         <div className="max-w-4xl mb-14">
           <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.manufacturing.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight">{d.manufacturing.title}</h2>
+          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.manufacturing.title}</h2>
         </div>
         {/* Each manufacturing step shown with its own photo */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
@@ -401,7 +401,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="text-center mb-16">
             <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.whyChoose.kicker}</p>
-            <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight">{d.whyChoose.title}</h2>
+            <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance lg:whitespace-nowrap">{d.whyChoose.title}</h2>
           </div>
           <div className="space-y-0">
             {[
@@ -462,8 +462,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <img src="/assets/logo.png" alt="Jiuding" className="w-full max-w-[200px] brightness-0 invert" />
             <div>
               <p className="text-white/80 uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.contact.kicker}</p>
-              <h2 className="text-4xl lg:text-5xl font-black text-white tracking-tight">{d.contact.title}</h2>
-              <p className="text-white/80 leading-relaxed mt-4 mb-8">{d.contact.lead}</p>
+              <h2 className="text-4xl lg:text-5xl font-black text-white tracking-tight text-balance">{d.contact.title}</h2>
+              <p className="text-white/80 leading-relaxed mt-4 mb-8 text-pretty">{d.contact.lead}</p>
               <div className="flex gap-4 flex-wrap">
                 <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home" className="inline-flex h-14 items-center px-8 bg-white text-[var(--jd-orange)] font-extrabold rounded-sm hover:bg-orange-50 transition-all hover:shadow-[0_0_30px_rgba(255,255,255,0.35)]">{d.contact.email}</Link>
                 <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home_alt" className="inline-flex h-14 items-center px-8 border border-white/60 text-white font-extrabold rounded-sm hover:border-white hover:bg-white/10 transition-all">{d.contact.cta2}</Link>

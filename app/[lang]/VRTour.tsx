@@ -34,8 +34,8 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
     <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
       <div className="max-w-3xl mb-12">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{t.kicker}</p>
-        <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight">{t.title}</h2>
-        <p className="text-[#64748B] leading-relaxed mt-5 text-lg">{t.subtitle}</p>
+        <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance">{t.title}</h2>
+        <p className="text-[#64748B] leading-relaxed mt-5 text-lg text-pretty">{t.subtitle}</p>
       </div>
 
       {/* Cover card — click to open the immersive tour */}

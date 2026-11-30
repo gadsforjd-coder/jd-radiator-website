@@ -76,30 +76,35 @@ const TIMEZONES: Record<string, string> = {
 const BEIJING_OFFSET = 8; // UTC+8, no DST
 
 // i18n for the info-card labels
-const I18N: Record<string, { time: string; diff: string; temp: string; loading: string; sync: string; hint: string; pan: string; ahead: (n: number) => string; behind: (n: number) => string }> = {
+const I18N: Record<string, { time: string; diff: string; temp: string; loading: string; sync: string; hint: string; pan: string; zoomIn: string; zoomOut: string; ahead: (n: number) => string; behind: (n: number) => string }> = {
   zh: {
     time: "当地时间", diff: "距北京", temp: "当地气温", loading: "获取中…", sync: "与北京同步",
     hint: "点按或悬停任一国家板块，查看当地时间与气温", pan: "🖱 滚轮缩放 · 拖动平移",
+    zoomIn: "放大", zoomOut: "缩小",
     ahead: (n) => `早 ${n} 小时`, behind: (n) => `晚 ${n} 小时`,
   },
   en: {
     time: "Local time", diff: "vs Beijing", temp: "Temperature", loading: "loading…", sync: "same as Beijing",
     hint: "Tap or hover any country block for local time & weather", pan: "🖱 Scroll to zoom · drag to pan",
+    zoomIn: "Zoom in", zoomOut: "Zoom out",
     ahead: (n) => `+${n}h ahead`, behind: (n) => `−${n}h behind`,
   },
   ru: {
     time: "Местное время", diff: "к Пекину", temp: "Температура", loading: "загрузка…", sync: "как в Пекине",
     hint: "Нажмите или наведите на страну — местное время и погода", pan: "🖱 Колёсико — масштаб · перетащите — сдвиг",
+    zoomIn: "Приблизить", zoomOut: "Отдалить",
     ahead: (n) => `+${n} ч`, behind: (n) => `−${n} ч`,
   },
   es: {
     time: "Hora local", diff: "vs Pekín", temp: "Temperatura", loading: "cargando…", sync: "igual que Pekín",
     hint: "Toca o pasa el cursor sobre un país para ver la hora y el clima", pan: "🖱 Rueda para ampliar · arrastra para desplazar",
+    zoomIn: "Acercar", zoomOut: "Alejar",
     ahead: (n) => `+${n} h`, behind: (n) => `−${n} h`,
   },
   mn: {
     time: "Орон нутгийн цаг", diff: "Бээжингээс", temp: "Агаарын темп.", loading: "ачааллаж байна…", sync: "Бээжинтэй ижил",
     hint: "Улс дээр дарж эсвэл хулгана аваачиж цаг, цаг агаарыг харна уу", pan: "🖱 Дугуйгаар томруулж · чирж зөөнө",
+    zoomIn: "Томруулах", zoomOut: "Жижигрүүлэх",
     ahead: (n) => `+${n} ц`, behind: (n) => `−${n} ц`,
   },
 };
@@ -176,6 +181,9 @@ const MAX_ZOOM = 8;
 // prop) to avoid clipping the top edge. Users can still scroll to zoom IN.
 const INITIAL_CENTER: [number, number] = [18, 10];
 const INITIAL_ZOOM = 0.82;
+// Multiplicative step per click of the +/− zoom buttons (scroll/pinch keep
+// their own continuous d3 stepping; this only drives the overlaid buttons).
+const ZOOM_STEP = 1.6;
 
 // world-atlas topojson -> GeoJSON FeatureCollection (parsed once).
 const GEO_FEATURES = feature(
@@ -411,6 +419,35 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
     return { x: MAP_W / 2 - c[0] * INITIAL_ZOOM, y: MAP_H / 2 - c[1] * INITIAL_ZOOM, k: INITIAL_ZOOM };
   });
 
+  // Controlled view (geographic center + zoom) driving <ZoomableGroup>. Scroll /
+  // drag / pinch update it on gesture-end (onMoveEnd gives the geo coordinates),
+  // so it always mirrors where the user actually is; the +/− buttons then nudge
+  // ONLY the zoom from that live center. Driving ZoomableGroup with these props
+  // is what makes the buttons move the map (react-simple-maps re-applies the d3
+  // transform whenever center/zoom change vs its last committed position).
+  const [view, setView] = useState<{ center: [number, number]; zoom: number }>({
+    center: INITIAL_CENTER,
+    zoom: INITIAL_ZOOM,
+  });
+
+  // Step the zoom in/out around the CURRENT center. onMove is bypassed during a
+  // programmatic transform, so we also recompute the overlay `transform` here
+  // (same math react-simple-maps uses: translate = viewportCenter − k·centerPt).
+  const stepZoom = (dir: 1 | -1) => {
+    setView((v) => {
+      const nextZoom = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, dir === 1 ? v.zoom * ZOOM_STEP : v.zoom / ZOOM_STEP)
+      );
+      if (nextZoom === v.zoom) return v;
+      const c = baseProjection(v.center) as [number, number];
+      setTransform({ x: MAP_W / 2 - c[0] * nextZoom, y: MAP_H / 2 - c[1] * nextZoom, k: nextZoom });
+      return { center: v.center, zoom: nextZoom };
+    });
+  };
+  const atMaxZoom = view.zoom >= MAX_ZOOM - 1e-6;
+  const atMinZoom = view.zoom <= MIN_ZOOM + 1e-6;
+
   const hasFocus = activeRegion !== null || hoveredCode !== null;
   const t = I18N[lang] ?? I18N.en;
 
@@ -455,8 +492,8 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
       {/* Header */}
       <div className="max-w-4xl mb-10">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{kicker}</p>
-        <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight">{title}</h2>
-        <p className="mt-5 text-[#64748B] text-lg leading-relaxed max-w-2xl">{subtitle}</p>
+        <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{title}</h2>
+        <p className="mt-5 text-[#64748B] text-lg leading-relaxed max-w-2xl text-pretty">{subtitle}</p>
       </div>
 
       {/* Stat + interactive region pills */}
@@ -523,11 +560,18 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
             </defs>
 
             <ZoomableGroup
-              center={INITIAL_CENTER}
-              zoom={INITIAL_ZOOM}
+              center={view.center}
+              zoom={view.zoom}
               minZoom={MIN_ZOOM}
               maxZoom={MAX_ZOOM}
+              // Live transform for the HTML overlay cards (fires continuously on
+              // scroll/drag/pinch; bypassed during the programmatic button zoom,
+              // which updates `transform` itself in stepZoom).
               onMove={(pos) => setTransform({ x: pos.x, y: pos.y, k: pos.zoom })}
+              // Commit the gesture's resting center+zoom back into the controlled
+              // `view` so the +/− buttons step from where the user actually is
+              // (and so the button-disabled bounds reflect the live zoom).
+              onMoveEnd={(pos) => setView({ center: pos.coordinates as [number, number], zoom: pos.zoom })}
             >
               {/* Graticule (lat/long grid) */}
               <Graticule stroke="#8FB2D6" strokeWidth={0.55} strokeOpacity={0.5} />
@@ -614,13 +658,19 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
                 );
               })}
 
-              {/* Country name labels — on every block (nudged for dense EU cluster) */}
+              {/* Country labels — ISO-3166 alpha-2 CODES on the map (owner's call:
+                  full names overlapped in the dense EU / Central-Asia clusters).
+                  The label `code` is the same two-letter key used throughout this
+                  component. The FULL localized name shows on hover/tap via both
+                  the block's info-card (MapOverlays) AND a native SVG <title> here
+                  (so hovering the label itself surfaces the name too). The region
+                  list / legend below the map keeps full names unchanged. */}
               <g style={{ pointerEvents: "none" }}>
                 {COUNTRY_CODES.map((code) => {
                   const isHover = hoveredCode === code;
                   const inRegion = activeRegion !== null && CODE_TO_REGION[code] === activeRegion;
                   const dim = hasFocus && !isHover && !inRegion;
-                  const name = countries[code] ?? code;
+                  const fullName = countries[code] ?? code;
                   const labelCoord = LABEL_COORDS[code] ?? COORDS[code];
                   return (
                     <Marker key={`lbl-${code}`} coordinates={labelCoord}>
@@ -630,7 +680,7 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
                         opacity={dim ? 0.35 : 1}
                         style={{
                           fontFamily: "inherit",
-                          fontSize: isHover || inRegion ? 9.5 : 8,
+                          fontSize: isHover || inRegion ? 10.5 : 9,
                           fontWeight: 800,
                           fill: "#7C2D12",
                           paintOrder: "stroke",
@@ -640,7 +690,9 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
                           transition: "opacity 0.2s ease",
                         }}
                       >
-                        {name}
+                        {/* Native tooltip: full (localized) country name on hover */}
+                        <title>{fullName}</title>
+                        {code}
                       </text>
                     </Marker>
                   );
@@ -712,6 +764,30 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
           <p className="absolute top-3 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-[#1E293B]/65 text-white text-[11px] font-semibold px-3 py-1 pointer-events-none">
             {t.pan}
           </p>
+
+          {/* +/− zoom buttons (right-middle), additive to scroll/drag/pinch.
+              Each click steps zoom around the current center via stepZoom; the
+              button greys out + disables at the respective min/max bound. */}
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+            <button
+              type="button"
+              aria-label={t.zoomIn}
+              disabled={atMaxZoom}
+              onClick={() => stepZoom(1)}
+              className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/95 text-[#1E293B] text-xl font-bold leading-none shadow-[0_2px_10px_rgba(30,41,59,0.22)] border border-[#DCE6F0] transition hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              aria-label={t.zoomOut}
+              disabled={atMinZoom}
+              onClick={() => stepZoom(-1)}
+              className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/95 text-[#1E293B] text-xl font-bold leading-none shadow-[0_2px_10px_rgba(30,41,59,0.22)] border border-[#DCE6F0] transition hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              −
+            </button>
+          </div>
         </div>
       </div>
     </section>
