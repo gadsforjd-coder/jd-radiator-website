@@ -26,6 +26,14 @@ const SALES = [
     wa: "8613311319595",
     waLabel: "+86 133 1131 9595",
   },
+  {
+    name: "Steven",
+    emails: ["jd@jlsdsrq.com"],
+    tel: "+8618802231044",
+    telLabel: "+86 188 0223 1044",
+    wa: "8618802231044",
+    waLabel: "+86 188 0223 1044",
+  },
 ] as const;
 
 const OFFICE_TEL = "+862269189950";
