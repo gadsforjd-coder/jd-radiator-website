@@ -282,6 +282,8 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
 // response is readable — but we never let its failure fail the request, because
 // Feishu is the guaranteed channel).
 async function sendEmail(b: InquiryBody): Promise<boolean> {
+  const flagged = complianceHit(b.country, b.region);
+  const phoneOnly = !b.email && !!b.phone;
   try {
     const res = await fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_INBOX)}`,
@@ -305,7 +307,15 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
           region: b.region || "",
           postal_code: b.postal_code || "",
           message: b.message || "",
-          _subject: `官网询盘 / Website inquiry — ${b.name || b.email || ""}`,
+          // Carry the same compliance / phone-only cues as the Feishu card, so
+          // a reader working only from the email backup still sees them.
+          compliance: flagged
+            ? "⚠️ 合规核查 · 先报鲁总 (compliance review — notify Lu first)"
+            : "",
+          contact_type: phoneOnly ? "仅电话·无邮箱 (phone only, no email)" : "",
+          _subject: `${flagged ? "⚠️合规 " : ""}官网询盘 / Website inquiry — ${
+            b.name || b.email || b.phone || ""
+          }`,
           _template: "table",
           _captcha: "false",
           _cc: FORMSUBMIT_CC,
