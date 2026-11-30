@@ -25,7 +25,8 @@ const SALES = [
     tel: "+8613311319595",
     telLabel: "+86 133 1131 9595",
     wa: "8613311319595",
-    waLabel: "+86 133 1131 9595",    wechat: "wu13311319595",
+    waLabel: "+86 133 1131 9595",
+    wechat: "wu13311319595",
   },
   {
     name: "Steven",
