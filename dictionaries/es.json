@@ -375,7 +375,8 @@
     "formPostal": "Código postal (opcional)",
     "formDialCode": "Código",
     "formCountryRequired": "Seleccione su país.",
-    "formNoContact": "Indique un email o un número de teléfono."
+    "formNoContact": "Indique un email o un número de teléfono.",
+    "formDialRequired": "Introduzca el prefijo telefónico del país para su teléfono."
   },
   "footer": {
     "support": "SOPORTE",

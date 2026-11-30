@@ -91,6 +91,7 @@ export function ContactForm({
   // visitor on a different line can correct it. "" means unset.
   const [dialCode, setDialCode] = useState<string>(initialDialCode);
   const [countryError, setCountryError] = useState(false);
+  const [dialError, setDialError] = useState(false);
 
   function onCountryChange(c: Country | null) {
     setCountry(c);
@@ -99,7 +100,10 @@ export function ContactForm({
     // country is an explicit signal). "Other"/null leaves the dial code as-is.
     if (c) {
       const dc = dialCodeFor(c.code);
-      if (dc) setDialCode(dc);
+      if (dc) {
+        setDialCode(dc);
+        setDialError(false);
+      }
     }
   }
 
@@ -146,10 +150,15 @@ export function ContactForm({
       setStatus("nocontact");
       return;
     }
+    // When a phone is given, the dial code is required (so the number is dialable).
+    const dc = dialCode.replace(/[^\d]/g, "");
+    if (phone && !dc) {
+      setDialError(true);
+      return;
+    }
 
     const path = typeof window !== "undefined" ? window.location.pathname : "";
     const countryLabel = country.en; // store the canonical English name
-    const dc = dialCode.replace(/[^\d]/g, "");
     const text = {
       name: (raw.get("name") as string) || "",
       email,
@@ -242,6 +251,8 @@ export function ContactForm({
       setDocs([]);
       setCountry(null);
       setDialCode("");
+      setDialError(false);
+      setCountryError(false);
     } else {
       setStatus("error");
     }
@@ -306,13 +317,16 @@ export function ContactForm({
       {/* Phone with linked dial code (dial code required when phone filled) + company */}
       <div className="grid grid-cols-2 gap-5 mb-5">
         <div className="flex gap-2">
-          <div className="flex items-center rounded border border-gray-300 bg-white px-2 w-[86px] shrink-0">
+          <div className={`flex items-center rounded border bg-white px-2 w-[86px] shrink-0 ${dialError ? "border-red-500" : "border-gray-300"}`}>
             <span className="text-gray-500">+</span>
             <input
               name="dial_code"
               inputMode="numeric"
               value={dialCode}
-              onChange={(e) => setDialCode(e.target.value.replace(/[^\d]/g, ""))}
+              onChange={(e) => {
+                setDialCode(e.target.value.replace(/[^\d]/g, ""));
+                setDialError(false);
+              }}
               placeholder={t.formDialCode}
               aria-label={t.formDialCode}
               className="w-full p-2 bg-transparent outline-none"
@@ -322,6 +336,7 @@ export function ContactForm({
         </div>
         <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
       </div>
+      {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
 
       {/* Postal / ZIP (optional, IP-prefilled, editable) */}
       <input

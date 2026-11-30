@@ -375,7 +375,8 @@
     "formPostal": "Шуудангийн код (заавал биш)",
     "formDialCode": "Код",
     "formCountryRequired": "Улсаа сонгоно уу.",
-    "formNoContact": "Имэйл эсвэл утасны дугаараа оруулна уу."
+    "formNoContact": "Имэйл эсвэл утасны дугаараа оруулна уу.",
+    "formDialRequired": "Утасныхаа улсын кодыг оруулна уу."
   },
   "footer": {
     "support": "ДЭМЖЛЭГ",

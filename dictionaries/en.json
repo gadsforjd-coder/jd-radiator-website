@@ -375,7 +375,8 @@
     "formPostal": "Postal / ZIP code (optional)",
     "formDialCode": "Code",
     "formCountryRequired": "Please select your country.",
-    "formNoContact": "Please provide an email or a phone number."
+    "formNoContact": "Please provide an email or a phone number.",
+    "formDialRequired": "Enter the country dialing code for your phone."
   },
   "footer": {
     "support": "SUPPORT",

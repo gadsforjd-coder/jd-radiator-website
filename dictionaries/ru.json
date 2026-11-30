@@ -375,7 +375,8 @@
     "formPostal": "Почтовый индекс (необязательно)",
     "formDialCode": "Код",
     "formCountryRequired": "Пожалуйста, выберите страну.",
-    "formNoContact": "Укажите email или номер телефона."
+    "formNoContact": "Укажите email или номер телефона.",
+    "formDialRequired": "Укажите телефонный код страны к вашему номеру."
   },
   "footer": {
     "support": "ПОДДЕРЖКА",

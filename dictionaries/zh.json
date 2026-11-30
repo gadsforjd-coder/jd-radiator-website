@@ -354,7 +354,8 @@
     "formPostal": "邮政编码（选填）",
     "formDialCode": "区号",
     "formCountryRequired": "请选择您所在的国家/地区。",
-    "formNoContact": "请至少填写邮箱或电话其中之一。"
+    "formNoContact": "请至少填写邮箱或电话其中之一。",
+    "formDialRequired": "填写电话时请一并填写国家区号。"
   },
   "footer": {
     "support": "支持服务",
