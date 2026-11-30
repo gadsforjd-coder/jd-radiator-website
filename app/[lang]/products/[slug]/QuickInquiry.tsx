@@ -5,6 +5,8 @@ import Link from "next/link";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
+import CountryPicker from "@/components/CountryPicker";
+import { COUNTRIES, type Country } from "@/lib/countries";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -23,11 +25,17 @@ export default function QuickInquiry({
   locale,
   model,
   t,
+  countryDict,
+  initialCountryCode = null,
   location = "detail",
 }: {
   locale: Locale;
   model: string;
   t: Dictionary["contact"]["quickInquiry"];
+  // Minimal dict for the shared CountryPicker (search placeholder + "Other").
+  countryDict: { countrySearchPlaceholder: string; countryOther: string };
+  // IP-geo pre-selected country code (editable). Null = no pre-selection.
+  initialCountryCode?: string | null;
   // Where this form instance is rendered. Drives attribution so the
   // placements never merge: the products LISTING page (first screen, where paid
   // traffic actually lands) vs. a product DETAIL page vs. the HOMEPAGE hero
@@ -39,6 +47,12 @@ export default function QuickInquiry({
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [hint, setHint] = useState("");
+  const [country, setCountry] = useState<Country | null>(
+    initialCountryCode
+      ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
+      : null,
+  );
+  const [countryError, setCountryError] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,6 +62,12 @@ export default function QuickInquiry({
     // Honeypot: bots fill hidden fields, humans never do. Silently "succeed".
     if (raw.get("_gotcha")) {
       setStatus("success");
+      return;
+    }
+
+    // Country is required (the only field added to the quick form).
+    if (!country) {
+      setCountryError(true);
       return;
     }
 
@@ -61,6 +81,7 @@ export default function QuickInquiry({
       name: ((raw.get("name") as string) || "").trim(),
       email: isEmail ? contact : "",
       phone: isEmail ? "" : contact,
+      country: country.en, // canonical English country name
       message: ((raw.get("requirement") as string) || "").trim(),
       page: path,
       locale: path.split("/")[1] || locale,
@@ -73,6 +94,19 @@ export default function QuickInquiry({
     };
 
     setStatus("sending");
+
+    // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
+    // ONLY country (no email/phone — privacy).
+    try {
+      (
+        window as unknown as {
+          umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+        }
+      ).umami?.track("inquiry_attempt", {
+        country: country.en,
+        form_location: location,
+      });
+    } catch {}
 
     let captured = false;
     try {
@@ -105,6 +139,7 @@ export default function QuickInquiry({
       } catch {}
       setStatus("success");
       form.reset();
+      setCountry(null);
     } else {
       setStatus("error");
     }
@@ -143,6 +178,27 @@ export default function QuickInquiry({
           className="p-3 border border-gray-300 rounded w-full bg-white"
         />
       </div>
+
+      {/* Country — required, searchable, IP-preselected & editable. Kept minimal
+          (single added field) to protect mobile conversion. */}
+      <div className="mb-1">
+        <CountryPicker
+          value={country}
+          onChange={(c) => {
+            setCountry(c);
+            setCountryError(false);
+          }}
+          locale={locale}
+          dict={countryDict}
+          showFactor={false}
+          className={`w-full p-3 border rounded bg-white ${countryError ? "border-red-500" : "border-gray-300"}`}
+        />
+      </div>
+      {countryError && (
+        <p className="text-red-600 text-xs mb-2">{t.countryRequired}</p>
+      )}
+      <div className={countryError ? "" : "mb-3"} />
+
       <input
         name="requirement"
         placeholder={t.requirement}

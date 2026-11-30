@@ -434,7 +434,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section id="quick-inquiry" className="scroll-mt-24 py-24 px-6 lg:px-14 bg-white">
         <div className="max-w-2xl mx-auto">
           <p className="text-center text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-6">{d.contact.kicker}</p>
-          <QuickInquiry locale={locale} model="general" t={d.contact.quickInquiry} location="home" />
+          <QuickInquiry
+            locale={locale}
+            model="general"
+            t={d.contact.quickInquiry}
+            countryDict={{
+              countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+              countryOther: d.calculator.countryOther,
+            }}
+            location="home"
+          />
         </div>
       </section>
 

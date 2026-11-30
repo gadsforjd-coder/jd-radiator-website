@@ -29,6 +29,9 @@ type InquiryBody = {
   phone?: string;
   company?: string;
   country?: string;
+  region?: string; // province / state (optional)
+  postal_code?: string; // postal / ZIP code (optional)
+  dial_code?: string; // international dialing code, digits only (required when phone present)
   message?: string;
   page?: string;
   locale?: string;
@@ -36,6 +39,46 @@ type InquiryBody = {
   attachments?: string[]; // filenames only (files themselves go via email)
   _gotcha?: string; // honeypot: bots fill hidden fields; humans never do
 };
+
+// Compliance watch-list: when the inquiry's country/region matches any of these
+// (sanctions / high-risk trade regions), the Feishu alert flags the line so the
+// sales team routes it to Lu for a compliance check BEFORE quoting. Matching is
+// case-insensitive substring over the combined country + region text.
+const COMPLIANCE_TERMS = [
+  "united kingdom",
+  "uk",
+  "gb",
+  "英国",
+  "turkey",
+  "土耳其",
+  "crimea",
+  "克里米亚",
+  "donbas",
+  "donetsk",
+  "luhansk",
+  "顿巴斯",
+];
+
+function complianceHit(country?: string, region?: string): boolean {
+  const hay = `${country || ""} ${region || ""}`.toLowerCase();
+  // Word-ish boundary for the short codes "uk"/"gb" to avoid false positives
+  // inside other words; full names use plain substring.
+  return COMPLIANCE_TERMS.some((term) => {
+    if (term === "uk" || term === "gb") {
+      return new RegExp(`\\b${term}\\b`).test(hay);
+    }
+    return hay.includes(term);
+  });
+}
+
+// Compose the displayed phone: "+{dial_code} {phone}" when a dial code is
+// present, else just the raw phone. Digits-only guard on the dial code.
+function fmtPhone(b: InquiryBody): string {
+  const phone = (b.phone || "").trim();
+  if (!phone) return "";
+  const dc = (b.dial_code || "").replace(/[^\d]/g, "");
+  return dc ? `+${dc} ${phone}` : phone;
+}
 
 async function feishuToken(): Promise<string | null> {
   const appId = process.env.FEISHU_APP_ID;
@@ -57,10 +100,138 @@ async function feishuToken(): Promise<string | null> {
   }
 }
 
-async function sendFeishu(text: string): Promise<boolean> {
+// ── 落库先行 (persist-first) ──────────────────────────────────────────────
+// Lu's #1 requirement: the lead must land in a durable store (a Feishu Bitable
+// 台账) BEFORE any notification is attempted, so a lead is never lost even if
+// every notification channel fails. We create the record up front, then update
+// its 「通知是否送达」cell afterwards with the per-channel delivery results.
+//
+// Uses the same app-token (tenant_access_token) as the IM push. Requires two
+// env vars pointing at the Base + table. Either naming convention is accepted,
+// so whichever the operator sets works:
+//   FEISHU_BITABLE_APP_TOKEN  (or FEISHU_INQUIRY_BITABLE_APP_TOKEN) — Base app_token
+//   FEISHU_BITABLE_TABLE_ID   (or FEISHU_INQUIRY_BITABLE_TABLE_ID)  — target table id
+// plus the website's Feishu app having bitable write scope AND access to that
+// Base. If any of that is missing we log a NON-SECRET warning and return null —
+// the request still proceeds (notifications are attempted), but `bitable` will
+// be false in the response so the gap is visible.
+
+// Resolve the Base app_token / table_id from either env var name. Returns
+// [appToken, tableId], each possibly undefined when unconfigured.
+function bitableEnv(): [string | undefined, string | undefined] {
+  const appToken =
+    process.env.FEISHU_BITABLE_APP_TOKEN ||
+    process.env.FEISHU_INQUIRY_BITABLE_APP_TOKEN;
+  const tableId =
+    process.env.FEISHU_BITABLE_TABLE_ID ||
+    process.env.FEISHU_INQUIRY_BITABLE_TABLE_ID;
+  return [appToken, tableId];
+}
+
+type BitableFields = Record<string, string>;
+
+function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
+  return {
+    询盘ID: id,
+    "时间(UTC)": iso,
+    姓名: b.name || "",
+    邮箱: b.email || "",
+    电话: fmtPhone(b),
+    国家: b.country || "",
+    地区: b.region || "",
+    邮编: b.postal_code || "",
+    公司: b.company || "",
+    来源页: `${b.page || ""}${b.locale ? ` (${b.locale})` : ""}${
+      b.source ? ` [${b.source}]` : ""
+    }`.trim(),
+    留言: (b.message || "").trim(),
+    通知是否送达: "待发送",
+  };
+}
+
+// Create the 台账 record. Returns the new record_id on success, or null (the
+// lead is then only in the notification channels — surfaced via `bitable:false`).
+async function bitableCreate(
+  token: string,
+  fields: BitableFields,
+): Promise<string | null> {
+  const [appToken, tableId] = bitableEnv();
+  if (!appToken || !tableId) {
+    console.warn(
+      "[inquiry] Bitable not configured — lead not persisted to DB; relying on IM/email notifications (set FEISHU_BITABLE_APP_TOKEN + FEISHU_BITABLE_TABLE_ID to enable 落库)",
+    );
+    return null;
+  }
+  try {
+    const res = await fetch(
+      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ fields }),
+      },
+    );
+    const data = (await res.json()) as {
+      code?: number;
+      msg?: string;
+      data?: { record?: { record_id?: string } };
+    };
+    if (data.code !== 0) {
+      console.warn(
+        `[inquiry] Bitable 落库 create failed: code=${data.code} msg=${data.msg || ""}`,
+      );
+      return null;
+    }
+    return data.data?.record?.record_id ?? null;
+  } catch (e) {
+    console.warn(
+      `[inquiry] Bitable 落库 create error: ${(e as Error).message || "unknown"}`,
+    );
+    return null;
+  }
+}
+
+// After notifications run, write the delivery outcome back to the record's
+// 「通知是否送达」cell. Best-effort: a failure here never affects the response.
+async function bitableUpdateDelivery(
+  token: string,
+  recordId: string,
+  summary: string,
+): Promise<void> {
+  const [appToken, tableId] = bitableEnv();
+  if (!appToken || !tableId) return;
+  try {
+    await fetch(
+      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${recordId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ fields: { 通知是否送达: summary } }),
+      },
+    );
+  } catch (e) {
+    console.warn(
+      `[inquiry] Bitable delivery update error: ${(e as Error).message || "unknown"}`,
+    );
+  }
+}
+
+async function sendFeishu(
+  text: string,
+  prefetchedToken?: string | null,
+): Promise<boolean> {
   const chatId = process.env.FEISHU_INQUIRY_CHAT_ID;
   if (!chatId) return false;
-  const token = await feishuToken();
+  // Reuse the token already fetched for the 落库 step when available, so we only
+  // hit the auth endpoint once per request.
+  const token =
+    prefetchedToken !== undefined ? prefetchedToken : await feishuToken();
   if (!token) return false;
   try {
     const res = await fetch(
@@ -128,9 +299,11 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
         body: JSON.stringify({
           name: b.name || "",
           email: b.email || "",
-          phone: b.phone || "",
+          phone: fmtPhone(b),
           company: b.company || "",
           country: b.country || "",
+          region: b.region || "",
+          postal_code: b.postal_code || "",
           message: b.message || "",
           _subject: `官网询盘 / Website inquiry — ${b.name || b.email || ""}`,
           _template: "table",
@@ -156,16 +329,26 @@ function makeInquiryId(d: Date): string {
 
 function fmtAlert(b: InquiryBody, iso: string, id: string): string {
   const phoneOnly = !b.email && !!b.phone;
+  const phoneLine = fmtPhone(b);
+  // Country / region line, flagged when it hits the compliance watch-list.
+  const flagged = complianceHit(b.country, b.region);
+  const countryLine =
+    b.country || b.region
+      ? `${flagged ? "⚠️合规核查·先报鲁总 " : ""}国家: ${b.country || "未填"}${
+          b.region ? ` / ${b.region}` : ""
+        }`
+      : null;
   const lines = [
     "📨 官网新询盘 / New website inquiry",
     `询盘ID: ${id}`,
     phoneOnly ? "【仅电话·无邮箱】" : null,
     `时间: ${iso}`,
     b.name ? `姓名: ${b.name}` : null,
+    countryLine,
     b.email ? `邮箱: ${b.email}` : null,
-    b.phone ? `电话: ${b.phone}` : null,
+    phoneLine ? `电话: ${phoneLine}` : null,
+    `邮编: ${b.postal_code || "未填"}`,
     b.company ? `公司: ${b.company}` : null,
-    b.country ? `国家: ${b.country}` : null,
     b.page ? `来源页: ${b.page}${b.locale ? ` (${b.locale})` : ""}` : null,
     b.source ? `入口: ${b.source}` : null,
     b.attachments && b.attachments.length
@@ -200,26 +383,62 @@ export async function POST(request: Request) {
   const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const inquiryId = makeInquiryId(now);
 
-  // Feishu is the guaranteed capture; email is best-effort. Run every channel in
+  // ── 落库先行 (persist-FIRST) ──────────────────────────────────────────────
+  // Before any notification, write the FULL inquiry to the Feishu Bitable 台账.
+  // We reuse ONE tenant_access_token for both the Bitable write and the IM push
+  // so we authenticate once. If the token or the Base is unavailable the create
+  // returns null and we proceed — the lead still goes out via notifications, and
+  // `bitable:false` in the response makes the gap visible.
+  const token = await feishuToken();
+  let bitableRecordId: string | null = null;
+  if (token) {
+    bitableRecordId = await bitableCreate(
+      token,
+      bitableFields(b, iso, inquiryId),
+    );
+  } else {
+    console.warn(
+      "[inquiry] Bitable 落库 skipped: no tenant_access_token (FEISHU_APP_ID/SECRET missing or auth failed)",
+    );
+  }
+  const bitableOk = bitableRecordId !== null;
+
+  // Feishu IM is the real-time alert; email is best-effort. Run every channel in
   // parallel so no single slow/broken one delays the visitor's response. Two
   // Feishu paths for resilience: the app-token IM push AND a zero-config group
-  // custom-bot webhook — whichever is configured captures the lead.
+  // custom-bot webhook — whichever is configured notifies the team.
   const alert = fmtAlert(b, iso, inquiryId);
   const [feishuOk, webhookOk, emailOk] = await Promise.all([
-    sendFeishu(alert),
+    sendFeishu(alert, token),
     sendFeishuWebhook(alert),
     sendEmail(b),
   ]);
 
-  // The lead is "captured" if ANY durable channel accepted it. If all fail we
-  // tell the visitor so they can email directly.
-  const ok = feishuOk || webhookOk || emailOk;
+  // Write the delivery outcome back to the 台账 record (best-effort; never gates
+  // the response). Mirrors the ⚠️合规 flag so the台账 row is self-explanatory.
+  if (bitableRecordId && token) {
+    const flagged = complianceHit(b.country, b.region);
+    const summary =
+      `${flagged ? "⚠️合规核查 " : ""}` +
+      `飞书${feishuOk || webhookOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}`;
+    await bitableUpdateDelivery(token, bitableRecordId, summary);
+  }
+
+  // The lead is "captured" if it was persisted to the 台账 OR any notification
+  // channel accepted it. If EVERYTHING fails we tell the visitor so they can
+  // email directly.
+  const ok = bitableOk || feishuOk || webhookOk || emailOk;
   return Response.json(
     {
       ok,
       id: inquiryId,
       phoneOnly: !b.email && !!b.phone,
-      channels: { feishu: feishuOk, webhook: webhookOk, email: emailOk },
+      channels: {
+        bitable: bitableOk,
+        feishu: feishuOk,
+        webhook: webhookOk,
+        email: emailOk,
+      },
     },
     { status: ok ? 200 : 502 },
   );

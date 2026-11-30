@@ -8,7 +8,11 @@ const POPPED_KEY = "jd_contact_popped";
 
 // Sales contacts. `wa` is the WhatsApp number in wa.me format (digits only,
 // incl. country code); `tel` is the dial string.
-const SALES = [
+// Exported as the SINGLE source of truth for sales contacts, reused by the
+// contact page's right-hand info block (contact/page.tsx) so the two surfaces
+// never drift. The WhatsApp button renders only the "WhatsApp" label (no number)
+// but keeps the wa.me link — the contact page follows the same rule.
+export const SALES = [
   {
     name: "Lu Nan",
     // kevin@ removed from the public widget (Kathy 2026-11-30).
@@ -76,7 +80,7 @@ export type ContactWidgetStrings = {
 
 const iconCls = "w-4 h-4 shrink-0 text-[var(--jd-orange)]";
 
-function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechatLabel: string; copy: string; copied: string } }) {
+export function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechatLabel: string; copy: string; copied: string } }) {
   const [done, setDone] = useState(false);
   const copy = async () => {
     try {

@@ -12,12 +12,19 @@ export default function CountryPicker({
   locale,
   dict,
   className,
+  showFactor = true,
+  id,
 }: {
   value: Country | null;
   onChange: (c: Country | null) => void;
   locale: string;
   dict: Record<string, string>; // needs at least countrySearchPlaceholder + countryOther
   className?: string;
+  // The calculator/sizer show the climate sizing ×factor next to each country.
+  // Contact/quick inquiry forms use the same searchable picker purely to capture
+  // the country, so they pass showFactor={false} to hide the ×factor badges.
+  showFactor?: boolean;
+  id?: string; // optional input id, so a <label htmlFor> can target it
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -71,6 +78,7 @@ export default function CountryPicker({
   return (
     <div className="relative" ref={boxRef}>
       <input
+        id={id}
         type="text"
         role="combobox"
         aria-expanded={open}
@@ -110,7 +118,9 @@ export default function CountryPicker({
               } ${value?.code === c.code ? "font-semibold" : ""}`}
             >
               <span>{countryName(c, locale)}</span>
-              <span className="text-gray-400 text-xs whitespace-nowrap">×{c.factor.toFixed(2)}</span>
+              {showFactor && (
+                <span className="text-gray-400 text-xs whitespace-nowrap">×{c.factor.toFixed(2)}</span>
+              )}
             </li>
           ))}
           <li
@@ -126,7 +136,9 @@ export default function CountryPicker({
             } ${value === null ? "font-semibold" : ""}`}
           >
             <span>{dict.countryOther}</span>
-            <span className="text-gray-400 text-xs whitespace-nowrap">×{OTHER_FACTOR.toFixed(2)}</span>
+            {showFactor && (
+              <span className="text-gray-400 text-xs whitespace-nowrap">×{OTHER_FACTOR.toFixed(2)}</span>
+            )}
           </li>
         </ul>
       )}

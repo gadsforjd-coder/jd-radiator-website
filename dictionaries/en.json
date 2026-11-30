@@ -368,8 +368,14 @@
       "sending": "Sending…",
       "success": "Thank you! We'll reply within 24 hours.",
       "error": "Something went wrong — please email us directly.",
-      "full": "Need to attach drawings or documents? Full quote request →"
-    }
+      "full": "Need to attach drawings or documents? Full quote request →",
+      "countryRequired": "Please select your country."
+    },
+    "formRegion": "Region / State (optional)",
+    "formPostal": "Postal / ZIP code (optional)",
+    "formDialCode": "Code",
+    "formCountryRequired": "Please select your country.",
+    "formNoContact": "Please provide an email or a phone number."
   },
   "footer": {
     "support": "SUPPORT",

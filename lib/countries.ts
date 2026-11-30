@@ -94,6 +94,20 @@ export function countryName(c: Country, locale: string): string {
   return c.en; // en, mn, es
 }
 
+// Resolve an ISO-3166 alpha-2 country code (e.g. the "RU" / "GB" value from
+// Vercel's `x-vercel-ip-country` header) to one of our Country records, so the
+// contact/quick forms can pre-select the visitor's country. Case-insensitive.
+// "CN" maps to our "cnNorth" record (the only China entry we carry). Returns
+// null when we don't carry that country (the UI then falls back to no
+// pre-selection, which is fine — the field stays user-editable).
+export function countryByIso(iso: string | null | undefined): Country | null {
+  if (!iso) return null;
+  const code = iso.trim().toLowerCase();
+  if (!code) return null;
+  if (code === "cn") return COUNTRIES.find((c) => c.code === "cnNorth") ?? null;
+  return COUNTRIES.find((c) => c.code === code) ?? null;
+}
+
 // Case-insensitive substring match across zh / en / ru names, so a user can
 // type in any of the three languages regardless of the current page language.
 export function matchesCountry(c: Country, query: string): boolean {
