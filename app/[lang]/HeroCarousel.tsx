@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useAssignedSales } from "./useAssignedSales";
 
 type CTA = {
   label: string;
@@ -13,6 +14,11 @@ type CTA = {
   // When true, render as a real external anchor (target=_blank) instead of <Link>
   // — required for off-site links like WhatsApp under this Next config.
   external?: boolean;
+  // When true, this is the sales WhatsApp CTA: its href is resolved at runtime
+  // to the visitor's assigned salesperson (per-visitor rotation) and the umami
+  // event carries that person's name. SSR default = Lu Nan, so the cached hero
+  // markup is unchanged.
+  salesWa?: boolean;
   // Same-page fragment target (e.g. "#quick-inquiry"). When set, the CTA renders
   // as a plain in-page <a href="#…"> so the browser smooth-scrolls to the anchor
   // (html{scroll-behavior:smooth} in globals.css) instead of a Next route change
@@ -57,6 +63,8 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const count = slides.length;
+  // Assigned salesperson for any CTA flagged `salesWa` (per-visitor rotation).
+  const { sales } = useAssignedSales();
 
   const goTo = useCallback(
     (index: number) => setCurrent(((index % count) + count) % count),
@@ -156,7 +164,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   )}
                   {slide.cta2 && (
                     slide.cta2.external ? (
-                      <a href={slide.cta2.href} target="_blank" rel="noopener" tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</a>
+                      <a href={slide.cta2.salesWa ? `https://wa.me/${sales.wa}` : slide.cta2.href} target="_blank" rel="noopener" tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} data-umami-event-who={slide.cta2.salesWa ? sales.name : undefined} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</a>
                     ) : (
                       <Link href={slide.cta2.href} tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</Link>
                     )

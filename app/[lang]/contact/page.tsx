@@ -70,7 +70,9 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <h3 className="text-2xl font-bold mb-6">Jiuding Radiator</h3>
 
             {/* Sales team — single source of truth, shared with the floating
-                ContactWidget (SALES + WeChatRow). Lu Nan first, all expanded.
+                ContactWidget (SALES + WeChatRow). Per-visitor rotation: only the
+                visitor's assigned salesperson is shown (SalesContacts via
+                useAssignedSales), matching the widget/footer.
                 kevin@ is intentionally NOT shown here (Kathy 2026-11-30); the
                 backend still emails kevin@ unchanged. */}
             <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/70 mb-3">

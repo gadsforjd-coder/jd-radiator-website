@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
+import { useAssignedSales } from "../../useAssignedSales";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -47,6 +48,9 @@ export default function QuickInquiry({
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [hint, setHint] = useState("");
+  // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
+  // inquiry card/email records who the lead actually saw (per-visitor rotation).
+  const { sales } = useAssignedSales();
   const [country, setCountry] = useState<Country | null>(
     initialCountryCode
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
@@ -91,6 +95,7 @@ export default function QuickInquiry({
           : location === "home"
             ? "home_quick"
             : `product_quick:${model}`,
+      shown_sales: sales.name,
     };
 
     setStatus("sending");

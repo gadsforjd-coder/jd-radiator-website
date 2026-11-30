@@ -6,6 +6,7 @@ import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { dialCodeFor } from "@/lib/dial-codes";
+import { useAssignedSales } from "../useAssignedSales";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
 // REAL result). That route guarantees capture by pushing the lead to Feishu the
@@ -79,6 +80,9 @@ export function ContactForm({
   initialPostal?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
+  // inquiry card/email records who the lead actually saw (per-visitor rotation).
+  const { sales } = useAssignedSales();
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
   const [hint, setHint] = useState("");
@@ -173,6 +177,7 @@ export function ContactForm({
       page: path,
       locale: path.split("/")[1] || "",
       attachments: [...images, ...docs].map((f) => f.name),
+      shown_sales: sales.name,
     };
 
     setStatus("sending");
@@ -314,8 +319,11 @@ export function ContactForm({
       {countryError && <p className="text-red-600 text-xs mb-3">{t.formCountryRequired}</p>}
       <div className={countryError ? "" : "mb-5"} />
 
-      {/* Phone with linked dial code (dial code required when phone filled) + company */}
-      <div className="grid grid-cols-2 gap-5 mb-5">
+      {/* Phone with linked dial code (dial code required when phone filled) + company.
+          Stacks on mobile (grid-cols-1) so the phone field keeps full width beside
+          the 86px dial-code box — at 2 columns on a narrow phone the input was too
+          narrow and clipped the "Phone / WhatsApp" placeholder. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <div className="flex gap-2">
           <div className={`flex items-center rounded border bg-white px-2 w-[86px] shrink-0 ${dialError ? "border-red-500" : "border-gray-300"}`}>
             <span className="text-gray-500">+</span>
@@ -332,7 +340,10 @@ export function ContactForm({
               className="w-full p-2 bg-transparent outline-none"
             />
           </div>
-          <input name="phone" placeholder={t.formPhone} className="p-3 border border-gray-300 rounded w-full min-w-0" />
+          {/* flex-1 min-w-0 so the input fills the space beside the dial-code
+              box and the placeholder ("Phone / WhatsApp", long in RU/MN) isn't
+              clipped — a fixed/w-full width truncated it on narrow viewports. */}
+          <input name="phone" placeholder={t.formPhone} className="flex-1 min-w-0 p-3 border border-gray-300 rounded" />
         </div>
         <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
       </div>

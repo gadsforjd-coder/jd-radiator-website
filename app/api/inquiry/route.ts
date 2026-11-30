@@ -37,8 +37,24 @@ type InquiryBody = {
   locale?: string;
   source?: string; // which form/widget produced this (e.g. "product_quick")
   attachments?: string[]; // filenames only (files themselves go via email)
+  shown_sales?: string; // the salesperson this visitor saw (per-visitor rotation)
   _gotcha?: string; // honeypot: bots fill hidden fields; humans never do
 };
+
+// Per-visitor sales rotation: name by jd_sales cookie index (0|1|2). Mirrors the
+// SALES order in app/[lang]/ContactWidget.tsx. Used ONLY as a server-side
+// fallback when the form didn't submit `shown_sales` — the form value is primary.
+const SALES_NAMES = ["Lu Nan", "Jason", "Steven"] as const;
+
+// Read the shown salesperson: prefer the form-submitted value, else derive it
+// from the jd_sales cookie on the request (set by middleware). "" when unknown.
+function shownSales(b: InquiryBody, request: Request): string {
+  const fromForm = (b.shown_sales || "").trim();
+  if (fromForm) return fromForm;
+  const cookie = request.headers.get("cookie") || "";
+  const m = cookie.match(/(?:^|;\s*)jd_sales=([0-2])(?:;|$)/);
+  return m ? SALES_NAMES[Number(m[1])] : "";
+}
 
 // Compliance watch-list: when the inquiry's country/region matches any of these
 // (sanctions / high-risk trade regions), the Feishu alert flags the line so the
@@ -144,6 +160,9 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     来源页: `${b.page || ""}${b.locale ? ` (${b.locale})` : ""}${
       b.source ? ` [${b.source}]` : ""
     }`.trim(),
+    // NOTE: 展示销售 is intentionally NOT written to the Bitable 台账 — adding an
+    // unknown field to records/create would fail the whole 落库. It is surfaced
+    // in the Feishu card + email instead (see fmtAlert / sendEmail).
     留言: (b.message || "").trim(),
     通知是否送达: "待发送",
   };
@@ -313,6 +332,8 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
             ? "⚠️ 合规核查 · 先报鲁总 (compliance review — notify Lu first)"
             : "",
           contact_type: phoneOnly ? "仅电话·无邮箱 (phone only, no email)" : "",
+          // 展示销售 (shown sales): which salesperson this visitor actually saw.
+          shown_sales: b.shown_sales || "",
           _subject: `${flagged ? "⚠️合规 " : ""}官网询盘 / Website inquiry — ${
             b.name || b.email || b.phone || ""
           }`,
@@ -361,6 +382,7 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     b.company ? `公司: ${b.company}` : null,
     b.page ? `来源页: ${b.page}${b.locale ? ` (${b.locale})` : ""}` : null,
     b.source ? `入口: ${b.source}` : null,
+    b.shown_sales ? `展示销售: ${b.shown_sales}` : null,
     b.attachments && b.attachments.length
       ? `附件: ${b.attachments.length} 个（走邮件通道）`
       : null,
@@ -390,6 +412,11 @@ export async function POST(request: Request) {
   if (!b.email && !b.phone) {
     return Response.json({ ok: false, error: "no_contact" }, { status: 422 });
   }
+
+  // 展示销售: the salesperson this visitor saw (per-visitor rotation). Prefer the
+  // form-submitted value; fall back to the jd_sales cookie on the request. Pinned
+  // onto `b` so every downstream builder (Feishu card, email) sees it uniformly.
+  b.shown_sales = shownSales(b, request);
 
   const now = new Date();
   const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";

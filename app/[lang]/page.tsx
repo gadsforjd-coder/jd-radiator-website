@@ -101,10 +101,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   };
   const heroCta2: NonNullable<HeroSlide["cta2"]> = {
     label: d.hero.cta2,
+    // href is the SSR/crawler default (Lu Nan); `salesWa` makes HeroCarousel
+    // resolve it to the visitor's assigned salesperson at runtime (rotation).
     href: "https://wa.me/8617742252991",
     event: "hero_wa_click",
     eventSrc: "home_hero",
     external: true,
+    salesWa: true,
   };
 
   // Hero carousel slides. The original static hero is always present; extra
@@ -326,9 +329,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="relative py-28 px-6 lg:px-14 bg-white overflow-hidden">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[var(--jd-orange)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-20">
+          <div className="text-center max-w-5xl mx-auto mb-20">
             <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.oemSupport.kicker}</p>
-            <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight">{d.oemSupport.title}</h2>
+            {/* One line on desktop (lg:whitespace-nowrap); on mobile it wraps but
+                text-balance evens the lines so no single word is orphaned. The
+                md step keeps the longer translations (RU/MN) from overflowing
+                before the nowrap kicks in at lg. */}
+            <h2 className="text-4xl md:text-5xl lg:text-6xl lg:whitespace-nowrap text-balance font-black text-[#1E293B] leading-tight tracking-tight">{d.oemSupport.title}</h2>
           </div>
           {/* Horizontal process pipeline */}
           <div className="relative max-w-6xl mx-auto">

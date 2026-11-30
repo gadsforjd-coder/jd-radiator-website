@@ -5,6 +5,89 @@ import { antiBot } from "./lib/anti-bot";
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
+// Per-visitor sales rotation. Each visitor is assigned exactly ONE of the 3
+// salespeople (SALES index 0|1|2 in ContactWidget) and sees only that person on
+// every page/lang. The index is pinned in a client-readable cookie here so the
+// assignment is stable across the whole session and survives navigation.
+const SALES_COOKIE = "jd_sales";
+const SALES_COUNT = 3;
+
+// Crawler/bot UAs: these are FORCED to index 0 (Lu Nan) so the content a bot
+// (and therefore any cache/SEO snapshot) sees is always deterministic — it
+// never varies per IP. Case-insensitive substring match. Kept intentionally
+// broad; a false positive only pins a human to Lu Nan, which is harmless.
+const BOT_UA = [
+  "googlebot",
+  "bingbot",
+  "yandex",
+  "baidu",
+  "duckduckbot",
+  "applebot",
+  "facebookexternalhit",
+  "twitterbot",
+  "slurp",
+  "ahrefs",
+  "semrush",
+  "petalbot",
+  "bytespider",
+  "gptbot",
+  "bot",
+  "crawler",
+  "spider",
+];
+
+function isBotUA(ua: string): boolean {
+  const lower = ua.toLowerCase();
+  return BOT_UA.some((needle) => lower.includes(needle));
+}
+
+// The visitor's real IP, preferring Cloudflare's header (we sit behind CF),
+// then the standard proxy chain. Empty string when nothing is available.
+function visitorIp(request: NextRequest): string {
+  const cf = request.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+  return request.headers.get("x-real-ip")?.trim() ?? "";
+}
+
+// Small stable string hash (FNV-1a, 32-bit). Deterministic, no crypto needed —
+// we only need an even-ish spread into 0..2, so a fast integer hash is enough.
+function fnv1a(str: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0; // unsigned
+}
+
+// Resolve the sales index for this request: keep a valid existing cookie
+// (stickiness), else force index 0 for bots, else hash the visitor IP mod 3.
+function resolveSalesIndex(request: NextRequest): number {
+  const existing = request.cookies.get(SALES_COOKIE)?.value;
+  if (existing === "0" || existing === "1" || existing === "2") {
+    return Number(existing);
+  }
+  const ua = request.headers.get("user-agent") ?? "";
+  if (isBotUA(ua)) return 0;
+  const ip = visitorIp(request);
+  if (!ip) return 0; // no IP signal -> deterministic default
+  return fnv1a(ip) % SALES_COUNT;
+}
+
+// Attach the jd_sales cookie to a response (always set, so the whole response
+// is deterministic even for bots — path=/, 1-year, Lax, NOT httpOnly so the
+// client hook can read it).
+function setSalesCookie(res: NextResponse, index: number): void {
+  res.cookies.set(SALES_COOKIE, String(index), {
+    maxAge: COOKIE_MAX_AGE,
+    path: "/",
+    sameSite: "lax",
+    httpOnly: false,
+  });
+}
+
 // Visitor country (ISO 3166-1 alpha-2, from Vercel's `x-vercel-ip-country`
 // header) -> site locale. Anything not listed falls back to English.
 const COUNTRY_LOCALE: Record<string, Locale> = {
@@ -61,11 +144,16 @@ export function middleware(request: NextRequest) {
   const currentLocale = locales.find(
     (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`)
   );
+  // Sales-rotation index for this visitor (sticky cookie, bot-safe). Set on
+  // every page response below so the client hook always has a value to read.
+  const salesIndex = resolveSalesIndex(request);
+
   if (currentLocale) {
     const res = NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== currentLocale) {
       res.cookies.set(LOCALE_COOKIE, currentLocale, { maxAge: COOKIE_MAX_AGE, path: "/" });
     }
+    setSalesCookie(res, salesIndex);
     return res;
   }
 
@@ -74,6 +162,7 @@ export function middleware(request: NextRequest) {
   request.nextUrl.pathname = `/${locale}${pathname}`;
   const res = NextResponse.redirect(request.nextUrl);
   res.cookies.set(LOCALE_COOKIE, locale, { maxAge: COOKIE_MAX_AGE, path: "/" });
+  setSalesCookie(res, salesIndex);
   return res;
 }
 

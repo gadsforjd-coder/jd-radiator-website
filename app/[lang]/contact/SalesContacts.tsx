@@ -1,19 +1,25 @@
 "use client";
 
-import { SALES, WeChatRow, type ContactWidgetStrings } from "../ContactWidget";
+import { WeChatRow, type ContactWidgetStrings } from "../ContactWidget";
+import { useAssignedSales } from "../useAssignedSales";
 
-// Contact-page right-block sales list. REUSES the floating ContactWidget's SALES
+// Contact-page right-block sales card. REUSES the floating ContactWidget's SALES
 // data + WeChatRow copy component (single source of truth — no second list to
-// drift). Shows all 3 sales expanded, Lu Nan first (SALES order already starts
-// with Lu Nan). Each card: emails, phone, WhatsApp button (label only, NO number
-// — same rule the widget uses — but the wa.me link is preserved), WeChat-copy.
+// drift). Per-visitor rotation: shows ONLY the one salesperson assigned to this
+// visitor (same person the widget/footer show), via useAssignedSales — no list
+// of all 3, no fold-out to the others. Card: emails, phone, WhatsApp button
+// (label only, NO number — same rule the widget uses — but the wa.me link is
+// preserved), WeChat-copy.
 //
 // Styling is tuned for the orange gradient info panel (light text on orange),
 // distinct from the widget's white panel, but the data/behaviour are shared.
+// Rendering waits for `mounted` so the visitor never sees the SSR-default
+// person (Lu Nan) flash to their assigned one.
 export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
+  const { sales: p, mounted } = useAssignedSales();
+  if (!mounted) return <div className="space-y-4 min-h-[200px]" />;
   return (
     <div className="space-y-4">
-      {SALES.map((p) => (
         <div
           key={p.name}
           className="rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 p-4"
@@ -24,6 +30,9 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
             <a
               key={em}
               href={`mailto:${em}`}
+              data-umami-event="email_click"
+              data-umami-event-who={p.name}
+              data-umami-event-src="contact_page"
               className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors break-all"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
@@ -36,6 +45,9 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
 
           <a
             href={`tel:${p.tel}`}
+            data-umami-event="tel_click"
+            data-umami-event-who={p.name}
+            data-umami-event-src="contact_page"
             className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
@@ -66,7 +78,6 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
             {t.whatsappLabel}
           </a>
         </div>
-      ))}
     </div>
   );
 }

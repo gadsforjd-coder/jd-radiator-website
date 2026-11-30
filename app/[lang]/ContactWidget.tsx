@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { useAssignedSales } from "./useAssignedSales";
 
 const POPPED_KEY = "jd_contact_popped";
 
@@ -140,6 +141,10 @@ function track(event: string, data?: Record<string, string>) {
 export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetStrings }) {
   const [open, setOpen] = useState(false);
   const interacted = useRef(false);
+  // Per-visitor rotation: the widget shows ONLY the assigned salesperson. We
+  // wait for `mounted` before rendering the contact card so the visitor never
+  // sees Lu Nan (the SSR default) flash to their assigned person.
+  const { sales, mounted } = useAssignedSales();
 
   // Auto-popup once per browser session, 3s after load — unless the user
   // already toggled the widget manually before the timer fires.
@@ -206,8 +211,10 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
             {t.emailLabel}
           </p>
 
-          <div className="space-y-4">
-            {SALES.map((p) => (
+          <div className="space-y-4 min-h-[160px]">
+            {mounted && (() => {
+              const p = sales;
+              return (
               <div key={p.name} className="rounded-xl border border-[#F1E7DC] bg-[#FFFBF6] p-3.5">
                 <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{p.name}</p>
 
@@ -252,6 +259,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                   rel="noopener"
                   data-umami-event="wa_click"
                   data-umami-event-who={p.name}
+                  data-umami-event-src="widget"
                   className="mt-2 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-[13px] rounded-lg px-3 py-2 transition-colors"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
@@ -260,7 +268,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                   WhatsApp
                 </a>
               </div>
-            ))}
+              );
+            })()}
           </div>
 
           {/* Office line */}
