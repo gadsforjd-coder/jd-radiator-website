@@ -11,8 +11,8 @@ const POPPED_KEY = "jd_contact_popped";
 const SALES = [
   {
     name: "Lu Nan",
-    // Dual outward inboxes (Lu 2026-09-30): show both, kevin@ is 7×24 monitored.
-    emails: ["lunan@jdradiator.com", "kevin@jdradiator.com"],
+    // kevin@ removed from the public widget (Kathy 2026-11-30).
+    emails: ["lunan@jdradiator.com"],
     tel: "+8618612430813",
     telLabel: "+86 186 1243 0813",
     wa: "8617742252991",
