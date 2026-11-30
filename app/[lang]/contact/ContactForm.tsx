@@ -3,6 +3,9 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
+import CountryPicker from "@/components/CountryPicker";
+import { COUNTRIES, type Country } from "@/lib/countries";
+import { dialCodeFor } from "@/lib/dial-codes";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
 // REAL result). That route guarantees capture by pushing the lead to Feishu the
@@ -24,7 +27,7 @@ const MAX_DOCS = 3;
 const MAX_TOTAL_BYTES = 9.5 * 1024 * 1024;
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
-type Status = "idle" | "sending" | "error" | "toolarge" | "success";
+type Status = "idle" | "sending" | "error" | "toolarge" | "nocontact" | "success";
 
 // Resize/compress an image to a web-friendly JPEG to stay within the size cap.
 async function compressImage(file: File): Promise<File> {
@@ -58,11 +61,51 @@ function fmtSize(bytes: number) {
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function ContactForm({ t }: { t: Dictionary["contact"] }) {
+export function ContactForm({
+  t,
+  locale,
+  countryDict,
+  initialCountryCode = null,
+  initialDialCode = "",
+  initialPostal = "",
+}: {
+  t: Dictionary["contact"];
+  locale: string;
+  // Minimal dict for the shared CountryPicker (search placeholder + "Other").
+  countryDict: { countrySearchPlaceholder: string; countryOther: string };
+  // IP-geo pre-fill from the server (all user-editable).
+  initialCountryCode?: string | null;
+  initialDialCode?: string;
+  initialPostal?: string;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
   const [hint, setHint] = useState("");
+  const [country, setCountry] = useState<Country | null>(
+    initialCountryCode
+      ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
+      : null,
+  );
+  // dial_code is linked to the country but stays independently editable so a
+  // visitor on a different line can correct it. "" means unset.
+  const [dialCode, setDialCode] = useState<string>(initialDialCode);
+  const [countryError, setCountryError] = useState(false);
+  const [dialError, setDialError] = useState(false);
+
+  function onCountryChange(c: Country | null) {
+    setCountry(c);
+    setCountryError(false);
+    // Auto-fill the dial code from the chosen country (overwrites — selecting a
+    // country is an explicit signal). "Other"/null leaves the dial code as-is.
+    if (c) {
+      const dc = dialCodeFor(c.code);
+      if (dc) {
+        setDialCode(dc);
+        setDialError(false);
+      }
+    }
+  }
 
   async function onAddImages(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files ?? []);
@@ -93,13 +136,39 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
       return;
     }
 
+    const email = ((raw.get("email") as string) || "").trim();
+    const phone = ((raw.get("phone") as string) || "").trim();
+
+    // Country is required.
+    if (!country) {
+      setCountryError(true);
+      return;
+    }
+    // At least one contact channel (email OR phone) is required — email is no
+    // longer hard-required on its own.
+    if (!email && !phone) {
+      setStatus("nocontact");
+      return;
+    }
+    // When a phone is given, the dial code is required (so the number is dialable).
+    const dc = dialCode.replace(/[^\d]/g, "");
+    if (phone && !dc) {
+      setDialError(true);
+      return;
+    }
+
     const path = typeof window !== "undefined" ? window.location.pathname : "";
+    const countryLabel = country.en; // store the canonical English name
     const text = {
       name: (raw.get("name") as string) || "",
-      email: (raw.get("email") as string) || "",
-      phone: (raw.get("phone") as string) || "",
+      email,
+      phone,
+      // dial_code is required when phone is present (UI enforces, but guard here).
+      dial_code: phone ? dc : "",
       company: (raw.get("company") as string) || "",
-      country: (raw.get("country") as string) || "",
+      country: countryLabel,
+      region: ((raw.get("region") as string) || "").trim(),
+      postal_code: ((raw.get("postal_code") as string) || "").trim(),
       message: (raw.get("message") as string) || "",
       page: path,
       locale: path.split("/")[1] || "",
@@ -107,6 +176,20 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
     };
 
     setStatus("sending");
+
+    // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
+    // ONLY country/region (no email/phone — privacy). Lets us measure attempt →
+    // capture drop-off separately from the success-only "inquiry" event below.
+    try {
+      (
+        window as unknown as {
+          umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+        }
+      ).umami?.track("inquiry_attempt", {
+        country: countryLabel,
+        region: text.region || undefined,
+      });
+    } catch {}
 
     // PRIMARY: our server route. Same-origin, so we read the true result —
     // captured is only true when a durable channel (Feishu/email) accepted it.
@@ -129,9 +212,14 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
     // captured the lead above.
     if (images.length || docs.length) {
       const fd = new FormData();
-      (["name", "email", "phone", "company", "country", "message"] as const).forEach((k) =>
-        fd.append(k, (raw.get(k) as string) || ""),
-      );
+      fd.append("name", text.name);
+      fd.append("email", text.email);
+      fd.append("phone", text.dial_code ? `+${text.dial_code} ${text.phone}` : text.phone);
+      fd.append("company", text.company);
+      fd.append("country", text.country);
+      fd.append("region", text.region);
+      fd.append("postal_code", text.postal_code);
+      fd.append("message", text.message);
       fd.append("_subject", "官网询盘（含附件）/ Website inquiry (with files) — " + text.name);
       fd.append("_template", "table");
       fd.append("_captcha", "false");
@@ -161,6 +249,10 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
       form.reset();
       setImages([]);
       setDocs([]);
+      setCountry(null);
+      setDialCode("");
+      setDialError(false);
+      setCountryError(false);
     } else {
       setStatus("error");
     }
@@ -200,13 +292,59 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
     <form onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
       <div className="grid grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
-        <input name="email" type="email" placeholder={t.formEmail} required className="p-3 border border-gray-300 rounded w-full" />
+        {/* Email is no longer hard-required on its own — email OR phone suffices
+            (validated in onSubmit). */}
+        <input name="email" type="email" placeholder={t.formEmail} className="p-3 border border-gray-300 rounded w-full" />
       </div>
+
+      {/* Country (required, searchable, IP-preselected, editable) + region (optional) */}
+      <div className="grid grid-cols-2 gap-5 mb-1">
+        <div>
+          <CountryPicker
+            value={country}
+            onChange={onCountryChange}
+            locale={locale}
+            dict={countryDict}
+            showFactor={false}
+            className={`w-full p-3 border rounded bg-white ${countryError ? "border-red-500" : "border-gray-300"}`}
+          />
+        </div>
+        <input name="region" placeholder={t.formRegion} defaultValue="" className="p-3 border border-gray-300 rounded w-full h-[50px]" />
+      </div>
+      {countryError && <p className="text-red-600 text-xs mb-3">{t.formCountryRequired}</p>}
+      <div className={countryError ? "" : "mb-5"} />
+
+      {/* Phone with linked dial code (dial code required when phone filled) + company */}
       <div className="grid grid-cols-2 gap-5 mb-5">
-        <input name="phone" placeholder={t.formPhone} className="p-3 border border-gray-300 rounded w-full" />
+        <div className="flex gap-2">
+          <div className={`flex items-center rounded border bg-white px-2 w-[86px] shrink-0 ${dialError ? "border-red-500" : "border-gray-300"}`}>
+            <span className="text-gray-500">+</span>
+            <input
+              name="dial_code"
+              inputMode="numeric"
+              value={dialCode}
+              onChange={(e) => {
+                setDialCode(e.target.value.replace(/[^\d]/g, ""));
+                setDialError(false);
+              }}
+              placeholder={t.formDialCode}
+              aria-label={t.formDialCode}
+              className="w-full p-2 bg-transparent outline-none"
+            />
+          </div>
+          <input name="phone" placeholder={t.formPhone} className="p-3 border border-gray-300 rounded w-full min-w-0" />
+        </div>
         <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
       </div>
-      <input name="country" placeholder={t.formCountry} className="p-3 border border-gray-300 rounded w-full mb-5" />
+      {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
+
+      {/* Postal / ZIP (optional, IP-prefilled, editable) */}
+      <input
+        name="postal_code"
+        placeholder={t.formPostal}
+        defaultValue={initialPostal}
+        className="p-3 border border-gray-300 rounded w-full mb-5"
+      />
       <textarea name="message" placeholder={t.formMessage} rows={5} className="w-full p-3 border border-gray-300 rounded mb-5" />
 
       {/* Images */}
@@ -260,6 +398,7 @@ export function ContactForm({ t }: { t: Dictionary["contact"] }) {
         </p>
       )}
       {status === "toolarge" && <p className="text-red-600 text-sm mt-3 text-center">{t.formTooLarge}</p>}
+      {status === "nocontact" && <p className="text-red-600 text-sm mt-3 text-center">{t.formNoContact}</p>}
     </form>
   );
 }

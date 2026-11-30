@@ -368,8 +368,15 @@
       "sending": "Enviando…",
       "success": "¡Gracias! Responderemos en 24 horas.",
       "error": "Algo salió mal: escríbanos directamente.",
-      "full": "¿Necesita adjuntar planos o documentos? Formulario completo →"
-    }
+      "full": "¿Necesita adjuntar planos o documentos? Formulario completo →",
+      "countryRequired": "Seleccione su país."
+    },
+    "formRegion": "Región / provincia (opcional)",
+    "formPostal": "Código postal (opcional)",
+    "formDialCode": "Código",
+    "formCountryRequired": "Seleccione su país.",
+    "formNoContact": "Indique un email o un número de teléfono.",
+    "formDialRequired": "Introduzca el prefijo telefónico del país para su teléfono."
   },
   "footer": {
     "support": "SOPORTE",

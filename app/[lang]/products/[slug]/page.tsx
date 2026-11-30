@@ -210,7 +210,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               place (no page jump). The full attachment-capable form stays linked
               inside it and via the CTA below. */}
           <div className="mb-8">
-            <QuickInquiry locale={locale} model={product.model} t={d.contact.quickInquiry} />
+            <QuickInquiry
+              locale={locale}
+              model={product.model}
+              t={d.contact.quickInquiry}
+              countryDict={{
+                countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+                countryOther: d.calculator.countryOther,
+              }}
+            />
           </div>
 
           {description && (

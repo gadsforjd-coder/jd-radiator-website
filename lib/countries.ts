@@ -94,12 +94,129 @@ export function countryName(c: Country, locale: string): string {
   return c.en; // en, mn, es
 }
 
-// Case-insensitive substring match across zh / en / ru names, so a user can
-// type in any of the three languages regardless of the current page language.
+// Resolve an ISO-3166 alpha-2 country code (e.g. the "RU" / "GB" value from
+// Vercel's `x-vercel-ip-country` header) to one of our Country records, so the
+// contact/quick forms can pre-select the visitor's country. Case-insensitive.
+// "CN" maps to our "cnNorth" record (the only China entry we carry). Returns
+// null when we don't carry that country (the UI then falls back to no
+// pre-selection, which is fine — the field stays user-editable).
+export function countryByIso(iso: string | null | undefined): Country | null {
+  if (!iso) return null;
+  const code = iso.trim().toLowerCase();
+  if (!code) return null;
+  if (code === "cn") return COUNTRIES.find((c) => c.code === "cnNorth") ?? null;
+  return COUNTRIES.find((c) => c.code === code) ?? null;
+}
+
+// Extra searchable terms per country code, beyond the zh/en/ru names already
+// carried: the ISO code variants, common English alternates, and the local
+// Spanish / Mongolian names so a visitor on the es / mn pages can type the name
+// in their own language. Only entries that add value over zh/en/ru are listed.
+const COUNTRY_ALIASES: Record<string, string[]> = {
+  mn: ["mongolia", "монгол", "монгол улс"],
+  ru: ["russia", "russian federation", "rf", "rusia", "russie", "rossiya", "орос"],
+  kz: ["kazakhstan", "kazajistan", "казахстан"],
+  by: ["belarus", "bielorrusia"],
+  ua: ["ukraine", "ucrania"],
+  kg: ["kyrgyzstan", "kirguistan"],
+  uz: ["uzbekistan"],
+  fi: ["finland", "finlandia"],
+  no: ["norway", "noruega"],
+  se: ["sweden", "suecia"],
+  is: ["iceland", "islandia"],
+  ca: ["canada"],
+  ee: ["estonia"],
+  lv: ["latvia", "letonia"],
+  lt: ["lithuania", "lituania"],
+  cnNorth: ["china", "cn", "prc", "northern china", "хятад", "中国", "北方"],
+  pl: ["poland", "polonia"],
+  cz: ["czech republic", "czechia", "chequia"],
+  sk: ["slovakia", "eslovaquia"],
+  ro: ["romania", "rumania"],
+  hu: ["hungary", "hungria"],
+  bg: ["bulgaria"],
+  ge: ["georgia"],
+  am: ["armenia"],
+  az: ["azerbaijan", "azerbaiyan"],
+  md: ["moldova", "moldavia"],
+  de: ["germany", "deutschland", "alemania"],
+  gb: ["uk", "gb", "great britain", "britain", "england", "reino unido", "великобритания", "英格兰", "英"],
+  fr: ["france", "francia"],
+  nl: ["holland", "netherlands", "paises bajos"],
+  be: ["belgium", "belgica"],
+  at: ["austria"],
+  ch: ["switzerland", "suiza"],
+  dk: ["denmark", "dinamarca"],
+  us: ["usa", "us", "united states", "united states of america", "america", "estados unidos", "美利坚"],
+  jp: ["japan", "japon"],
+  kr: ["korea", "south korea", "republic of korea", "corea del sur", "韩"],
+  tr: ["turkey", "turkiye", "turquia"],
+  rs: ["serbia"],
+  hr: ["croatia", "croacia"],
+  si: ["slovenia", "eslovenia"],
+  lu: ["luxembourg", "luxemburgo"],
+  ie: ["ireland", "irlanda"],
+  it: ["italy", "italia"],
+  es: ["spain", "espana", "españa"],
+  pt: ["portugal"],
+  gr: ["greece", "grecia"],
+  ir: ["iran"],
+  iq: ["iraq"],
+};
+
+// Normalize for comparison: lowercase + strip diacritics (so "España" matches
+// "espana", "Türkiye" matches "turkiye"). Cyrillic / CJK pass through unchanged.
+function normalizeTerm(s: string): string {
+  return s.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
+}
+
+// Bounded Levenshtein edit distance, for "tolerate a letter or two typed wrong".
+// Early-outs when the length gap already exceeds our tolerance.
+function editDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > 2) return 3;
+  const dp = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let j = 1; j <= n; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= m; i++) {
+      const tmp = dp[i];
+      dp[i] = Math.min(
+        dp[i] + 1,
+        dp[i - 1] + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      prev = tmp;
+    }
+  }
+  return dp[m];
+}
+
+// Fuzzy, multilingual country match. Matches a substring of any name (zh / en /
+// ru / Spanish / Mongolian), the ISO code, or a common alias ("uk", "USA",
+// "Great Britain", "Россия", "España"), and tolerates one or two mistyped
+// letters on queries of 4+ characters. So "ing"→Kingdom, "uk"→United Kingdom,
+// "俄"/"Россия"→Russia, "Kazak"/"Kazakstan"→Kazakhstan all resolve.
 export function matchesCountry(c: Country, query: string): boolean {
-  const q = query.trim().toLowerCase();
+  const q = normalizeTerm(query);
   if (!q) return true;
-  return c.zh.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.ru.toLowerCase().includes(q);
+  const targets = [c.zh, c.en, c.ru, c.code, ...(COUNTRY_ALIASES[c.code] || [])].map(
+    normalizeTerm,
+  );
+  // 1) Substring match — covers partial names, codes, Cyrillic/CJK queries.
+  if (targets.some((t) => t.includes(q))) return true;
+  // 2) Typo tolerance — only for 4+ char queries, compared token-by-token so a
+  //    single mistyped word still matches (≤1 edit short, ≤2 for 7+ chars).
+  if (q.length >= 4) {
+    const tol = q.length >= 7 ? 2 : 1;
+    for (const t of targets) {
+      for (const tok of t.split(/\s+/)) {
+        if (tok.length >= 3 && editDistance(q, tok) <= tol) return true;
+      }
+    }
+  }
+  return false;
 }
 
 export { DISPLAY_LOCALES };

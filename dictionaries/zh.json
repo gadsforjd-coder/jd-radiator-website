@@ -347,8 +347,15 @@
       "sending": "提交中…",
       "success": "感谢您！我们将在 24 小时内回复。",
       "error": "提交失败，请直接邮件联系我们。",
-      "full": "需要附上图纸或文件？完整询盘表单 →"
-    }
+      "full": "需要附上图纸或文件？完整询盘表单 →",
+      "countryRequired": "请选择您所在的国家/地区。"
+    },
+    "formRegion": "省/州（选填）",
+    "formPostal": "邮政编码（选填）",
+    "formDialCode": "区号",
+    "formCountryRequired": "请选择您所在的国家/地区。",
+    "formNoContact": "请至少填写邮箱或电话其中之一。",
+    "formDialRequired": "填写电话时请一并填写国家区号。"
   },
   "footer": {
     "support": "支持服务",

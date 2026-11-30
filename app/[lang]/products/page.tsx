@@ -106,7 +106,16 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
           (no single product here); location="list" splits attribution from the
           detail-page form (Umami form_location=list + source=products_list_quick). */}
       <div id="quick-inquiry" className="scroll-mt-24 max-w-3xl mx-auto mb-14">
-        <QuickInquiry locale={locale} model="products-listing" t={d.contact.quickInquiry} location="list" />
+        <QuickInquiry
+          locale={locale}
+          model="products-listing"
+          t={d.contact.quickInquiry}
+          countryDict={{
+            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+            countryOther: d.calculator.countryOther,
+          }}
+          location="list"
+        />
       </div>
 
       {coldBottomTitle && (
