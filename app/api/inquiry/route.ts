@@ -368,7 +368,9 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     "留言:",
     (b.message || "(无留言)").trim(),
     "———",
-    "待办: @销售助理 请登记并通知鲁楠;24小时内无人认领,日报标「待跟进」。",
+    flagged
+      ? "待办: ⚠️ 命中合规观察区——@销售助理 先报鲁楠核查、暂不报价;请登记,24小时内无人认领日报标「待跟进」。"
+      : "待办: @销售助理 请登记并通知鲁楠;24小时内无人认领,日报标「待跟进」。",
   ].filter(Boolean);
   return lines.join("\n");
 }
