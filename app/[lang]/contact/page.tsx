@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { pageSeo } from "@/lib/seo";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
-import { countryByIso } from "@/lib/countries";
-import { dialCodeFor } from "@/lib/dial-codes";
 import { ContactForm } from "./ContactForm";
 import SalesContacts from "./SalesContacts";
 
@@ -37,15 +34,10 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   const locale = lang as Locale;
   const d = await getDictionary(locale);
 
-  // IP geo pre-fill (Vercel edge headers). Country → a Country record (for the
-  // searchable dropdown's initial value + the linked dial code); postal code →
-  // the optional 邮编 field. All user-editable on the client; absent headers
-  // (e.g. local dev) simply yield no pre-fill.
-  const h = await headers();
-  const geoCountry = countryByIso(h.get("x-vercel-ip-country"));
-  const initialCountryCode = geoCountry?.code ?? null;
-  const initialDialCode = geoCountry ? dialCodeFor(geoCountry.code) : "";
-  const initialPostal = h.get("x-vercel-ip-postal-code") || "";
+  // Per owner decision (2026-11-30): do NOT pre-fill country / dial code /
+  // postal from IP or language — all three start empty and the visitor selects
+  // / types them. Required validation is unchanged (name + country +
+  // email-or-phone, with dial code required when a phone is given).
 
   return (
     <div className="py-24 px-6 lg:px-14">
@@ -63,9 +55,6 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
             countryOther: d.calculator.countryOther,
           }}
-          initialCountryCode={initialCountryCode}
-          initialDialCode={initialDialCode}
-          initialPostal={initialPostal}
         />
 
         <div className="relative overflow-hidden bg-gradient-to-br from-[#F97316] via-[var(--jd-orange)] to-[var(--jd-orange-dark)] text-white p-8 lg:p-12 rounded-lg">
