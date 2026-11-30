@@ -17,6 +17,7 @@ const SALES = [
     telLabel: "+86 186 1243 0813",
     wa: "8617742252991",
     waLabel: "+86 177 4225 2991",
+    wechat: "Ln_sports_",
   },
   {
     name: "Jason",
@@ -24,7 +25,7 @@ const SALES = [
     tel: "+8613311319595",
     telLabel: "+86 133 1131 9595",
     wa: "8613311319595",
-    waLabel: "+86 133 1131 9595",
+    waLabel: "+86 133 1131 9595",    wechat: "wu13311319595",
   },
   {
     name: "Steven",
@@ -33,6 +34,7 @@ const SALES = [
     telLabel: "+86 188 0223 1044",
     wa: "8618802231044",
     waLabel: "+86 188 0223 1044",
+    wechat: "Steven-CN188",
   },
 ] as const;
 
@@ -62,6 +64,9 @@ export type ContactWidgetStrings = {
   emailLabel: string; // section header — "Sales team"
   phoneLabel: string;
   whatsappLabel: string;
+  wechatLabel: string;
+  copy: string;
+  copied: string;
   officeLabel: string;
   quoteButton: string;
   note: string;
@@ -69,6 +74,49 @@ export type ContactWidgetStrings = {
 };
 
 const iconCls = "w-4 h-4 shrink-0 text-[var(--jd-orange)]";
+
+function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechatLabel: string; copy: string; copied: string } }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(id);
+    } catch {
+      // Fallback for browsers/contexts without the async clipboard API.
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = id;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        return;
+      }
+    }
+    track("wechat_copy", { who });
+    setDone(true);
+    setTimeout(() => setDone(false), 2000);
+  };
+  return (
+    <div className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 text-[var(--jd-orange)]">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z" />
+      </svg>
+      <span>
+        {t.wechatLabel}: <span className="select-all">{id}</span>
+      </span>
+      <button
+        type="button"
+        onClick={copy}
+        className="ml-auto shrink-0 rounded-md border border-[#F1E7DC] bg-white px-2 py-0.5 text-[11px] font-bold text-[var(--jd-orange)] hover:bg-[#FFF3E6] transition-colors"
+      >
+        {done ? t.copied : t.copy}
+      </button>
+    </div>
+  );
+}
 
 // Fire a custom Umami event (safe no-op if the tracker script hasn't loaded).
 // Distinct event names per channel so each shows up separately in the Umami
@@ -184,6 +232,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                   <span>{p.telLabel}</span>
                   <span className="text-[11px] text-[var(--jd-muted)]">· {t.phoneLabel}</span>
                 </a>
+
+                {"wechat" in p && <WeChatRow id={p.wechat} who={p.name} t={t} />}
 
                 {/* WhatsApp is the only contact link that opens a new tab
                     (target=_blank). A JS onClick+track() can race the new-tab
