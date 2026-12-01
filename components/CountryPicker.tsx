@@ -7,6 +7,7 @@ import {
   searchCountries,
   PRIORITY_COUNTRIES,
   COUNTRIES_AZ,
+  COUNTRIES_AZ_NON_PRIORITY,
   type Country,
 } from "@/lib/countries";
 
@@ -15,11 +16,13 @@ import {
 // "Other" / none. Behaviour: prefix-first multilingual search, click select,
 // keyboard (Arrow/Enter/Escape), click-outside close.
 //
-// Dropdown layout (鲁总 2026-12-01):
+// Dropdown layout (鲁总 2026-12-01; refined 店小二 2026-12-01):
 //   • search box EMPTY  → a labeled "常用" (priority) group pinned at the top,
-//     then the full country list A–Z by English name, then "Other".
-//   • search box TYPED  → only the prefix-ranked matches (A–Z within rank),
-//     then "Other". The 常用 group is NOT mixed into search results.
+//     then the rest of the country list A–Z by English name (the 常用 ones are
+//     NOT repeated in A–Z), then "Other".
+//   • search box TYPED  → only the matches (1 char → English-name prefixes only;
+//     2+ chars → full prefix-first ranking). "Other" shows only if the query
+//     actually refers to "other"/"其他". The 常用 group is NOT mixed into results.
 export default function CountryPicker({
   value,
   onChange,
@@ -75,10 +78,21 @@ export default function CountryPicker({
   // rendered — keyboard navigation and the `active` index operate on this.
   const rows: Country[] = searching ? searchCountries(query) : COUNTRIES_AZ;
   // When the box is empty we render a 常用 group ABOVE the A–Z list; those rows
-  // come first in the flat list so arrow-key order matches the visual order.
+  // come first in the flat list so arrow-key order matches the visual order. The
+  // A–Z portion EXCLUDES the 常用 countries (COUNTRIES_AZ_NON_PRIORITY) so they
+  // are not shown twice — once pinned, once in A–Z (店小二 2026-12-01). Search is
+  // unaffected: searchCountries() still covers every country.
   const displayRows: Country[] = searching
     ? rows
-    : [...PRIORITY_COUNTRIES, ...COUNTRIES_AZ];
+    : [...PRIORITY_COUNTRIES, ...COUNTRIES_AZ_NON_PRIORITY];
+
+  // Whether to show the trailing "Other" catch-all row. Only when the box is
+  // empty (browse mode) OR the query genuinely refers to "other"/"其他" — never
+  // as permanent filler under real search results (店小二 2026-12-01). So typing
+  // "C" lists only C-countries, with no stray "Other" at the bottom.
+  const q = query.trim().toLowerCase();
+  const showOther =
+    !searching || "other".startsWith(q) || "其他".startsWith(query.trim());
 
   // ───────────────────────────────────────────────────────────────────────
   // [HIGH-PRIORITY — data integrity] Keep the SELECTED value and the DISPLAYED
@@ -113,8 +127,10 @@ export default function CountryPicker({
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    // Total rows = selectable countries + the trailing "Other" option.
-    const total = displayRows.length + 1;
+    // Total rows = selectable countries + the trailing "Other" option (only
+    // present when `showOther`).
+    const total = displayRows.length + (showOther ? 1 : 0);
+    if (total === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
@@ -127,7 +143,7 @@ export default function CountryPicker({
       if (!open) return;
       e.preventDefault();
       if (active < displayRows.length) select(displayRows[active]);
-      else select(null); // "Other"
+      else if (showOther) select(null); // "Other"
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -236,28 +252,36 @@ export default function CountryPicker({
                   className="border-t border-gray-100 my-1"
                 />
               )}
-              {/* Full list, A–Z by English name. Flat indices continue after the
-                  priority group so keyboard nav stays in visual order. */}
-              {COUNTRIES_AZ.map((c, i) => renderRow(c, PRIORITY_COUNTRIES.length + i))}
+              {/* Full list, A–Z by English name, EXCLUDING the 常用 countries
+                  (they are pinned above — no duplicates). Flat indices continue
+                  after the priority group so keyboard nav stays in visual order. */}
+              {COUNTRIES_AZ_NON_PRIORITY.map((c, i) =>
+                renderRow(c, PRIORITY_COUNTRIES.length + i),
+              )}
             </>
           )}
-          <li
-            role="option"
-            aria-selected={value === null}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              select(null);
-            }}
-            onMouseEnter={() => setActive(displayRows.length)}
-            className={`flex justify-between items-center gap-3 px-3 py-2 cursor-pointer text-sm border-t border-gray-100 ${
-              active === displayRows.length ? "bg-[#FFF7ED]" : ""
-            } ${value === null ? "font-semibold" : ""}`}
-          >
-            <span>{dict.countryOther}</span>
-            {showFactor && (
-              <span className="text-gray-400 text-xs whitespace-nowrap">×{OTHER_FACTOR.toFixed(2)}</span>
-            )}
-          </li>
+          {/* "Other" catch-all — only when browsing (empty box) or the query
+              genuinely refers to "other"/"其他", never as filler under real
+              search matches. */}
+          {showOther && (
+            <li
+              role="option"
+              aria-selected={value === null}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                select(null);
+              }}
+              onMouseEnter={() => setActive(displayRows.length)}
+              className={`flex justify-between items-center gap-3 px-3 py-2 cursor-pointer text-sm border-t border-gray-100 ${
+                active === displayRows.length ? "bg-[#FFF7ED]" : ""
+              } ${value === null ? "font-semibold" : ""}`}
+            >
+              <span>{dict.countryOther}</span>
+              {showFactor && (
+                <span className="text-gray-400 text-xs whitespace-nowrap">×{OTHER_FACTOR.toFixed(2)}</span>
+              )}
+            </li>
+          )}
         </ul>
       )}
     </div>

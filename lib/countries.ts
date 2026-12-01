@@ -41,7 +41,11 @@ export const COUNTRIES: Country[] = [
   { code: "lt", zh: "立陶宛", en: "Lithuania", ru: "Литва", factor: 1.1 },
 
   // 1.05 — cooler
-  { code: "cnNorth", zh: "中国北方", en: "Northern China", ru: "Северный Китай", factor: 1.05 },
+  // Display name is just "China" — a customer picking a country should not see
+  // a region label. The `cnNorth` code / +86 key stay internal; the 1.05 factor
+  // is tuned for northern China (Jiuding's domestic heating market), which is
+  // the only China record we carry. Aliases keep "china"/"中国" matching it.
+  { code: "cnNorth", zh: "中国", en: "China", ru: "Китай", factor: 1.05 },
   { code: "pl", zh: "波兰", en: "Poland", ru: "Польша", factor: 1.05 },
   { code: "cz", zh: "捷克", en: "Czechia", ru: "Чехия", factor: 1.05 },
   { code: "sk", zh: "斯洛伐克", en: "Slovakia", ru: "Словакия", factor: 1.05 },
@@ -242,10 +246,20 @@ export const PRIORITY_COUNTRIES: Country[] = PRIORITY_CODES.map(
   (code) => COUNTRIES.find((c) => c.code === code),
 ).filter((c): c is Country => Boolean(c));
 
-// The full list sorted A–Z by English name (locale-independent, stable). Used
-// as the main list below the pinned 常用 group when the search box is empty.
+// The full list sorted A–Z by English name (locale-independent, stable). This
+// is the complete searchable set; searchCountries() ranks over all of COUNTRIES.
 export const COUNTRIES_AZ: Country[] = [...COUNTRIES].sort((a, b) =>
   a.en.localeCompare(b.en, "en"),
+);
+
+// A–Z list with the 常用/priority countries removed, for the empty-state browse
+// list ONLY. The priority countries are already pinned in the labeled 常用 group
+// above, so showing them again in the A–Z list below is a duplicate (店小二
+// 2026-12-01). Search is unaffected — searchCountries() still covers ALL
+// countries, so typing "Russia"/"Belarus" still finds the priority ones.
+const PRIORITY_CODE_SET = new Set(PRIORITY_CODES);
+export const COUNTRIES_AZ_NON_PRIORITY: Country[] = COUNTRIES_AZ.filter(
+  (c) => !PRIORITY_CODE_SET.has(c.code),
 );
 
 // Match strength for a country against a query. Higher = better; 0 = no match.
@@ -285,17 +299,33 @@ function matchStrength(c: Country, q: string): number {
 // bounded edit-distance) is kept but ranked BELOW every direct hit, so a clean
 // prefix match is never buried under a fuzzy one. Returns [] for queries that
 // match nothing (the UI then shows only the "Other" row).
+//
+// Match breadth scales with query length (店小二 2026-12-01):
+//   • exactly 1 char  → ONLY English-NAME prefix matches (rank 4). A lone "C"
+//     then surfaces Canada/Croatia/Czechia and nothing else — no alias/code/
+//     substring leakage (Switzerland via "ch", United States via "usa", etc.).
+//   • 2+ chars        → full ranking (english prefix > alias prefix > localized/
+//     code prefix > substring > fuzzy), as before.
 export function searchCountries(query: string): Country[] {
   const q = normalizeTerm(query);
   if (!q) return COUNTRIES_AZ;
 
+  const singleChar = q.length === 1;
+
   const scored: { c: Country; rank: number }[] = [];
   for (const c of COUNTRIES) {
-    let rank = matchStrength(c, q);
-    // Fuzzy fallback: only when there is no direct hit AND the query is long
-    // enough to be a real (mistyped) word — never for 1–3 char queries, so a
-    // single letter can never fuzzy-match an unrelated country.
-    if (rank === 0 && q.length >= 4 && matchesCountry(c, q)) rank = 0.5;
+    let rank: number;
+    if (singleChar) {
+      // One letter: English-name prefix only, nothing else — keeps the list
+      // tight and relevant (only countries whose name begins with that letter).
+      rank = normalizeTerm(c.en).startsWith(q) ? 4 : 0;
+    } else {
+      rank = matchStrength(c, q);
+      // Fuzzy fallback: only when there is no direct hit AND the query is long
+      // enough to be a real (mistyped) word — never for 1–3 char queries, so a
+      // single letter can never fuzzy-match an unrelated country.
+      if (rank === 0 && q.length >= 4 && matchesCountry(c, q)) rank = 0.5;
+    }
     if (rank > 0) scored.push({ c, rank });
   }
 

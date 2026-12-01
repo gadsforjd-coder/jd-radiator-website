@@ -107,15 +107,37 @@ export function ContactForm({
     // Picking a country is the authoritative signal: clear any pending reverse
     // dial-code chooser so the two flows never fight each other.
     setDialCandidates([]);
-    // Auto-fill the dial code from the chosen country (overwrites — selecting a
-    // country is an explicit signal). "Other"/null leaves the dial code as-is.
     if (c) {
+      // Auto-fill the dial code from the chosen country (overwrites — selecting
+      // a country is an explicit signal).
       const dc = dialCodeFor(c.code);
       if (dc) {
         setDialCode(dc);
         setDialError(false);
       }
+    } else {
+      // Country cleared (the picker's editQuery→onChange(null) path, or an
+      // explicit clear): also clear the dial code so we never leave an orphan
+      // +code behind with no country (店小二 2026-12-01).
+      setDialCode("");
+      setDialError(false);
     }
+  }
+
+  // A reverse-lookup candidate pill was clicked: set the country and its
+  // canonical dial code (the normal forward flow), but KEEP the candidate row
+  // visible so the user can still switch to the other shared-code country — it
+  // is a chooser, not a hard lock (店小二 2026-12-01).
+  function onPickCandidate(c: Country) {
+    setCountry(c);
+    setCountryError(false);
+    const dc = dialCodeFor(c.code);
+    if (dc) {
+      setDialCode(dc);
+      setDialError(false);
+    }
+    // Intentionally does NOT clear dialCandidates — the pill row stays so the
+    // choice remains switchable.
   }
 
   // Forward: the user edits the dial-code box directly. We run the REVERSE
@@ -397,7 +419,7 @@ export function ContactForm({
             <button
               key={c.code}
               type="button"
-              onClick={() => onCountryChange(c)}
+              onClick={() => onPickCandidate(c)}
               className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
                 country?.code === c.code
                   ? "border-[var(--jd-red)] bg-[var(--jd-red)]/10 text-[var(--jd-red)] font-semibold"
