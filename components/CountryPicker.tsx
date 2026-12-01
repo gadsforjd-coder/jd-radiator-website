@@ -30,6 +30,11 @@ export default function CountryPicker({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const boxRef = useRef<HTMLDivElement | null>(null);
+  // True while an IME composition is in progress (mobile/keyboards that compose,
+  // e.g. autocorrect/suggestion bars). Without this guard the controlled `value`
+  // can be re-applied mid-composition and the IME re-commits the composing
+  // character, producing a trailing duplicate letter ("RussiaR", "UkraineC").
+  const composingRef = useRef(false);
 
   // Close the dropdown when clicking outside the combobox.
   useEffect(() => {
@@ -90,7 +95,24 @@ export default function CountryPicker({
           setOpen(true);
           setActive(0);
         }}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={(e) => {
+          // Composition finished — commit the final composed text once, so the
+          // controlled value matches the DOM without re-entering it mid-compose.
+          composingRef.current = false;
+          setQuery(e.currentTarget.value);
+          setOpen(true);
+          setActive(0);
+        }}
         onChange={(e) => {
+          // While the IME is composing, skip ALL state updates — any re-render
+          // re-applies the controlled `value` (the stale query) mid-composition,
+          // which makes the IME re-commit the last character (the duplicate
+          // letter: "RussiaR", "UkraineC"). `onCompositionEnd` commits the
+          // final composed text afterward.
+          if (composingRef.current) return;
           setQuery(e.target.value);
           setOpen(true);
           setActive(0);
