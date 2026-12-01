@@ -66,3 +66,19 @@ export function dialCodeFor(countryCode: string | null | undefined): string {
   if (!countryCode) return "";
   return DIAL_CODES[countryCode] ?? "";
 }
+
+// Reverse lookup: given a dial code (with or without a leading "+"/spaces),
+// return every country code that shares it. Multiple codes are common and are
+// NOT disambiguated here — e.g. "7" → ["ru","kz"], "1" → ["ca","us"]. The caller
+// decides: single hit → auto-select; multiple → let the user choose. Returns []
+// for an unknown/empty code. Results are ordered by DIAL_CODES declaration order
+// (stable), which happens to front the primary market (ru before kz, ca/us left
+// as-is) — callers that care about order can re-sort.
+export function countriesForDialCode(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const code = raw.replace(/[^\d]/g, ""); // strip "+", spaces, etc.
+  if (!code) return [];
+  return Object.entries(DIAL_CODES)
+    .filter(([, dc]) => dc === code)
+    .map(([cc]) => cc);
+}

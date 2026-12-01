@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
-import { COUNTRIES, type Country } from "@/lib/countries";
-import { dialCodeFor } from "@/lib/dial-codes";
+import { COUNTRIES, countryName, type Country } from "@/lib/countries";
+import { dialCodeFor, countriesForDialCode } from "@/lib/dial-codes";
 import { useAssignedSales } from "../useAssignedSales";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
@@ -96,10 +96,17 @@ export function ContactForm({
   const [dialCode, setDialCode] = useState<string>(initialDialCode);
   const [countryError, setCountryError] = useState(false);
   const [dialError, setDialError] = useState(false);
+  // Reverse dial-code → country candidates. When the user types a dial code that
+  // several countries share (+7 RU/KZ, +1 US/CA, +44, …) we DON'T hard-lock to
+  // one — we surface the candidates here for the user to pick. [] = no chooser.
+  const [dialCandidates, setDialCandidates] = useState<Country[]>([]);
 
   function onCountryChange(c: Country | null) {
     setCountry(c);
     setCountryError(false);
+    // Picking a country is the authoritative signal: clear any pending reverse
+    // dial-code chooser so the two flows never fight each other.
+    setDialCandidates([]);
     // Auto-fill the dial code from the chosen country (overwrites — selecting a
     // country is an explicit signal). "Other"/null leaves the dial code as-is.
     if (c) {
@@ -108,6 +115,39 @@ export function ContactForm({
         setDialCode(dc);
         setDialError(false);
       }
+    }
+  }
+
+  // Forward: the user edits the dial-code box directly. We run the REVERSE
+  // lookup so entering a code auto-selects its country (380 → Ukraine). For a
+  // code shared by several countries we present the candidates to choose from
+  // instead of hard-locking one — and we never overwrite an already-correct
+  // country selection (so the forward country→code flow isn't disturbed).
+  function onDialCodeChange(raw: string) {
+    const digits = raw.replace(/[^\d]/g, "");
+    setDialCode(digits);
+    setDialError(false);
+
+    const candidates = COUNTRIES.filter((c) =>
+      countriesForDialCode(digits).includes(c.code),
+    );
+    if (digits && candidates.length === 1) {
+      // Unambiguous → auto-select, unless already selected.
+      setDialCandidates([]);
+      if (country?.code !== candidates[0].code) {
+        setCountry(candidates[0]);
+        setCountryError(false);
+      }
+    } else if (digits && candidates.length > 1) {
+      // Ambiguous → offer the choice; don't change the selection yet unless the
+      // current selection is no longer one of the candidates.
+      setDialCandidates(candidates);
+      if (country && !candidates.some((c) => c.code === country.code)) {
+        setCountry(null);
+      }
+    } else {
+      // Unknown / empty code → no chooser; leave the country as the user left it.
+      setDialCandidates([]);
     }
   }
 
@@ -331,10 +371,7 @@ export function ContactForm({
               name="dial_code"
               inputMode="numeric"
               value={dialCode}
-              onChange={(e) => {
-                setDialCode(e.target.value.replace(/[^\d]/g, ""));
-                setDialError(false);
-              }}
+              onChange={(e) => onDialCodeChange(e.target.value)}
               placeholder={t.formDialCode}
               aria-label={t.formDialCode}
               className="w-full p-2 bg-transparent outline-none"
@@ -348,6 +385,30 @@ export function ContactForm({
         <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
       </div>
       {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
+
+      {/* Reverse dial-code chooser: a code shared by several countries (+7, +1,
+          +44, …) is ambiguous, so instead of guessing we let the user pick.
+          Selecting here runs the normal country flow (sets the country and its
+          canonical dial code). */}
+      {dialCandidates.length > 1 && (
+        <div className="-mt-3 mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-gray-500">+{dialCode}:</span>
+          {dialCandidates.map((c) => (
+            <button
+              key={c.code}
+              type="button"
+              onClick={() => onCountryChange(c)}
+              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
+                country?.code === c.code
+                  ? "border-[var(--jd-red)] bg-[var(--jd-red)]/10 text-[var(--jd-red)] font-semibold"
+                  : "border-gray-300 text-gray-700 hover:border-gray-500"
+              }`}
+            >
+              {countryName(c, locale)}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Postal / ZIP (optional, IP-prefilled, editable) */}
       <input

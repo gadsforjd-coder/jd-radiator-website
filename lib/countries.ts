@@ -219,4 +219,90 @@ export function matchesCountry(c: Country, query: string): boolean {
   return false;
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// Ranked search + grouped ordering (added 2026-12-01, 鲁总 feedback)
+// ─────────────────────────────────────────────────────────────────────────
+
+// "常用/priority" markets, pinned as a SEPARATE labeled group at the top of the
+// dropdown when the search box is empty. Order here is the display order of the
+// group (it is NOT re-sorted A–Z — these are curated by business importance).
+// Every code MUST exist in COUNTRIES.
+export const PRIORITY_CODES: string[] = [
+  "ru", // Russia
+  "kz", // Kazakhstan
+  "by", // Belarus
+  "ua", // Ukraine
+  "uz", // Uzbekistan
+  "kg", // Kyrgyzstan
+  "mn", // Mongolia
+];
+
+// The priority ("常用") countries, in curated order, for the pinned top group.
+export const PRIORITY_COUNTRIES: Country[] = PRIORITY_CODES.map(
+  (code) => COUNTRIES.find((c) => c.code === code),
+).filter((c): c is Country => Boolean(c));
+
+// The full list sorted A–Z by English name (locale-independent, stable). Used
+// as the main list below the pinned 常用 group when the search box is empty.
+export const COUNTRIES_AZ: Country[] = [...COUNTRIES].sort((a, b) =>
+  a.en.localeCompare(b.en, "en"),
+);
+
+// Match strength for a country against a query. Higher = better; 0 = no match.
+// Ranking (highest first):
+//   4  English name starts with the query (prefix)   → "S" surfaces Serbia…
+//   3  an English alias starts with the query        → "uk" → United Kingdom
+//   2  a zh/ru/alias/code name STARTS with the query  → "Рос" → Russia
+//   1  substring hit anywhere (incl. CJK/Cyrillic)    → "俄"/"ing"→Kingdom
+//   0  no direct hit (typo tolerance handled separately, ranks just below 1)
+// Prefix (4/3/2) always beats substring (1), so typing one letter surfaces the
+// countries whose NAME begins with that letter, not every substring coincidence
+// (this is why a lone "C" no longer wrongly pulls up Ukraine via "ucrania").
+function matchStrength(c: Country, q: string): number {
+  if (!q) return 0;
+  const en = normalizeTerm(c.en);
+  if (en.startsWith(q)) return 4;
+
+  const aliases = (COUNTRY_ALIASES[c.code] || []).map(normalizeTerm);
+  // An ASCII/Latin alias prefix (e.g. "uk", "usa") is nearly as strong as the
+  // English name prefix.
+  if (aliases.some((a) => /^[a-z]/.test(a) && a.startsWith(q))) return 3;
+
+  // Prefix on the localized names (zh/ru) or the ISO code / remaining aliases.
+  const otherNames = [c.zh, c.ru, c.code, ...aliases].map(normalizeTerm);
+  if (otherNames.some((t) => t.startsWith(q))) return 2;
+
+  // Substring anywhere — last resort, covers partial / CJK / Cyrillic queries.
+  const all = [en, ...otherNames];
+  if (all.some((t) => t.includes(q))) return 1;
+
+  return 0;
+}
+
+// Ranked, de-duplicated search result for the dropdown. Prefix matches rank
+// ABOVE substring matches; within the same rank, results are ordered A–Z by
+// English name so the list is stable and scannable. Typo tolerance (the old
+// bounded edit-distance) is kept but ranked BELOW every direct hit, so a clean
+// prefix match is never buried under a fuzzy one. Returns [] for queries that
+// match nothing (the UI then shows only the "Other" row).
+export function searchCountries(query: string): Country[] {
+  const q = normalizeTerm(query);
+  if (!q) return COUNTRIES_AZ;
+
+  const scored: { c: Country; rank: number }[] = [];
+  for (const c of COUNTRIES) {
+    let rank = matchStrength(c, q);
+    // Fuzzy fallback: only when there is no direct hit AND the query is long
+    // enough to be a real (mistyped) word — never for 1–3 char queries, so a
+    // single letter can never fuzzy-match an unrelated country.
+    if (rank === 0 && q.length >= 4 && matchesCountry(c, q)) rank = 0.5;
+    if (rank > 0) scored.push({ c, rank });
+  }
+
+  scored.sort(
+    (a, b) => b.rank - a.rank || a.c.en.localeCompare(b.c.en, "en"),
+  );
+  return scored.map((s) => s.c);
+}
+
 export { DISPLAY_LOCALES };
