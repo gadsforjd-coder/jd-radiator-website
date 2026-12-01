@@ -199,15 +199,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { title: d.products.designer, desc: d.products.designerDesc, href: `/${locale}/products#designer`, img: "/assets/ai-images/cat-designer.png", num: "01", featured: true },
-            { title: d.products.steel, desc: d.products.steelDesc, href: `/${locale}/products#panel`, img: "/assets/ai-images/cat-panel.png", num: "02", featured: false },
-            { title: d.products.towel, desc: d.products.towelDesc, href: `/${locale}/products#towel`, img: "/assets/products/jdwy-s/scene-1.jpg", num: "03", featured: false },
-            { title: d.products.oem, desc: d.products.oemDesc, href: `/${locale}/contact`, img: "/assets/ai-images/cat-column.png", num: "04", featured: false },
+            { title: d.products.designer, desc: d.products.designerDesc, href: `/${locale}/products#designer`, img: "/assets/ai-images/cat-designer.png", num: "01" },
+            { title: d.products.steel, desc: d.products.steelDesc, href: `/${locale}/products#panel`, img: "/assets/ai-images/cat-panel.png", num: "02" },
+            { title: d.products.towel, desc: d.products.towelDesc, href: `/${locale}/products#towel`, img: "/assets/products/jdwy-s/scene-1.jpg", num: "03" },
+            { title: d.products.oem, desc: d.products.oemDesc, href: `/${locale}/contact`, img: "/assets/ai-images/cat-column.png", num: "04" },
           ].map((p) => (
             <Link
               key={p.num}
               href={p.href}
-              className={`group relative flex flex-col overflow-hidden rounded-lg bg-white border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)] product-card-hover transition-all duration-500 ${p.featured ? "ring-1 ring-[var(--jd-red)]/40 shadow-[0_0_30px_rgba(234,88,12,0.15)]" : ""}`}
+              className="group relative flex flex-col overflow-hidden rounded-lg bg-white border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)] product-card-hover transition-all duration-500"
             >
               <div className="relative h-[260px] overflow-hidden bg-gradient-to-b from-[#FFF7ED] to-white">
                 <Image src={p.img} alt={p.title} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw" />
