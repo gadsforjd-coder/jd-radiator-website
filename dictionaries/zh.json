@@ -330,7 +330,7 @@
     "formCountry": "国家/地区",
     "formMessage": "项目详情、产品需求、数量……",
     "formSubmit": "发送询盘",
-    "formPhone": "电话 / WhatsApp",
+    "formPhone": "电话",
     "formImage": "上传图片 — 最多5张（可选）",
     "formDocs": "上传文档 — PDF / Word / Excel，最多3份（可选）",
     "formTooLarge": "文件总大小超过 10MB，请删除或压缩部分文件后再发送。",
