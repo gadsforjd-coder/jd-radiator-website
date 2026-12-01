@@ -6,7 +6,6 @@ import {
   countryName,
   searchCountries,
   PRIORITY_COUNTRIES,
-  COUNTRIES_AZ,
   COUNTRIES_AZ_NON_PRIORITY,
   type Country,
 } from "@/lib/countries";
@@ -16,13 +15,35 @@ import {
 // "Other" / none. Behaviour: prefix-first multilingual search, click select,
 // keyboard (Arrow/Enter/Escape), click-outside close.
 //
+// ── Input model (rewritten 2026-12-01, Lu/店小二 editability+IME round) ────────
+// ONE text state drives the input at all times. The old model swapped the
+// input's value source on open/close (`open ? query : countryName(value)`),
+// which had two fatal consequences:
+//   • focusing a committed field visually wiped it in one step (the "whole
+//     country vanishes on one backspace" / "can't delete it at all" reports —
+//     the display emptied but the committed value silently survived), and
+//   • IME composition was swallowed entirely: React force-reset the DOM to the
+//     other value source mid-composition, so mobile-keyboard input appeared
+//     frozen (Lu's phone-IME report) and committed duplicate letters before.
+// Now:
+//   • the input is controlled by `text` and NOTHING else; every onChange
+//     mirrors the DOM verbatim (composition included), so React never resets
+//     the field mid-composition — no freeze, no duplicate letters, and no
+//     composition-event special-casing is needed at all;
+//   • a committed country shows its name in the box and edits it char-by-char
+//     exactly like hand-typed text, IDENTICALLY for every source of selection
+//     (clicked, enter-locked, dial-code reverse lookup, IP preselect);
+//   • any real edit while a country is committed invalidates the selection
+//     (onChange(null)) — display and committed value can never diverge;
+//   • closing without a pick snaps the text back to the committed name (or
+//     empty), so a half-typed query never masquerades as a selection.
+//
 // Dropdown layout (鲁总 2026-12-01; refined 店小二 2026-12-01):
-//   • search box EMPTY  → a labeled "常用" (priority) group pinned at the top,
-//     then the rest of the country list A–Z by English name (the 常用 ones are
-//     NOT repeated in A–Z), then "Other".
-//   • search box TYPED  → only the matches (1 char → English-name prefixes only;
+//   • not editing → a labeled "常用" (priority) group pinned at the top, then
+//     the rest A–Z by English name (常用 NOT repeated), then "Other".
+//   • editing     → only the matches (1 char → English-name prefixes only;
 //     2+ chars → full prefix-first ranking). "Other" shows only if the query
-//     actually refers to "other"/"其他". The 常用 group is NOT mixed into results.
+//     actually refers to "other"/"其他". The 常用 group is NOT mixed in.
 export default function CountryPicker({
   value,
   onChange,
@@ -46,89 +67,104 @@ export default function CountryPicker({
   showFactor?: boolean;
   id?: string; // optional input id, so a <label htmlFor> can target it
 }) {
-  const [query, setQuery] = useState("");
+  // The single source of truth for what the <input> shows.
+  const [text, setText] = useState(value ? countryName(value, locale) : "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // Has the user edited the text since the box was focused / a pick was made?
+  // Decides browse mode (常用 + A–Z) vs. filtered search results.
+  const [edited, setEdited] = useState(false);
   const boxRef = useRef<HTMLDivElement | null>(null);
-  // True while an IME composition is in progress (mobile/keyboards that compose,
-  // e.g. autocorrect/suggestion bars). Without this guard the controlled `value`
-  // can be re-applied mid-composition and the IME re-commits the composing
-  // character, producing a trailing duplicate letter ("RussiaR", "UkraineC").
-  const composingRef = useRef(false);
+  const focusedRef = useRef(false);
+  const lastValueRef = useRef<Country | null>(value);
+
+  // Reflect EXTERNAL `value` changes into the text (dial-code reverse lookup,
+  // candidate pill, IP preselect, form reset). Two deliberate exceptions:
+  //   • our own invalidation while the user is typing (value→null, focused):
+  //     keep their text — resetting it would wipe the query mid-keystroke;
+  //   • value→null while focused for any reason: same.
+  useEffect(() => {
+    if (value === lastValueRef.current) return;
+    lastValueRef.current = value;
+    if (value) {
+      setText(countryName(value, locale));
+      setEdited(false);
+    } else if (!focusedRef.current) {
+      setText("");
+      setEdited(false);
+    }
+  }, [value, locale]);
 
   // Close the dropdown when clicking outside the combobox.
   useEffect(() => {
     if (!open) return;
     function onDown(e: MouseEvent) {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        closeAndSnap();
       }
     }
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, value, locale]);
 
-  // Is the user actively searching? (vs. the box being empty / just focused)
-  const searching = query.trim().length > 0;
+  // Close the dropdown and snap the text back to the committed truth: the
+  // committed country's name, or empty when nothing is committed. A half-typed
+  // query ("ukr") therefore never lingers to look like a selection (and the
+  // pre-rewrite behaviour of "blur without pick → box empty" is preserved).
+  function closeAndSnap() {
+    setOpen(false);
+    setEdited(false);
+    setText(value ? countryName(value, locale) : "");
+  }
+
+  const searching = edited && text.trim().length > 0;
 
   // Rows shown in the dropdown.
   //   searching  → prefix-ranked matches only (no 常用 group).
-  //   not search → labeled 常用 group header, then the A–Z list.
-  // `rows` is the FLAT list of selectable countries, in the exact order they are
-  // rendered — keyboard navigation and the `active` index operate on this.
-  const rows: Country[] = searching ? searchCountries(query) : COUNTRIES_AZ;
-  // When the box is empty we render a 常用 group ABOVE the A–Z list; those rows
-  // come first in the flat list so arrow-key order matches the visual order. The
-  // A–Z portion EXCLUDES the 常用 countries (COUNTRIES_AZ_NON_PRIORITY) so they
-  // are not shown twice — once pinned, once in A–Z (店小二 2026-12-01). Search is
-  // unaffected: searchCountries() still covers every country.
+  //   browse     → 常用 group pinned on top, then A–Z EXCLUDING the 常用 ones
+  //                (they are not shown twice — 店小二 2026-12-01). `displayRows`
+  //                is the FLAT selectable list in exact render order; keyboard
+  //                navigation and `active` operate on it.
   const displayRows: Country[] = searching
-    ? rows
+    ? searchCountries(text)
     : [...PRIORITY_COUNTRIES, ...COUNTRIES_AZ_NON_PRIORITY];
 
-  // Whether to show the trailing "Other" catch-all row. Only when the box is
-  // empty (browse mode) OR the query genuinely refers to "other"/"其他" — never
-  // as permanent filler under real search results (店小二 2026-12-01). So typing
-  // "C" lists only C-countries, with no stray "Other" at the bottom.
-  const q = query.trim().toLowerCase();
+  // Whether to show the trailing "Other" catch-all row. Only when browsing OR
+  // the query genuinely refers to "other"/"其他" — never as permanent filler
+  // under real search results (店小二 2026-12-01).
+  const q = text.trim().toLowerCase();
   const showOther =
-    !searching || "other".startsWith(q) || "其他".startsWith(query.trim());
+    !searching || "other".startsWith(q) || "其他".startsWith(text.trim());
 
-  // ───────────────────────────────────────────────────────────────────────
-  // [HIGH-PRIORITY — data integrity] Keep the SELECTED value and the DISPLAYED
-  // value from ever diverging.
-  //
-  // Root cause of the old desync: the picker only ever told the parent about a
-  // change on an explicit pick. So after selecting (say) Russia, if the user
-  // re-opened the box and cleared/edited the text, the field LOOKED empty but
-  // the parent's `value` was still Russia — the form could then submit a country
-  // the user did not pick.
-  //
-  // Fix: the moment the user edits the search text while a country is selected,
-  // we INVALIDATE that selection (onChange(null)). From then on nothing is
-  // committed until the user makes a REAL pick. Because the input shows `query`
-  // whenever it is non-empty (see `value=` below) and the committed value is
-  // null until a pick, what is shown and what is committed can never diverge.
-  // ───────────────────────────────────────────────────────────────────────
-  function editQuery(next: string) {
-    setQuery(next);
+  // The user edited the input (typing, backspace, IME — anything). Mirror the
+  // DOM into state verbatim and invalidate a committed selection: from here on
+  // nothing is committed until a REAL pick, so what is shown and what would be
+  // submitted can never diverge.
+  function editText(next: string) {
+    setText(next);
+    setEdited(true);
     setOpen(true);
     setActive(0);
-    // Any edit to the search text invalidates a previously-selected country, so
-    // a stale selection can never survive behind an edited/cleared field.
     if (value !== null) onChange(null);
   }
 
   function select(c: Country | null) {
     onChange(c);
-    setQuery("");
+    lastValueRef.current = c; // our own change — the sync effect need not react
+    setText(c ? countryName(c, locale) : "");
+    setEdited(false);
     setOpen(false);
     setActive(0);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    // Total rows = selectable countries + the trailing "Other" option (only
-    // present when `showOther`).
+    // An IME composition in progress owns the keyboard: Enter confirms the
+    // composed text and arrows move through IME candidates. Treating that
+    // Enter as a dropdown pick selected the first row — with a Chinese IME,
+    // typing "C" + Enter auto-locked Russia (珊 2026-12-01). keyCode 229 is
+    // the legacy "composition key" signal some browsers/IMEs send instead.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     const total = displayRows.length + (showOther ? 1 : 0);
     if (total === 0) return;
     if (e.key === "ArrowDown") {
@@ -145,17 +181,11 @@ export default function CountryPicker({
       if (active < displayRows.length) select(displayRows[active]);
       else if (showOther) select(null); // "Other"
     } else if (e.key === "Escape") {
-      setOpen(false);
+      closeAndSnap();
     }
   }
 
   const selectCls = className ?? "w-full p-3 border border-gray-300 rounded bg-white";
-
-  // Displayed text. While open we show whatever is in the search box; while
-  // closed we show the committed country's name (or empty). Because editQuery()
-  // nulls out a stale selection, an open+non-empty box never hides a different
-  // committed value — the two are always consistent.
-  const inputValue = open ? query : value ? countryName(value, locale) : "";
 
   // "常用" group header label, localized, with an inline fallback so callers that
   // only pass the two required dict keys still get a sensible header.
@@ -196,30 +226,22 @@ export default function CountryPicker({
         aria-expanded={open}
         aria-autocomplete="list"
         autoComplete="off"
-        value={inputValue}
+        value={text}
         placeholder={dict.countrySearchPlaceholder}
         onFocus={() => {
+          focusedRef.current = true;
           setOpen(true);
+          setEdited(false); // browse mode until they actually type
           setActive(0);
         }}
-        onCompositionStart={() => {
-          composingRef.current = true;
+        onBlur={() => {
+          // Row clicks preventDefault on mousedown, so focus never leaves the
+          // input for an in-dropdown pick — a blur here is a real focus exit
+          // (tab away / tap elsewhere): close and snap to the committed truth.
+          focusedRef.current = false;
+          closeAndSnap();
         }}
-        onCompositionEnd={(e) => {
-          // Composition finished — commit the final composed text once, so the
-          // controlled value matches the DOM without re-entering it mid-compose.
-          composingRef.current = false;
-          editQuery(e.currentTarget.value);
-        }}
-        onChange={(e) => {
-          // While the IME is composing, skip ALL state updates — any re-render
-          // re-applies the controlled `value` (the stale query) mid-composition,
-          // which makes the IME re-commit the last character (the duplicate
-          // letter: "RussiaR", "UkraineC"). `onCompositionEnd` commits the
-          // final composed text afterward.
-          if (composingRef.current) return;
-          editQuery(e.target.value);
-        }}
+        onChange={(e) => editText(e.target.value)}
         onKeyDown={onKeyDown}
         className={selectCls}
       />
@@ -230,7 +252,7 @@ export default function CountryPicker({
         >
           {searching ? (
             // Searching: flat, prefix-ranked matches (no 常用 group).
-            rows.map((c, i) => renderRow(c, i))
+            displayRows.map((c, i) => renderRow(c, i))
           ) : (
             <>
               {/* 常用 group — labeled and pinned at the top. */}
