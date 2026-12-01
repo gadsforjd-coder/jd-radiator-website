@@ -31,7 +31,7 @@ const organizationJsonLd = (locale: Locale) => ({
   logo: `${BASE_URL}/assets/logo.png`,
   foundingDate: "2002",
   description:
-    "Jiuding Radiator (JIUDING) — Tianjin Jiuding Yangguang HVAC Co., Ltd. — is a family-run manufacturer of steel panel radiators, along with steel column and designer radiators, established in 2002 in Tianjin, China. Products serve residential and commercial heating markets across Europe, Russia, and Central Asia. Manufacturing is EN 442 and GOST compliant.",
+    "Jiuding Radiator (JIUDING) — Tianjin Jiuding Yangguang HVAC Co., Ltd. — is a family-run manufacturer of steel panel radiators, along with steel column and designer radiators, established in 2002 in Tianjin, China. Products serve residential and commercial heating markets across Europe, Russia, and Central Asia. Manufacturing is EN 442 compliant.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "No.9, Wuwei Road, Economic Development Zone",

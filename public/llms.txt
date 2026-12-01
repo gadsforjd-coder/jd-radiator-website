@@ -15,7 +15,6 @@
 
 - CE — Declarations of Performance under the EU Construction Products Regulation, assessed to harmonised standard EN 442 by a notified body
 - ISO 9001:2015 (quality management) and ISO 14001:2015 (environmental management)
-- GOST — compliant for Russia and Central Asia markets
 - REACH — SVHC-compliant
 - Reaction-to-fire class A1 for CE-certified steel products
 

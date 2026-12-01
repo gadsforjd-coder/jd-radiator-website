@@ -34,27 +34,27 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
   en: {
     title: "Jiuding Radiator | Steel Radiator Manufacturer & OEM Partner",
     description:
-      "EN 442 and GOST compliant steel radiator manufacturer since 2002. Designer, column, panel radiators and heated towel rails. OEM/ODM for Europe, Russia and Central Asia. Get a quote today.",
+      "EN 442 compliant steel radiator manufacturer since 2002. Designer, column, panel radiators and heated towel rails. OEM/ODM for Europe, Russia and Central Asia. Get a quote today.",
   },
   zh: {
     title: "Jiuding Radiator | 钢制散热器制造商与OEM合作伙伴",
     description:
-      "2002年成立的钢制暖气片制造厂家,产品符合 EN 442 与 GOST 标准,涵盖设计款、柱式、板式散热器及电热毛巾架,面向欧洲、俄罗斯及中亚市场提供 OEM/ODM 代工,欢迎来询报价。",
+      "2002年成立的钢制暖气片制造厂家,产品符合 EN 442 标准,涵盖设计款、柱式、板式散热器及电热毛巾架,面向欧洲、俄罗斯及中亚市场提供 OEM/ODM 代工,欢迎来询报价。",
   },
   ru: {
     title: "Jiuding Radiator | Производитель стальных радиаторов и OEM-партнёр",
     description:
-      "Производитель стальных радиаторов с 2002 года, соответствие EN 442 и ГОСТ. Дизайнерские, колончатые, панельные радиаторы и полотенцесушители. OEM/ODM для Европы, России и Центральной Азии.",
+      "Производитель стальных радиаторов с 2002 года, соответствие EN 442. Дизайнерские, колончатые, панельные радиаторы и полотенцесушители. OEM/ODM для Европы, России и Центральной Азии.",
   },
   mn: {
     title: "Jiuding Radiator | Ган радиатор үйлдвэрлэгч ба OEM түнш",
     description:
-      "2002 оноос хойш EN 442 болон ГОСТ-д нийцсэн ган радиатор үйлдвэрлэгч. Дизайнер, баганат, хавтгай радиатор, алчуур хатаагч. Европ, Орос, Төв Азид OEM/ODM.",
+      "2002 оноос хойш EN 442-д нийцсэн ган радиатор үйлдвэрлэгч. Дизайнер, баганат, хавтгай радиатор, алчуур хатаагч. Европ, Орос, Төв Азид OEM/ODM.",
   },
   es: {
     title: "Jiuding Radiator | Fabricante de Radiadores de Acero y Socio OEM",
     description:
-      "Fabricante de radiadores de acero conforme con EN 442 y GOST desde 2002. Radiadores de diseño, columna, panel y toalleros calefactados. OEM/ODM para Europa, Rusia y Asia Central.",
+      "Fabricante de radiadores de acero conforme con EN 442 desde 2002. Radiadores de diseño, columna, panel y toalleros calefactados. OEM/ODM para Europa, Rusia y Asia Central.",
   },
 };
 
@@ -376,7 +376,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="text-center mb-8 px-6">
           <p className="text-[var(--jd-red)] uppercase tracking-[0.25em] font-extrabold text-xs mb-2">{d.certs.kicker}</p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {["CE", "EN 442", "GOST", "ISO 9001", "ISO 14001", `1.5× ${d.certs.pressure}`].map((c) => (
+            {["CE", "EN 442", "ISO 9001", "ISO 14001", `1.5× ${d.certs.pressure}`].map((c) => (
               <span key={c} className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#F1E7DC] text-[var(--jd-red)] font-black text-xs">{c}</span>
             ))}
           </div>
