@@ -100,6 +100,17 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://jdradiator.com/mn/trademarks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/trademarks"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/trademarks"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/trademarks"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/trademarks"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/trademarks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/trademarks"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://jdradiator.com/mn/faq</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/faq"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/faq"/>
@@ -558,6 +569,875 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/stalnye-panelnye-radiatory-vybor"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/stalnye-panelnye-radiatory-vybor"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/stalnye-panelnye-radiatory-vybor"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/first-order-chinese-radiator-manufacturer-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/first-order-chinese-radiator-manufacturer-guide"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/gost-certification-steel-radiators-russia-central-asia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/gost-certification-steel-radiators-russia-central-asia"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/protecting-steel-radiators-from-corrosion-water-quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/protecting-steel-radiators-from-corrosion-water-quality"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/sourcing-steel-radiators-residential-project-europe-central-asia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/sourcing-steel-radiators-residential-project-europe-central-asia"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/oem-odm-custom-radiator-sourcing-china</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/oem-odm-custom-radiator-sourcing-china"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/flushing-commissioning-steel-panel-radiator-system</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/flushing-commissioning-steel-panel-radiator-system"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-types-how-to-choose</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-types-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-types-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-types-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-types-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-types-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-types-how-to-choose"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-a-steel-panel-radiator-is-made</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-a-steel-panel-radiator-is-made"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-a-steel-panel-radiator-is-made"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-a-steel-panel-radiator-is-made"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-a-steel-panel-radiator-is-made"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-a-steel-panel-radiator-is-made"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-a-steel-panel-radiator-is-made"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/40hq-container-loading-steel-panel-radiators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/40hq-container-loading-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/40hq-container-loading-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/40hq-container-loading-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/40hq-container-loading-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/40hq-container-loading-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/40hq-container-loading-steel-panel-radiators"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/specifying-steel-panel-radiators-engineering-tenders</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/specifying-steel-panel-radiators-engineering-tenders"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/third-party-inspection-steel-panel-radiator-orders</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/third-party-inspection-steel-panel-radiator-orders"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/reading-declaration-of-performance-steel-panel-radiators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/reading-declaration-of-performance-steel-panel-radiators"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/retrofit-steel-panel-radiators-renovation-projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/retrofit-steel-panel-radiators-renovation-projects"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/incoterms-steel-radiator-imports-fob-cif-dap</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/incoterms-steel-radiator-imports-fob-cif-dap"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-valves-connections-specifying</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-valves-connections-specifying"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/storing-handling-steel-panel-radiators-site</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/storing-handling-steel-panel-radiators-site"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/storing-handling-steel-panel-radiators-site"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/storing-handling-steel-panel-radiators-site"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/storing-handling-steel-panel-radiators-site"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/storing-handling-steel-panel-radiators-site"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/storing-handling-steel-panel-radiators-site"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/who-issues-dop-steel-panel-radiators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/who-issues-dop-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/who-issues-dop-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/who-issues-dop-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/who-issues-dop-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/who-issues-dop-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/who-issues-dop-steel-panel-radiators"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/why-wall-above-radiator-turns-black-soot-staining</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/why-wall-above-radiator-turns-black-soot-staining"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/when-to-order-steel-panel-radiators-heating-season-calendar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/when-to-order-steel-panel-radiators-heating-season-calendar"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiators-district-heating-systems</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiators-district-heating-systems"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiators-district-heating-systems"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiators-district-heating-systems"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiators-district-heating-systems"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiators-district-heating-systems"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiators-district-heating-systems"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/what-ce-marking-means-steel-panel-radiators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/what-ce-marking-means-steel-panel-radiators"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/export-packaging-steel-panel-radiators-sea-rail</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/export-packaging-steel-panel-radiators-sea-rail"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/why-steel-panel-radiators-make-noise</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/why-steel-panel-radiators-make-noise"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/why-steel-panel-radiators-make-noise"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/why-steel-panel-radiators-make-noise"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/why-steel-panel-radiators-make-noise"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/why-steel-panel-radiators-make-noise"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/why-steel-panel-radiators-make-noise"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/vetting-radiator-manufacturers-at-trade-fairs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/vetting-radiator-manufacturers-at-trade-fairs"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/meet-jd-radiator-140th-canton-fair-2026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/meet-jd-radiator-140th-canton-fair-2026"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/questions-importers-ask-radiator-booth-answered</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/questions-importers-ask-radiator-booth-answered"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/questions-importers-ask-radiator-booth-answered"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/questions-importers-ask-radiator-booth-answered"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/questions-importers-ask-radiator-booth-answered"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/questions-importers-ask-radiator-booth-answered"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/questions-importers-ask-radiator-booth-answered"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/canton-fair-2026-phase-1-opening-day</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-1-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/canton-fair-2026-phase-1-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/canton-fair-2026-phase-1-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/canton-fair-2026-phase-1-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/canton-fair-2026-phase-1-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-1-opening-day"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/is-iso-9001-a-product-certification-radiator-buyers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/is-iso-9001-a-product-certification-radiator-buyers"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiators-heat-pumps-low-flow-temperatures"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/hydraulic-balancing-radiator-systems</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/hydraulic-balancing-radiator-systems"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/hydraulic-balancing-radiator-systems"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/hydraulic-balancing-radiator-systems"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/hydraulic-balancing-radiator-systems"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/hydraulic-balancing-radiator-systems"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/hydraulic-balancing-radiator-systems"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/canton-fair-2026-phase-2-opens-tomorrow</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-2-opens-tomorrow"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/canton-fair-2026-phase-2-opening-day</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-2-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/canton-fair-2026-phase-2-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/canton-fair-2026-phase-2-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/canton-fair-2026-phase-2-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/canton-fair-2026-phase-2-opening-day"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/canton-fair-2026-phase-2-opening-day"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-grade-coating-spec-panel-radiators-what-to-verify</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-grade-coating-spec-panel-radiators-what-to-verify"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/payment-terms-steel-panel-radiator-import-order</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/payment-terms-steel-panel-radiator-import-order"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/tianjin-steel-panel-radiator-manufacturer-how-to-verify"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-source-factory-engineering-tenders-qualification"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-warranty-what-it-covers-b2b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-warranty-what-it-covers-b2b"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/shipping-documents-steel-panel-radiator-import-order</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/shipping-documents-steel-panel-radiator-import-order"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/bleeding-air-steel-panel-radiators-trapped-air</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/bleeding-air-steel-panel-radiators-trapped-air"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/fire-classification-steel-panel-radiators-en-13501-a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/fire-classification-steel-panel-radiators-en-13501-a1"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/where-to-position-steel-panel-radiator</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/where-to-position-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/where-to-position-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/where-to-position-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/where-to-position-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/where-to-position-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/where-to-position-steel-panel-radiator"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-long-do-steel-panel-radiators-last-service-life</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-long-do-steel-panel-radiators-last-service-life"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/minimum-order-quantity-steel-panel-radiators-mixed-container</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/minimum-order-quantity-steel-panel-radiators-mixed-container"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/can-you-paint-a-steel-panel-radiator</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/can-you-paint-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/can-you-paint-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/can-you-paint-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/can-you-paint-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/can-you-paint-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/can-you-paint-a-steel-panel-radiator"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-radiator-top-brands-2026-buying-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-radiator-top-brands-2026-buying-guide"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-certifications-third-party-testing-manufacturer"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-vs-tubular-cast-iron-aluminum-radiators-choosing"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/do-thermostatic-radiator-valves-save-energy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/do-thermostatic-radiator-valves-save-energy"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/btu-vs-watts-radiator-heat-output-specifications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/btu-vs-watts-radiator-heat-output-specifications"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/are-steel-panel-radiators-too-hot-to-touch-surface-temperature"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-factory-tests-steel-panel-radiators-pressure-leak</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-factory-tests-steel-panel-radiators-pressure-leak"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-sizes-heights-lengths-how-to-choose"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-to-compare-quotes-steel-panel-radiator-suppliers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-to-compare-quotes-steel-panel-radiator-suppliers"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-to-fix-steel-panel-radiator-to-wall-brackets</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-to-fix-steel-panel-radiator-to-wall-brackets"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/do-radiator-covers-cabinets-reduce-heat-output</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/do-radiator-covers-cabinets-reduce-heat-output"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-much-water-does-a-steel-panel-radiator-hold-water-content"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/why-is-my-steel-panel-radiator-leaking-where-leaks-happen"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-color-finish-ral-powder-coat-options</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-color-finish-ral-powder-coat-options"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/can-you-cut-a-steel-panel-radiator-to-size</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/can-you-cut-a-steel-panel-radiator-to-size"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/old-house-radiator-retrofit-how-to-choose</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/old-house-radiator-retrofit-how-to-choose"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/one-pipe-vs-two-pipe-heating-systems-radiator-selection"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-or-towel-rail-bathroom-heating</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-or-towel-rail-bathroom-heating"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/eac-mark-tr-cu-steel-radiators-eaeu-what-it-means"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/lead-times-steel-panel-radiators-china-manufacturer</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/lead-times-steel-panel-radiators-china-manufacturer"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/steel-panel-radiator-working-pressure-bar-ratings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/steel-panel-radiator-working-pressure-bar-ratings"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/hs-code-steel-panel-radiators-import-duty-vat</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/hs-code-steel-panel-radiators-import-duty-vat"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-to-read-steel-panel-radiator-label-nameplate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-to-read-steel-panel-radiator-label-nameplate"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/how-to-judge-type-22-steel-panel-radiator-quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/how-to-judge-type-22-steel-panel-radiator-quality"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/frost-protection-steel-panel-radiators-cold-climate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/frost-protection-steel-panel-radiators-cold-climate"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/can-you-add-a-radiator-to-an-existing-heating-system</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/can-you-add-a-radiator-to-an-existing-heating-system"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/what-size-pipe-for-a-steel-panel-radiator</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/what-size-pipe-for-a-steel-panel-radiator"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/what-is-en-442-the-radiator-standard-explained</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/what-is-en-442-the-radiator-standard-explained"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/order-a-sample-steel-panel-radiator-before-full-order</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/order-a-sample-steel-panel-radiator-before-full-order"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/why-steel-panel-radiator-prices-change-steel-cost-season</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/why-steel-panel-radiator-prices-change-steel-cost-season"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/flow-return-temperature-steel-panel-radiator-what-to-set</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/flow-return-temperature-steel-panel-radiator-what-to-set"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/ask-factory-domestic-test-report-steel-radiator-gb-cma-cnas"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/certificate-of-origin-steel-panel-radiators-tianjin-china</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/certificate-of-origin-steel-panel-radiators-tianjin-china"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/replace-single-steel-panel-radiator-same-size-connections</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/replace-single-steel-panel-radiator-same-size-connections"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jdradiator.com/mn/blog/iso-14001-radiator-factory-what-it-tells-buyers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jdradiator.com/en/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://jdradiator.com/ru/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
+    <xhtml:link rel="alternate" hreflang="mn" href="https://jdradiator.com/mn/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jdradiator.com/es/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://jdradiator.com/zh/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jdradiator.com/en/blog/iso-14001-radiator-factory-what-it-tells-buyers"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

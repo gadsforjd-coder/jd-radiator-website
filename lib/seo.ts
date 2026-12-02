@@ -223,6 +223,33 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
         "Preguntas frecuentes sobre los radiadores Jiuding: certificaciones, servicios OEM/ODM, MOQ, mercados de exportación, plazos y alianzas con distribuidores.",
     },
   },
+  trademarks: {
+    en: {
+      title: "Trademarks & Brand — Official Notice",
+      description:
+        "Official notice from Tianjin Jiuding Yangguang HVAC Co., Ltd.: registered trademarks with registration numbers, the JIUDING brand name, how to identify genuine Jiuding radiators, and how to verify or report.",
+    },
+    zh: {
+      title: "商标与品牌 — 官方说明",
+      description:
+        "天津市九鼎阳光暖通有限公司官方说明：注册商标清单与注册号、JIUDING 品牌标识说明、正品辨别要点，以及商标核实与线索反馈渠道。",
+    },
+    ru: {
+      title: "Товарные знаки и бренд — официальное заявление",
+      description:
+        "Официальное заявление Tianjin Jiuding Yangguang HVAC Co., Ltd.: зарегистрированные товарные знаки с номерами регистрации, латинское написание JIUDING, как отличить оригинальные радиаторы Jiuding и как проверить подлинность.",
+    },
+    mn: {
+      title: "Барааны тэмдэг ба брэнд — албан мэдэгдэл",
+      description:
+        "Tianjin Jiuding Yangguang HVAC Co., Ltd.-ийн албан мэдэгдэл: бүртгэлтэй барааны тэмдгүүд ба бүртгэлийн дугаарууд, JIUDING нэрийн тайлбар, жинхэнэ Jiuding радиаторыг таних арга, лавлагаа авах суваг.",
+    },
+    es: {
+      title: "Marcas registradas — Aviso oficial",
+      description:
+        "Aviso oficial de Tianjin Jiuding Yangguang HVAC Co., Ltd.: marcas registradas con sus números de registro, la marca JIUDING, cómo identificar radiadores Jiuding originales y cómo verificar o informar.",
+    },
+  },
   calculator: {
     en: {
       title: "Heat Calculator — Find the Right Radiator for Your Room",

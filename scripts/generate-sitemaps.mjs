@@ -42,6 +42,7 @@ const pages = [
   ["/collaborate", "monthly", "0.8"],
   ["/contact", "monthly", "0.8"],
   ["/credentials", "monthly", "0.8"],
+  ["/trademarks", "monthly", "0.7"],
   ["/faq", "monthly", "0.8"],
   ["/faq-guide", "monthly", "0.8"],
   ...(blogSlugs.length > 0 ? [["/blog", "weekly", "0.8"]] : []),

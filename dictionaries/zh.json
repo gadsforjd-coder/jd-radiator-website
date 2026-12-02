@@ -1,6 +1,7 @@
 {
   "announcement": {
-    "cantonFair": "诚邀莅临第140届广交会 — 第一期：10月15–19日 · A区 · 展位 3.1 L34 | 第二期：10月23–27日 · B区 · 展位 9.1 I22–23"
+    "cantonFair": "诚邀莅临第140届广交会 — 第一期：10月15–19日 · A区 · 展位 3.1 L34 | 第二期：10月23–27日 · B区 · 展位 9.1 I22–23",
+    "trademarks": "关于九鼎注册商标与正品核实的正式说明"
   },
   "nav": {
     "home": "首页",
@@ -367,6 +368,7 @@
     "aboutJiuding": "关于九鼎",
     "factory": "工厂实力",
     "projects": "项目与应用",
+    "trademarks": "商标与品牌",
     "contactUs": "联系我们",
     "oemOrders": "OEM / ODM 订单",
     "productsTitle": "产品",
