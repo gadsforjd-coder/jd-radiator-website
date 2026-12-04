@@ -38,27 +38,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "About Jiuding — Engineering Warmth Since 2002",
       description:
-        "A family-run steel radiator manufacturer founded in 2002 in Tianjin, China. Steel panel, column and designer radiators, EN 442 and GOST compliant. Trusted OEM partner for radiator distributors across Europe, Russia and Central Asia.",
+        "A family-run steel radiator manufacturer founded in 2002 in Tianjin, China. Steel panel, column and designer radiators, EN 442 compliant. Trusted OEM partner for radiator distributors across Europe, Russia and Central Asia.",
     },
     zh: {
       title: "关于九鼎 — 2002年至今专注采暖散热",
       description:
-        "九鼎散热器是2002年创立于中国天津的家族式钢制暖气片制造厂家,专注钢制板式、柱式与设计款散热器,符合 EN 442 与 GOST 标准,为欧洲、俄罗斯及中亚市场提供 OEM/ODM 代工。",
+        "九鼎散热器是2002年创立于中国天津的家族式钢制暖气片制造厂家,专注钢制板式、柱式与设计款散热器,符合 EN 442 标准,为欧洲、俄罗斯及中亚市场提供 OEM/ODM 代工。",
     },
     ru: {
       title: "О компании Jiuding — тепло и качество с 2002 года",
       description:
-        "Семейное производство стальных радиаторов, основано в 2002 году в Тяньцзине, Китай. Стальные панельные, колончатые и дизайнерские радиаторы, соответствие EN 442 и ГОСТ. Надёжный OEM-партнёр для дистрибьюторов радиаторов в Европе, России и Центральной Азии.",
+        "Семейное производство стальных радиаторов, основано в 2002 году в Тяньцзине, Китай. Стальные панельные, колончатые и дизайнерские радиаторы, соответствие EN 442. Надёжный OEM-партнёр для дистрибьюторов радиаторов в Европе, России и Центральной Азии.",
     },
     mn: {
       title: "Jiuding компанийн тухай — 2002 оноос дулааныг бүтээнэ",
       description:
-        "2002 онд Хятадын Тяньжинь хотод үүсгэн байгуулагдсан гэр бүлийн ган радиатор үйлдвэрлэгч. Ган хавтан, баганат болон дизайнер радиатор, EN 442 болон ГОСТ-д нийцсэн. Европ, Орос, Төв Азийн радиаторын дистрибьютеруудын найдвартай OEM түнш.",
+        "2002 онд Хятадын Тяньжинь хотод үүсгэн байгуулагдсан гэр бүлийн ган радиатор үйлдвэрлэгч. Ган хавтан, баганат болон дизайнер радиатор, EN 442-д нийцсэн. Европ, Орос, Төв Азийн радиаторын дистрибьютеруудын найдвартай OEM түнш.",
     },
     es: {
       title: "Sobre Jiuding — Generando calor desde 2002",
       description:
-        "Fabricante familiar de radiadores de acero fundado en 2002 en Tianjin, China. Radiadores de panel, de columna y de diseño de acero, conformes con EN 442 y GOST. Socio OEM de confianza para distribuidores de radiadores en Europa, Rusia y Asia Central.",
+        "Fabricante familiar de radiadores de acero fundado en 2002 en Tianjin, China. Radiadores de panel, de columna y de diseño de acero, conformes con EN 442. Socio OEM de confianza para distribuidores de radiadores en Europa, Rusia y Asia Central.",
     },
   },
   products: {
@@ -173,27 +173,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Credentials — Certifications & Compliance",
       description:
-        "Jiuding radiators are EN 442 and GOST compliant, with certifications held for European, Russian and Central Asian markets. Verified quality credentials for global partners.",
+        "Jiuding radiators carry CE marking and EN 442 compliance; documents available on request. Verified quality credentials for global partners.",
     },
     zh: {
       title: "资质认证 — 认证与合规",
       description:
-        "九鼎散热器钢制暖气片符合 EN 442 与 GOST 标准,并持有 CE、ISO 9001/14001 等面向欧洲、俄罗斯及中亚市场的质量与合规认证,为经销商与工程商提供经核验、可查证的品质资质。",
+        "九鼎散热器钢制暖气片符合 EN 442 标准,并持有 CE、ISO 9001/14001 等面向欧洲、俄罗斯及中亚市场的质量与合规认证,为经销商与工程商提供经核验、可查证的品质资质。",
     },
     ru: {
       title: "Сертификаты — сертификация и соответствие",
       description:
-        "Радиаторы Jiuding соответствуют EN 442 и ГОСТ; сертификаты получены для рынков Европы, России и Центральной Азии. Подтверждённое качество для партнёров по всему миру.",
+        "Радиаторы Jiuding соответствуют EN 442 и имеют маркировку CE; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
     },
     mn: {
       title: "Гэрчилгээ — сертификаци ба нийцэл",
       description:
-        "Jiuding радиатор нь EN 442 болон ГОСТ-д нийцсэн бөгөөд Европ, Орос, Төв Азийн зах зээлд зориулсан гэрчилгээтэй. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
+        "Jiuding радиатор нь EN 442-д нийцсэн, CE тэмдэглэгээтэй; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
     },
     es: {
       title: "Certificaciones — certificación y conformidad",
       description:
-        "Los radiadores Jiuding cumplen con EN 442 y GOST, con certificaciones para los mercados de Europa, Rusia y Asia Central. Credenciales de calidad verificadas para socios globales.",
+        "Los radiadores Jiuding cumplen con EN 442 y llevan el marcado CE; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
     },
   },
   faq: {
@@ -205,7 +205,7 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     zh: {
       title: "常见问题 — 认证、OEM、出口及更多",
       description:
-        "九鼎散热器常见问题解答:产品认证(EN 442/GOST/CE)、OEM/ODM 代工、最小起订量 MOQ、出口市场与交货周期、钢制暖气片选型及经销合作等采购关心的问题,一站式了解九鼎。",
+        "九鼎散热器常见问题解答:产品认证(EN 442/CE)、OEM/ODM 代工、最小起订量 MOQ、出口市场与交货周期、钢制暖气片选型及经销合作等采购关心的问题,一站式了解九鼎。",
     },
     ru: {
       title: "Частые вопросы — сертификаты, OEM, экспорт и др.",

@@ -7,7 +7,9 @@
 //
 // COMPLIANCE (LOCKED voice): family-run manufacturer since 2002; steel panel +
 // steel column/designer radiators. Markets: Europe, Russia, Central Asia.
-// Certifications stated as held/compliant only (EN 442, GOST). No certificate
+// Certifications stated as held/compliant only (CE, EN 442, ISO 9001 and
+// ISO 14001). No first-party GOST claims (removed per 2026-12-01 compliance
+// ruling — GOST may only appear as neutral/educational explanation). No certificate
 // numbers, capacity, export/container counts, country counts, market share,
 // patent numbers, or SGS specifics.
 // ============================================================================
@@ -18,7 +20,7 @@ import { languageAlternates } from "@/lib/i18n";
 
 const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
-  "A practical FAQ on steel panel radiators: how to choose one, Type 11/21/22/33 differences, sizing and heat output, installation basics, what EN 442 and GOST mean, and maintenance. From Jiuding Radiator, a family-run manufacturer since 2002.";
+  "A practical FAQ on steel panel radiators: how to choose one, Type 11/21/22/33 differences, sizing and heat output, installation basics, what EN 442 means, and maintenance. From Jiuding Radiator, a family-run manufacturer since 2002.";
 
 export async function generateMetadata({
   params,
@@ -36,7 +38,7 @@ export async function generateMetadata({
     openGraph: {
       title: PAGE_TITLE,
       description:
-        "How to choose a steel panel radiator, Type 11/21/22/33 differences, sizing, installation, EN 442 / GOST, and maintenance — answered.",
+        "How to choose a steel panel radiator, Type 11/21/22/33 differences, sizing, installation, EN 442, and maintenance — answered.",
       url: `${BASE_URL}/${lang}/faq-guide`,
     },
   };
@@ -63,7 +65,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What is GOST certification and why does it matter?",
-    a: "GOST is the standards system used across Russia and much of Central Asia. For heating products it covers safety and performance requirements for those markets, and buyers and installers in the region often expect it. Jiuding Radiator's products are GOST compliant, which supports supply into Russia and Central Asia alongside our European (EN 442) compliance. If you are importing or specifying radiators for these markets, GOST compliance is usually part of the paperwork you will be asked for.",
+    a: "GOST is the standards system used across Russia and much of Central Asia. For heating products it covers safety and performance requirements for those markets, and buyers and installers in the region often expect GOST-related paperwork as part of a purchase. Russia and Central Asia have been core export markets for Jiuding Radiator since 2002; our manufacturing is EN 442 compliant with CE marking, and our quality and environmental management systems are certified to ISO 9001 and ISO 14001. If you are importing or specifying radiators for these markets, check the documentation requirements that apply to your specific project and route.",
   },
   {
     q: "How are steel panel radiators installed?",
@@ -95,7 +97,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Who is Jiuding Radiator?",
-    a: "Jiuding Radiator (JIUDING) is the brand of Tianjin Jiuding Yangguang HVAC Co., Ltd., a family-run manufacturer established in 2002 in Tianjin, China. We make steel panel radiators along with steel column and designer radiators, and supply residential and commercial heating markets across Europe, Russia, and Central Asia. Our manufacturing is EN 442 and GOST compliant. You can reach us at +86-22-69189950 or lunan@jdradiator.com / kevin@jdradiator.com, or visit https://www.jdradiator.com.",
+    a: "Jiuding Radiator (JIUDING) is the brand of Tianjin Jiuding Yangguang HVAC Co., Ltd., a family-run manufacturer established in 2002 in Tianjin, China. We make steel panel radiators along with steel column and designer radiators, and supply residential and commercial heating markets across Europe, Russia, and Central Asia. Our manufacturing is EN 442 compliant. You can reach us at +86-22-69189950 or lunan@jdradiator.com / kevin@jdradiator.com, or visit https://www.jdradiator.com.",
   },
 ];
 
