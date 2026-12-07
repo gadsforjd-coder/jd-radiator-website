@@ -67,10 +67,16 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
             <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-white mb-6 text-balance">{d.products.title}</h1>
             {/* Above-the-fold inquiry CTA — visible immediately on cold mobile.
                 Reuses existing contact dict strings so no new translation keys.
-                WhatsApp rotates to the visitor's assigned salesperson (SalesWaLink). */}
+                WhatsApp rotates to the visitor's assigned salesperson (SalesWaLink).
+                2026-12-07: the quote button now scrolls to the quick-inquiry form
+                ON THIS PAGE (#quick-inquiry) instead of navigating away to
+                /{locale}/contact. Paid traffic lands here (~100% of ad sessions
+                hit /ru/products); sending them to another page lost the lead
+                before the form was ever seen. The target section already carries
+                id="quick-inquiry" + scroll-mt-24, so no new markup is needed. */}
             <div className="flex flex-wrap gap-3">
               <Link
-                href={`/${locale}/contact`}
+                href="#quick-inquiry"
                 data-umami-event="contact_click"
                 data-umami-event-src="products_hero"
                 className="inline-flex items-center gap-2 h-11 px-5 bg-[var(--jd-red)] text-white font-extrabold text-sm rounded hover:bg-orange-700 transition-colors shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
