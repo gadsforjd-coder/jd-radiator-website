@@ -343,9 +343,20 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
         }),
       },
     );
-    const data = (await res.json()) as { success?: string };
+    // Diagnostic logging only — behaviour is unchanged. FormSubmit has been
+    // silently failing (whole site returned HTTP 521 on 2026-12-07), and the
+    // old code swallowed both the status and the response body, so there was
+    // nothing to debug with. Log status + a bounded slice of the raw body.
+    const raw = await res.text();
+    console.log(
+      `[inquiry] FormSubmit response: status=${res.status} body=${raw.slice(0, 300)}`,
+    );
+    const data = JSON.parse(raw) as { success?: string };
     return data.success === "true";
-  } catch {
+  } catch (e) {
+    console.warn(
+      `[inquiry] FormSubmit request failed: ${(e as Error).message || "unknown"}`,
+    );
     return false;
   }
 }
