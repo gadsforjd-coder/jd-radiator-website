@@ -123,6 +123,24 @@ function pickLocale(request: NextRequest): Locale {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Legacy Java site (/col.jsp, /pr.jsp, ...) — those pages are gone for good.
+  // Answer 410 Gone so Yandex/Google retire them instead of re-crawling: as of
+  // 2026-12 Yandex was still fetching /col.jsp and /pr.jsp. They must be handled
+  // here because the matcher below skips dotted paths, so they fall through to a
+  // root-level 404 that cannot render — the <html>/<body> wrapper lives in
+  // app/[lang]/layout.tsx, so rendering throws and the path answers 500 instead.
+  // The extra matcher entry at the bottom of this file is what routes them here.
+  if (pathname.toLowerCase().endsWith(".jsp")) {
+    return new NextResponse("410 Gone", {
+      status: 410,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "x-robots-tag": "noindex",
+        "cache-control": "public, max-age=86400",
+      },
+    });
+  }
+
   if (
     pathname.startsWith("/assets/") ||
     pathname.startsWith("/favicon") ||
@@ -167,5 +185,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|assets|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!_next|assets|favicon.ico|.*\\..*).*)",
+    // Dotted paths are excluded above; this re-admits the retired .jsp URLs
+    // so the 410 branch at the top of middleware() can answer them.
+    "/(.*\\.jsp)",
+  ],
 };
