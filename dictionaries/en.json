@@ -91,6 +91,7 @@
     "keySpecs": "Key Specifications",
     "centerDistance": "Center distance",
     "testPressure": "Test pressure",
+    "wallThickness": "Waterway wall thickness (before coating)",
     "marketTitle": "Export-ready manufacturing",
     "marketLine1": "EN 442 compliant production, exporting across Europe, Russia and Central Asia since 2002.",
     "marketLine2": "OEM/ODM support: custom sizes, colors and packaging.",
@@ -114,7 +115,7 @@
     "title": "Advanced Steel Panel Radiators",
     "subtitle": "Four core processes balancing efficiency and durability",
     "feature1": "13 bar Pressure Test",
-    "feature1Desc": "Every unit is pressure-tested at 1.5× working pressure (13 bar), held 30 minutes with zero leakage — verified pressure safety.",
+    "feature1Desc": "Every unit is pressure-tested at 13 bar (1.3× the 10 bar working pressure), held 30 minutes with zero leakage — verified pressure safety.",
     "feature2": "Inverted-U & Raised Fins",
     "feature2Desc": "Inverted-U convection fins with a raised design enlarge the heating surface and boost convection — faster warm-up, higher output.",
     "feature3": "Drop-Shaped Top Grille",
@@ -335,7 +336,7 @@
     "export": "Global Export Support",
     "exportDesc": "Serving Europe, Russia and Central Asia with full export documentation, logistics and compliance.",
     "quality": "Stable Product Quality",
-    "qualityDesc": "ISO 9001 and ISO 14001 certified, with multi-stage inspection and 1.5× pressure testing on every unit.",
+    "qualityDesc": "ISO 9001 and ISO 14001 certified, with multi-stage inspection and 13 bar pressure testing on every unit.",
     "customization": "Flexible Customization",
     "customizationDesc": "OEM/ODM capabilities covering size, color, branding and packaging.",
     "service": "Project-Based Service",
@@ -418,7 +419,7 @@
     "iso": "ISO 9001 · ISO 14001",
     "isoDesc": "Quality management (ISO 9001) and environmental management (ISO 14001) certifications",
     "pressure": "Pressure Tested",
-    "pressureDesc": "Every unit tested at 1.5× working pressure"
+    "pressureDesc": "Every unit tested at 13 bar (1.3× working pressure)"
   },
   "credentials": {
     "kicker": "Credentials",

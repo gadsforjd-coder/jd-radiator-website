@@ -443,16 +443,19 @@ export function approxCenterDistance(heights: string): string | null {
 }
 
 /**
- * Test (pressure-test) rating derived from the working pressure:
- * 1.5 × working pressure, per factory pressure-test practice.
+ * Factory test pressure. Only the 1.0 MPa (10 bar) rating has a confirmed
+ * test value: 1.3 MPa (13 bar) = 1.3 × MOP per EN 442-1, as declared in the
+ * DoP and confirmed by the factory (2026-12-08). Other ratings return null so
+ * no unconfirmed figure is published.
  */
 export function testPressureFrom(pressure: string): string | null {
   const m = pressure.match(/([\d.]+)\s*MPa/);
-  if (!m) return null;
-  const mpa = parseFloat(m[1]) * 1.5;
-  const bar = Math.round(mpa * 10);
-  return `${mpa.toFixed(1)} MPa (${bar} bar)`;
+  if (!m || parseFloat(m[1]) !== 1.0) return null;
+  return "1.3 MPa (13 bar)";
 }
+
+/** Waterway (water-channel) sheet wall thickness before coating, panel radiators only (factory-confirmed 2026-12-08). */
+export const PANEL_WALL_THICKNESS = "1.1 / 1.2 mm";
 
 /**
  * Translation table for the textual spec values (material / colors /

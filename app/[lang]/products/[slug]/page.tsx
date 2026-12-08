@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30 } from "@/lib/products";
+import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -156,6 +156,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     heatOutputDt30 ? { label: d.products.heatOutput + " (EN442 ΔT=30°)", value: heatOutputDt30 } : null,
     heatedArea ? { label: d.products.heatedArea, value: heatedArea } : null,
     { label: d.products.pressure, value: product.specs.pressure },
+    testPressure ? { label: d.products.testPressure, value: testPressure } : null,
+    product.category === "panel" ? { label: d.products.wallThickness, value: PANEL_WALL_THICKNESS } : null,
     { label: d.products.material, value: product.specs.material },
     { label: d.products.colors, value: product.specs.colors },
     { label: d.products.finish, value: product.specs.finish },
