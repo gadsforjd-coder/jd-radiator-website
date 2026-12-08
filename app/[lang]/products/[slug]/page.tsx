@@ -265,8 +265,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <td className="py-2 px-3 text-gray-600">{s.l}</td>
                         <td className="py-2 px-3 text-gray-600">{s.d}</td>
                         <td className="py-2 px-3 text-gray-600">{s.q}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.w}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.v}</td>
+                        <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
+                        <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
                         <td className="py-2 px-3 text-gray-600">≈ {Math.round(s.q / HEAT_INDEX_CN)}</td>
                       </tr>
                     ))}
@@ -301,7 +301,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               category={product.category}
               heatRange={product.specs.heatRange}
               heights={product.specs.heights}
-              panelSizes={panelSizes}
+              panelSizes={panelSizes.filter((s) => s.w != null)}
               locale={locale}
               dict={d}
             />

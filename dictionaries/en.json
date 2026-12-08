@@ -87,7 +87,7 @@
     "waterContent": "Water content",
     "heatedAreaCn": "Heated area (m², 60 W/m²)",
     "sizeTableTitle": "Specifications by size",
-    "sizeTableNote": "Heat output per EN 442 (ΔT=50°C): 600 mm height tested to EN 442; other heights scaled from the 600 mm test ratio (consistent with the DoP). Custom lengths available on request. Water content is a nominal reference value (derived from KORADO per-metre data, not factory-measured). Heated area is estimated at the Chinese residential heating index of 60 W/m² (heat output ÷ 60); indicative only, varies with insulation/ceiling height/region.",
+    "sizeTableNote": "Heat output per EN 442 (ΔT=50°C): 600 mm height tested to EN 442; other heights scaled from the 600 mm test ratio (consistent with the DoP). Custom lengths available on request. Water content is a nominal reference value (estimated from typical industry per-metre data, not factory-measured). Heated area is estimated at the Chinese residential heating index of 60 W/m² (heat output ÷ 60); indicative only, varies with insulation/ceiling height/region.",
     "keySpecs": "Key Specifications",
     "centerDistance": "Center distance",
     "testPressure": "Test pressure",
