@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, PANEL_WALL_THICKNESS } from "@/lib/products";
+import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -35,7 +35,7 @@ export async function generateMetadata({
   const categoryName = labels[product.category] || product.category;
   const localizedSubtitle = getLocalizedSubtitle(slug, lang);
   const title = `${product.model} ${localizedSubtitle} — ${categoryName}`;
-  const description = `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${product.specs.heights}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
+  const description = `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${heightsWithNote(slug, product.specs.heights, "en")}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
   const images = getProductImages(slug);
 
   return {
@@ -121,10 +121,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     { label: d.products.heatOutput + " (EN442 ΔT=50°)", value: product.specs.heatRange },
   ].filter((r): r is { label: string; value: string } => r !== null);
 
-  // ES/EN markets (EN 442 convention, see Baxi): low-temperature ΔT=30
-  // output alongside ΔT=50. MN market (see Aqua Therm): heated area at
+  // Low-temperature ΔT=30 output alongside ΔT=50 (EN 442 convention), all
+  // locales; panel models use the tested n / DoP values. MN market (see Aqua Therm): heated area at
   // the local 150 W/m² design basis — the buyer's decision language.
-  const heatOutputDt30 = locale === "en" || locale === "es" ? heatOutputAtDt30(product.specs.heatRange) : null;
+  const heatOutputDt30 = heatOutputAtDt30(product.specs.heatRange, slug);
   const heatedArea = locale === "mn" ? heatedAreaFrom(product.specs.heatRange) : null;
 
   const productDocs = getDocumentsForProduct(slug);
@@ -150,7 +150,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const specRows = [
     { label: d.products.profile, value: product.specs.profile },
-    { label: d.products.dimensions, value: product.specs.heights },
+    { label: d.products.dimensions, value: heightsWithNote(slug, product.specs.heights, locale) },
     depthMm ? { label: d.products.depth, value: `${depthMm} mm` } : null,
     { label: d.products.heatOutput + " (EN442 ΔT=50°)", value: product.specs.heatRange },
     heatOutputDt30 ? { label: d.products.heatOutput + " (EN442 ΔT=30°)", value: heatOutputDt30 } : null,
