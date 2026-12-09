@@ -14,18 +14,18 @@ import { useAssignedSales } from "../useAssignedSales";
 // 2026-09-22 (form had been repointed to an un-activated FormSubmit inbox, which
 // held every submission — and the old no-cors call showed "success" anyway).
 const INQUIRY_ENDPOINT = "/api/inquiry";
-// Second channel: attachments (if any) still go straight to FormSubmit for the
-// email-with-files path. Best-effort only — it never gates the success state.
-// The endpoint uses FormSubmit's hash alias for kevin@jdradiator.com (issued
-// after activation on 2026-09-29) so the raw address is not scrapable here.
-const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/1ffc8eab63ae5a943062b18ebc8b3c2e";
+// Attachments (if any) are sent AFTER the inquiry is captured, one file per
+// request, to /api/inquiry/files → Feishu DMs. One file per request keeps each
+// body under Vercel's ~4.5 MB serverless limit. Best-effort: never gates success.
+const FILES_ENDPOINT = "/api/inquiry/files";
 // Direct fallback shown if BOTH channels fail, so the visitor can still reach us.
 // Dual outward inboxes (Lu 2026-09-30): show both addresses.
 const FALLBACK_EMAILS = ["lunan@jdradiator.com", "kevin@jdradiator.com"];
 const MAX_IMAGES = 5;
 const MAX_DOCS = 3;
 const MAX_TOTAL_BYTES = 9.5 * 1024 * 1024;
+// Per-file cap (one file per request; must match the server route).
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
 type Status = "idle" | "sending" | "error" | "toolarge" | "nocontact" | "success";
@@ -196,8 +196,9 @@ export function ContactForm({
     const form = e.currentTarget;
     const raw = new FormData(form);
 
-    const totalBytes = [...images, ...docs].reduce((s, f) => s + f.size, 0);
-    if (totalBytes > MAX_TOTAL_BYTES) {
+    const files = [...images, ...docs];
+    const totalBytes = files.reduce((s, f) => s + f.size, 0);
+    if (totalBytes > MAX_TOTAL_BYTES || files.some((f) => f.size > MAX_FILE_BYTES)) {
       setStatus("toolarge");
       return;
     }
@@ -261,44 +262,38 @@ export function ContactForm({
     // PRIMARY: our server route. Same-origin, so we read the true result —
     // captured is only true when a durable channel (Feishu/email) accepted it.
     let captured = false;
+    let inquiryId = "";
     try {
       const res = await fetch(INQUIRY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(text),
       });
-      const j = (await res.json()) as { ok?: boolean; phoneOnly?: boolean };
+      const j = (await res.json()) as { ok?: boolean; id?: string; phoneOnly?: boolean };
       captured = res.ok && j.ok === true;
+      inquiryId = j.id || "";
       setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
     } catch {
       captured = false;
     }
 
-    // SECOND CHANNEL (best-effort): send attachments to FormSubmit for email.
-    // Opaque no-cors; it never affects the success state — the route already
-    // captured the lead above.
-    if (images.length || docs.length) {
-      const fd = new FormData();
-      fd.append("name", text.name);
-      fd.append("email", text.email);
-      fd.append("phone", text.dial_code ? `+${text.dial_code} ${text.phone}` : text.phone);
-      fd.append("company", text.company);
-      fd.append("country", text.country);
-      fd.append("region", text.region);
-      fd.append("postal_code", text.postal_code);
-      fd.append("message", text.message);
-      fd.append("_subject", "官网询盘（含附件）/ Website inquiry (with files) — " + text.name);
-      fd.append("_template", "table");
-      fd.append("_captcha", "false");
-      // Dual outward inboxes (Lu 2026-09-30): kevin@ primary, lunan@ CC'd.
-      fd.append("_cc", "lunan@jdradiator.com");
-      // Each file needs a UNIQUE field name — FormSubmit keeps only the last file
-      // when several share one name, so reusing "attachment" drops all but one.
-      images.forEach((f, i) => fd.append(`image${i + 1}`, f, f.name));
-      docs.forEach((f, i) => fd.append(`document${i + 1}`, f, f.name));
-      try {
-        await fetch(FORMSUBMIT_ENDPOINT, { method: "POST", mode: "no-cors", body: fd });
-      } catch {}
+    // Attachments → Feishu (best-effort): only once the inquiry is captured and
+    // has an id. Sent sequentially, one file per request. Failures are ignored
+    // here — the inquiry itself already succeeded, so the visitor still sees
+    // success (the team can ask for files again by reply).
+    if (captured && inquiryId && files.length) {
+      for (let i = 0; i < files.length; i++) {
+        const fd = new FormData();
+        fd.append("id", inquiryId);
+        fd.append("index", String(i + 1));
+        fd.append("total", String(files.length));
+        fd.append("name", text.name);
+        fd.append("email", text.email);
+        fd.append("file", files[i], files[i].name);
+        try {
+          await fetch(FILES_ENDPOINT, { method: "POST", body: fd });
+        } catch {}
+      }
     }
 
     if (captured) {

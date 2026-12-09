@@ -1,0 +1,299 @@
+// Inquiry attachments → Feishu. The contact form first POSTs the inquiry text to
+// /api/inquiry (which returns an inquiry id), then POSTs each attached file here
+// ONE FILE PER REQUEST (multipart), so every request stays under Vercel's ~4.5 MB
+// serverless body limit.
+//
+// For each file we upload it to Feishu once (images → im/v1/images, everything
+// else → im/v1/files), then DM every FEISHU_INQUIRY_DM_OPEN_IDS recipient a short
+// text line "询盘 <id> 附件 n/N: <filename>" followed by the image/file message.
+//
+// Replaces the old browser → FormSubmit attachment path, which never delivered.
+// The group webhook cannot carry files, so attachments go to the DMs only. The
+// Bitable 台账 has no attachment field, so nothing is written there.
+//
+// Failures here never affect the inquiry itself (already captured by
+// /api/inquiry); the form ignores this route's result for its success state.
+
+import {
+  FEISHU_BASE,
+  MAX_FILE_BYTES,
+  MAX_INQUIRY_FILES,
+  bitableEnv,
+  dmOpenIds,
+  feishuToken,
+} from "@/lib/feishu-inquiry";
+
+export const maxDuration = 30;
+
+// Accept files only for inquiries created recently — the id encodes its UTC
+// creation time, so a stale or forged id is rejected without any lookup.
+const ID_MAX_AGE_MS = 30 * 60 * 1000;
+const ID_RE = /^INQ-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-[0-9A-Z]{2}$/;
+
+// Extension → Feishu im/v1/files file_type. Images are handled separately.
+const DOC_TYPES: Record<string, string> = {
+  pdf: "pdf",
+  doc: "doc",
+  docx: "doc",
+  xls: "xls",
+  xlsx: "xls",
+};
+// Formats Feishu im/v1/images accepts.
+const IMAGE_EXTS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "gif",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+  "heic",
+  "heif",
+]);
+
+function idTime(id: string): number | null {
+  const m = id.match(ID_RE);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, s] = m.map(Number);
+  return Date.UTC(y, mo - 1, d, h, mi, s);
+}
+
+function cleanName(raw: string): string {
+  const base = raw.split(/[\\/]/).pop() || "file";
+  // Strip control characters; keep it short for the Feishu message.
+  // eslint-disable-next-line no-control-regex
+  const s = base.replace(/[\u0000-\u001f\u007f]/g, "").trim() || "file";
+  return s.length > 120 ? s.slice(0, 80) + "…" + s.slice(-30) : s;
+}
+
+function str(fd: FormData, k: string): string {
+  const v = fd.get(k);
+  return typeof v === "string" ? v.trim().slice(0, 200) : "";
+}
+
+// Best-effort check that the id belongs to a real 台账 record. Fails OPEN (true)
+// when the Bitable is unconfigured or the lookup itself errors, so a Bitable
+// outage never blocks attachments; only a definite "no such record" rejects.
+async function inquiryExists(token: string, id: string): Promise<boolean> {
+  const [appToken, tableId] = bitableEnv();
+  if (!appToken || !tableId) return true;
+  try {
+    const res = await fetch(
+      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/search?page_size=1`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          field_names: ["询盘ID"],
+          filter: {
+            conjunction: "and",
+            conditions: [{ field_name: "询盘ID", operator: "is", value: [id] }],
+          },
+        }),
+      },
+    );
+    const data = (await res.json()) as {
+      code?: number;
+      data?: { total?: number };
+    };
+    if (data.code !== 0) return true;
+    return (data.data?.total ?? 0) > 0;
+  } catch {
+    return true;
+  }
+}
+
+// Upload once; returns the message type + content to send, or null on failure.
+async function uploadToFeishu(
+  token: string,
+  file: File,
+  name: string,
+  ext: string,
+): Promise<{ msg_type: "image" | "file"; content: string } | null> {
+  const auth = { Authorization: `Bearer ${token}` };
+  if (IMAGE_EXTS.has(ext)) {
+    try {
+      const fd = new FormData();
+      fd.append("image_type", "message");
+      fd.append("image", file, name);
+      const res = await fetch(`${FEISHU_BASE}/open-apis/im/v1/images`, {
+        method: "POST",
+        headers: auth,
+        body: fd,
+      });
+      const data = (await res.json()) as {
+        code?: number;
+        msg?: string;
+        data?: { image_key?: string };
+      };
+      if (data.code === 0 && data.data?.image_key) {
+        return {
+          msg_type: "image",
+          content: JSON.stringify({ image_key: data.data.image_key }),
+        };
+      }
+      console.warn(
+        `[inquiry/files] image upload failed: code=${data.code} msg=${data.msg || ""} — retrying as file`,
+      );
+    } catch (e) {
+      console.warn(
+        `[inquiry/files] image upload error: ${(e as Error).message || "unknown"} — retrying as file`,
+      );
+    }
+    // Fall through: send an unsupported/odd image as a plain file instead.
+  }
+  try {
+    const fd = new FormData();
+    fd.append("file_type", DOC_TYPES[ext] || "stream");
+    fd.append("file_name", name);
+    fd.append("file", file, name);
+    const res = await fetch(`${FEISHU_BASE}/open-apis/im/v1/files`, {
+      method: "POST",
+      headers: auth,
+      body: fd,
+    });
+    const data = (await res.json()) as {
+      code?: number;
+      msg?: string;
+      data?: { file_key?: string };
+    };
+    if (data.code === 0 && data.data?.file_key) {
+      return {
+        msg_type: "file",
+        content: JSON.stringify({ file_key: data.data.file_key }),
+      };
+    }
+    console.warn(
+      `[inquiry/files] file upload failed: code=${data.code} msg=${data.msg || ""}`,
+    );
+    return null;
+  } catch (e) {
+    console.warn(
+      `[inquiry/files] file upload error: ${(e as Error).message || "unknown"}`,
+    );
+    return null;
+  }
+}
+
+async function sendDM(
+  token: string,
+  openId: string,
+  msg_type: string,
+  content: string,
+): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=open_id`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ receive_id: openId, msg_type, content }),
+      },
+    );
+    const data = (await res.json()) as { code?: number; msg?: string };
+    if (data.code !== 0) {
+      console.warn(
+        `[inquiry/files] DM ${msg_type} failed for ${openId}: code=${data.code} msg=${data.msg || ""}`,
+      );
+    }
+    return data.code === 0;
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(request: Request) {
+  let fd: FormData;
+  try {
+    fd = await request.formData();
+  } catch {
+    return Response.json({ ok: false, error: "bad_request" }, { status: 400 });
+  }
+
+  // Honeypot: silently accept (don't tip off bots) but do nothing — same as
+  // the main inquiry route.
+  if (str(fd, "_gotcha")) return Response.json({ ok: true });
+
+  const id = str(fd, "id");
+  const t = idTime(id);
+  if (t === null || Date.now() - t > ID_MAX_AGE_MS || t - Date.now() > 60_000) {
+    return Response.json({ ok: false, error: "bad_id" }, { status: 422 });
+  }
+
+  const index = Number(str(fd, "index"));
+  const total = Number(str(fd, "total"));
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(total) ||
+    total < 1 ||
+    total > MAX_INQUIRY_FILES ||
+    index < 1 ||
+    index > total
+  ) {
+    return Response.json({ ok: false, error: "bad_index" }, { status: 422 });
+  }
+
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return Response.json({ ok: false, error: "no_file" }, { status: 422 });
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return Response.json({ ok: false, error: "too_large" }, { status: 413 });
+  }
+  const name = cleanName(file.name);
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  if (!IMAGE_EXTS.has(ext) && !(ext in DOC_TYPES)) {
+    return Response.json({ ok: false, error: "bad_type" }, { status: 415 });
+  }
+
+  const ids = dmOpenIds();
+  if (ids.length === 0) {
+    return Response.json({ ok: false, error: "dm_off" }, { status: 503 });
+  }
+  const token = await feishuToken();
+  if (!token) {
+    return Response.json({ ok: false, error: "no_token" }, { status: 502 });
+  }
+  if (!(await inquiryExists(token, id))) {
+    return Response.json({ ok: false, error: "unknown_id" }, { status: 422 });
+  }
+
+  const uploaded = await uploadToFeishu(token, file, name, ext);
+  if (!uploaded) {
+    return Response.json(
+      { ok: false, error: "upload_failed", dm: `0/${ids.length}` },
+      { status: 502 },
+    );
+  }
+
+  const who = [str(fd, "name"), str(fd, "email")].filter(Boolean).join(" ");
+  const caption =
+    `询盘 ${id} 附件 ${index}/${total}: ${name}` + (who ? `\n客户: ${who}` : "");
+
+  // Per recipient: caption first, then the file, in order. Recipients run in
+  // parallel. A recipient counts as delivered when the media message lands.
+  const results = await Promise.all(
+    ids.map(async (openId) => {
+      await sendDM(token, openId, "text", JSON.stringify({ text: caption }));
+      return sendDM(token, openId, uploaded.msg_type, uploaded.content);
+    }),
+  );
+  const sent = results.filter(Boolean).length;
+  return Response.json(
+    {
+      ok: sent > 0,
+      id,
+      file: name,
+      kind: uploaded.msg_type,
+      dm: `${sent}/${ids.length}`,
+    },
+    { status: sent > 0 ? 200 : 502 },
+  );
+}
