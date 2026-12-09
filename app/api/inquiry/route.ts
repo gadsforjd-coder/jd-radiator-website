@@ -14,6 +14,7 @@
 import {
   FEISHU_BASE,
   bitableEnv,
+  MAX_INQUIRY_FILES,
   dmOpenIds,
   feishuToken,
 } from "@/lib/feishu-inquiry";
@@ -113,7 +114,7 @@ function fmtPhone(b: InquiryBody): string {
 // the request still proceeds (notifications are attempted), but `bitable` will
 // be false in the response so the gap is visible.
 
-type BitableFields = Record<string, string>;
+type BitableFields = Record<string, string | number>;
 
 function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
   return {
@@ -134,6 +135,12 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     // in the Feishu card + email instead (see fmtAlert / sendEmail).
     留言: (b.message || "").trim(),
     通知是否送达: "待发送",
+    // Declared attachment count: /api/inquiry/files only accepts exactly this
+    // many uploads for this id (each index once, tracked in 已收附件).
+    附件数: Math.min(
+      Array.isArray(b.attachments) ? b.attachments.length : 0,
+      MAX_INQUIRY_FILES,
+    ),
   };
 }
 

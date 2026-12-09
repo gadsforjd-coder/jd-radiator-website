@@ -28,7 +28,7 @@ export const maxDuration = 30;
 
 // Accept files only for inquiries created recently — the id encodes its UTC
 // creation time, so a stale or forged id is rejected without any lookup.
-const ID_MAX_AGE_MS = 30 * 60 * 1000;
+const ID_MAX_AGE_MS = 10 * 60 * 1000; // uploads follow the inquiry within seconds
 const ID_RE = /^INQ-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-[0-9A-Z]{2}$/;
 
 // Extension → Feishu im/v1/files file_type. Images are handled separately.
@@ -76,9 +76,17 @@ function str(fd: FormData, k: string): string {
 // Best-effort check that the id belongs to a real 台账 record. Fails OPEN (true)
 // when the Bitable is unconfigured or the lookup itself errors, so a Bitable
 // outage never blocks attachments; only a definite "no such record" rejects.
-async function inquiryExists(token: string, id: string): Promise<boolean> {
+type InquiryRec = { recordId: string; declared: number; received: number[] };
+
+// Look up the 台账 record for this id. FAIL-CLOSED: any lookup error → null
+// (reject). Returns the declared attachment count (附件数) and the indexes
+// already received (已收附件, "1,2,…").
+async function inquiryRecord(
+  token: string,
+  id: string,
+): Promise<InquiryRec | null> {
   const [appToken, tableId] = bitableEnv();
-  if (!appToken || !tableId) return true;
+  if (!appToken || !tableId) return null;
   try {
     const res = await fetch(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/search?page_size=1`,
@@ -89,7 +97,7 @@ async function inquiryExists(token: string, id: string): Promise<boolean> {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          field_names: ["询盘ID"],
+          field_names: ["询盘ID", "附件数", "已收附件"],
           filter: {
             conjunction: "and",
             conditions: [{ field_name: "询盘ID", operator: "is", value: [id] }],
@@ -99,12 +107,53 @@ async function inquiryExists(token: string, id: string): Promise<boolean> {
     );
     const data = (await res.json()) as {
       code?: number;
-      data?: { total?: number };
+      data?: {
+        items?: { record_id: string; fields: Record<string, unknown> }[];
+      };
     };
-    if (data.code !== 0) return true;
-    return (data.data?.total ?? 0) > 0;
+    const item = data.code === 0 ? data.data?.items?.[0] : undefined;
+    if (!item) return null;
+    const declared = Number(item.fields["附件数"] ?? 0) || 0;
+    const raw = item.fields["已收附件"];
+    const text = Array.isArray(raw)
+      ? raw.map((x) => (x as { text?: string }).text || "").join("")
+      : String(raw ?? "");
+    const received = text
+      .split(",")
+      .map((x) => Number(x.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    return { recordId: item.record_id, declared, received };
   } catch {
-    return true;
+    return null;
+  }
+}
+
+// Claim an index before sending (written first so a replay of the same index
+// is refused). Returns false if the write fails → reject (fail-closed).
+async function claimIndex(
+  token: string,
+  rec: InquiryRec,
+  index: number,
+): Promise<boolean> {
+  const [appToken, tableId] = bitableEnv();
+  if (!appToken || !tableId) return false;
+  const list = [...rec.received, index].sort((a, b) => a - b).join(",");
+  try {
+    const res = await fetch(
+      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${rec.recordId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ fields: { 已收附件: list } }),
+      },
+    );
+    const data = (await res.json()) as { code?: number };
+    return data.code === 0;
+  } catch {
+    return false;
   }
 }
 
@@ -270,8 +319,17 @@ export async function POST(request: Request) {
   if (!token) {
     return Response.json({ ok: false, error: "no_token" }, { status: 502 });
   }
-  if (!(await inquiryExists(token, id))) {
+  // Per-inquiry cap: total must equal the count declared at submit time, and
+  // each index is accepted once. Fail-closed on any 台账 error.
+  const rec = await inquiryRecord(token, id);
+  if (!rec) {
     return Response.json({ ok: false, error: "unknown_id" }, { status: 422 });
+  }
+  if (total !== rec.declared || rec.received.includes(index)) {
+    return Response.json({ ok: false, error: "not_expected" }, { status: 409 });
+  }
+  if (!(await claimIndex(token, rec, index))) {
+    return Response.json({ ok: false, error: "claim_failed" }, { status: 502 });
   }
 
   const uploaded = await uploadToFeishu(token, file, name, ext);
