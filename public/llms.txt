@@ -26,6 +26,7 @@
 - Steel column radiators (2/3/4-column): https://jdradiator.com/en/products#column
 - Towel-rail radiators: https://jdradiator.com/en/products#towel
 - Copper-aluminium radiators: https://jdradiator.com/en/products#bimetal
+- New models (2026, heat output = factory data at ΔT=50°C; product passport PDF on each page): JD5022 flat-tube designer radiator https://jdradiator.com/en/products/jd5022 ; towel rails JD30WY https://jdradiator.com/en/products/jd30wy , JD5025WY https://jdradiator.com/en/products/jd5025wy , JD5025DF https://jdradiator.com/en/products/jd5025df , JD5022DF https://jdradiator.com/en/products/jd5022df
 - Heat-output calculator: https://jdradiator.com/en/calculator
 
 ## Company & documentation
