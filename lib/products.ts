@@ -72,10 +72,10 @@ export const products: Product[] = [
   { slug: "jd80-80", category: "bimetal", model: "JD80/80", subtitle: "Copper-Aluminium Radiator", specs: { profile: "80×80 mm", heights: "500 / 600 / 900 mm", heatRange: "Per section: 130–220 W", pressure: "1.6 MPa (16 bar)", material: "Copper tube + Aluminium fin", colors: "White / Custom RAL", finish: "Powder coated" } },
 
   // Panel Radiators (板式系列)
-  { slug: "jd-11k", category: "panel", model: "JD-11K", subtitle: "Type 11 Panel Radiator", specs: { profile: "Type 11 (single panel, single convector)", heights: "300 / 400 / 500 / 600 / 900 mm", heatRange: "400–2800 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
-  { slug: "jd-21k", category: "panel", model: "JD-21K", subtitle: "Type 21 Panel Radiator", specs: { profile: "Type 21 (double panel, single convector)", heights: "300 / 400 / 500 / 600 / 700 mm", heatRange: "306–3694 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
-  { slug: "jd-22k", category: "panel", model: "JD-22K", subtitle: "Type 22 Panel Radiator", specs: { profile: "Type 22 (double panel, double convector)", heights: "300 / 400 / 500 / 600 / 900 mm", heatRange: "700–5200 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
-  { slug: "jd-33k", category: "panel", model: "JD-33K", subtitle: "Type 33 Panel Radiator", specs: { profile: "Type 33 (triple panel, triple convector)", heights: "300 / 400 / 500 / 600 / 900 mm", heatRange: "1100–8000 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
+  { slug: "jd-11k", category: "panel", model: "JD-11K", subtitle: "Type 11 Panel Radiator", specs: { profile: "Type 11 (single panel, single convector)", heights: "300 / 400 / 500 / 600 / 700 / 900 mm", heatRange: "182–2320 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
+  { slug: "jd-21k", category: "panel", model: "JD-21K", subtitle: "Type 21 Panel Radiator", specs: { profile: "Type 21 (double panel, single convector)", heights: "300 / 400 / 500 / 600 / 700 mm", heatRange: "284–3431 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
+  { slug: "jd-22k", category: "panel", model: "JD-22K", subtitle: "Type 22 Panel Radiator", specs: { profile: "Type 22 (double panel, double convector)", heights: "300 / 400 / 500 / 600 / 700 / 900 mm", heatRange: "363–5196 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
+  { slug: "jd-33k", category: "panel", model: "JD-33K", subtitle: "Type 33 Panel Radiator", specs: { profile: "Type 33 (triple panel, triple convector)", heights: "300 / 400 / 500 / 600 / 700 / 900 mm", heatRange: "514–5484 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016", finish: "Powder coated" } },
 ];
 
 export const categoryLabels: Record<string, Record<string, string>> = {
@@ -356,20 +356,32 @@ export const productDescriptions: Record<string, Record<string, string>> = {
     en: "The JD25Y is a signature designer radiator from Jiuding's welded series. Slender Φ25 vertical tubes paired with a Φ35 header form clean, upright lines — a heating appliance that doubles as a piece of wall décor. Available in single- or double-panel builds, it delivers 449–1476 W across 600 / 1500 / 1800 mm heights and mounts vertically or horizontally, a natural fit for living rooms, hallways and bedrooms where looks matter. Welded from premium low-carbon steel and finished with a multi-coat powder process, it comes in glossy, reluster or matte textures — standard white plus anthracite and black, or any custom RAL shade. CE / EN442 certified and rated to 1.0 MPa, the JD25Y has been exported to Europe, Russia and Central Asia since 2002, with OEM / ODM support for custom sizes, colours and packaging.",
   },
   "jd-11k": {
-    zh: "JD-11K 板式散热器采用单面板单对流片结构（Type 11），钢制冷轧板材粉末喷涂白色 RAL 9016，外观简洁耐用。散热量范围 400–2800 W，可选高度 300–900 mm，适配多种空间尺寸需求。工作压力 1.0 MPa，符合 CE/EN442 标准，自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM 定制。高性价比首选，快速升温，安装简便。",
-    en: "The JD-11K is a Type 11 panel radiator featuring a single panel and single convector construction, delivering a heat output range of 400–2800 W across heights from 300 to 900 mm. Manufactured from cold-rolled steel with a powder-coated White RAL 9016 finish, it meets CE/EN442 standards and operates at up to 1.0 MPa (10 bar). Exported to over 80 countries since 2002, with OEM/ODM services available — an economical and reliable choice for residential and commercial heating.",
+    zh: "JD-11K 板式散热器采用单面板单对流片结构（Type 11），钢制冷轧板材粉末喷涂白色 RAL 9016，外观简洁耐用。散热量范围 182–2320 W（300–700 mm 高），可选高度 300–900 mm（900 mm 高散热量请询），适配多种空间尺寸需求。工作压力 1.0 MPa，符合 CE/EN442 标准，自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM 定制。高性价比首选，快速升温，安装简便。",
+    en: "The JD-11K is a Type 11 panel radiator featuring a single panel and single convector construction, delivering a heat output range of 182–2320 W at heights of 300–700 mm (heights up to 900 mm available; 900 mm output on request). Manufactured from cold-rolled steel with a powder-coated White RAL 9016 finish, it meets CE/EN442 standards and operates at up to 1.0 MPa (10 bar). Exported to over 80 countries since 2002, with OEM/ODM services available — an economical and reliable choice for residential and commercial heating.",
+    ru: "JD-11K — стальной панельный радиатор тип 11: одна панель и один конвектор. Холоднокатаная сталь, порошковая окраска White RAL 9016. Теплоотдача 182–2320 Вт при высоте 300–700 мм; доступны высоты 300–900 мм (теплоотдача для высоты 900 мм — по запросу). Рабочее давление 1,0 МПа (10 бар), соответствие CE/EN 442. С 2002 года поставляется в Европу, Россию и Центральную Азию; доступно производство OEM/ODM. Экономичное решение для жилых и коммерческих помещений.",
+    es: "El JD-11K es un radiador de panel de acero tipo 11, con un panel y un convector. Acero laminado en frío con pintura en polvo White RAL 9016. Potencia de 182–2320 W en alturas de 300–700 mm; alturas disponibles de 300 a 900 mm (potencia para 900 mm bajo consulta). Presión de trabajo 1,0 MPa (10 bar), conforme a CE/EN 442. Exportado a Europa, Rusia y Asia Central desde 2002, con servicio OEM/ODM. Una opción económica y fiable para calefacción residencial y comercial.",
+    mn: "JD-11K нь 11-р төрлийн ган хавтан радиатор: нэг хавтан, нэг конвектортой. Хүйтэн цувисан ган, нунтаг будаг White RAL 9016. 300–700 мм өндөрт дулааны гарц 182–2320 Вт; 300–900 мм өндөртэй хийх боломжтой (900 мм өндрийн дулааны гарцыг хүсэлтээр мэдээлнэ). Ажлын даралт 1.0 МПа (10 бар), CE/EN 442 стандартад нийцсэн. 2002 оноос хойш Европ, Орос, Төв Азид нийлүүлж байна; OEM/ODM үйлчилгээтэй. Орон сууц болон худалдааны барилгад тохиромжтой хэмнэлттэй сонголт.",
   },
   "jd-21k": {
-    zh: "JD-21K 板式散热器采用双面板单对流片结构（Type 21），在紧凑厚度下提升散热量至 306–3694 W，可选高度 300–700 mm，适合层高受限或墙下安装场景。钢制冷轧板材粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，是兼顾功率与空间效率的高性价比方案。",
-    en: "The JD-21K is a Type 21 panel radiator combining double panels with a single convector to deliver 306–3694 W across heights from 300 to 700 mm — ideal for installations with limited wall height. The cold-rolled steel body carries a powder-coated White RAL 9016 finish, complying with CE/EN442 standards at a working pressure of 1.0 MPa (10 bar). Exported globally to over 80 countries since 2002, with full OEM/ODM capability for custom specifications.",
+    zh: "JD-21K 板式散热器采用双面板单对流片结构（Type 21），在紧凑厚度下提升散热量至 284–3431 W，可选高度 300–700 mm，适合层高受限或墙下安装场景。钢制冷轧板材粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，是兼顾功率与空间效率的高性价比方案。",
+    en: "The JD-21K is a Type 21 panel radiator combining double panels with a single convector to deliver 284–3431 W across heights from 300 to 700 mm — ideal for installations with limited wall height. The cold-rolled steel body carries a powder-coated White RAL 9016 finish, complying with CE/EN442 standards at a working pressure of 1.0 MPa (10 bar). Exported globally to over 80 countries since 2002, with full OEM/ODM capability for custom specifications.",
+    ru: "JD-21K — стальной панельный радиатор тип 21: две панели и один конвектор. Теплоотдача 284–3431 Вт при высоте 300–700 мм при сравнительно небольшой глубине — подходит для установки под окном и при ограниченной высоте стены. Холоднокатаная сталь, порошковая окраска White RAL 9016, рабочее давление 1,0 МПа (10 бар), соответствие CE/EN 442. С 2002 года поставляется в Европу, Россию и Центральную Азию; доступно производство OEM/ODM.",
+    es: "El JD-21K es un radiador de panel de acero tipo 21, con dos paneles y un convector. Ofrece 284–3431 W en alturas de 300–700 mm con un fondo compacto, ideal bajo ventana o con altura de pared limitada. Acero laminado en frío con pintura en polvo White RAL 9016, presión de trabajo 1,0 MPa (10 bar), conforme a CE/EN 442. Exportado a Europa, Rusia y Asia Central desde 2002, con servicio OEM/ODM.",
+    mn: "JD-21K нь 21-р төрлийн ган хавтан радиатор: хоёр хавтан, нэг конвектортой. 300–700 мм өндөрт 284–3431 Вт дулаан ялгаруулдаг, гүн нь харьцангуй бага тул цонхны доор болон ханын өндөр хязгаарлагдмал газарт тохиромжтой. Хүйтэн цувисан ган, нунтаг будаг White RAL 9016, ажлын даралт 1.0 МПа (10 бар), CE/EN 442 стандартад нийцсэн. 2002 оноос хойш Европ, Орос, Төв Азид нийлүүлж байна; OEM/ODM үйлчилгээтэй.",
   },
   "jd-22k": {
-    zh: "JD-22K 板式散热器采用双面板双对流片结构（Type 22），散热量范围 700–5200 W，是同等宽度板式散热器中功率最强的主流型号之一。可选高度 300–900 mm，钢制冷轧板粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，大功率快速升温，广泛适用于卧室、客厅及商业空间。",
-    en: "The JD-22K Type 22 panel radiator features double panels and double convectors for exceptional heat output of 700–5200 W, making it one of the most powerful mainstream panel radiators available. Available in heights from 300 to 900 mm with a powder-coated White RAL 9016 finish on cold-rolled steel, it complies with CE/EN442 at 1.0 MPa (10 bar). Exported to over 80 countries since 2002 with OEM/ODM support — the go-to choice for demanding residential and light commercial heating applications.",
+    zh: "JD-22K 板式散热器采用双面板双对流片结构（Type 22），散热量范围 363–5196 W，是同等宽度板式散热器中功率最强的主流型号之一。可选高度 300–900 mm，钢制冷轧板粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，大功率快速升温，广泛适用于卧室、客厅及商业空间。",
+    en: "The JD-22K Type 22 panel radiator features double panels and double convectors for exceptional heat output of 363–5196 W, making it one of the most powerful mainstream panel radiators available. Available in heights from 300 to 900 mm with a powder-coated White RAL 9016 finish on cold-rolled steel, it complies with CE/EN442 at 1.0 MPa (10 bar). Exported to over 80 countries since 2002 with OEM/ODM support — the go-to choice for demanding residential and light commercial heating applications.",
+    ru: "JD-22K — стальной панельный радиатор тип 22: две панели и два конвектора. Теплоотдача 363–5196 Вт, высоты 300–900 мм. Холоднокатаная сталь, порошковая окраска White RAL 9016, рабочее давление 1,0 МПа (10 бар), соответствие CE/EN 442. С 2002 года поставляется в Европу, Россию и Центральную Азию; доступно производство OEM/ODM. Подходит для спален, гостиных и коммерческих помещений.",
+    es: "El JD-22K es un radiador de panel de acero tipo 22, con dos paneles y dos convectores. Potencia de 363–5196 W y alturas de 300 a 900 mm. Acero laminado en frío con pintura en polvo White RAL 9016, presión de trabajo 1,0 MPa (10 bar), conforme a CE/EN 442. Exportado a Europa, Rusia y Asia Central desde 2002, con servicio OEM/ODM. Adecuado para dormitorios, salones y espacios comerciales.",
+    mn: "JD-22K нь 22-р төрлийн ган хавтан радиатор: хоёр хавтан, хоёр конвектортой. Дулааны гарц 363–5196 Вт, өндөр 300–900 мм. Хүйтэн цувисан ган, нунтаг будаг White RAL 9016, ажлын даралт 1.0 МПа (10 бар), CE/EN 442 стандартад нийцсэн. 2002 оноос хойш Европ, Орос, Төв Азид нийлүүлж байна; OEM/ODM үйлчилгээтэй. Унтлагын өрөө, зочны өрөө болон худалдааны талбайд тохиромжтой.",
   },
   "jd-33k": {
-    zh: "JD-33K 板式散热器采用三面板三对流片结构（Type 33），散热量高达 1100–8000 W，是板式系列中功率最强的型号，专为大空间及高热负荷场景设计。可选高度 300–900 mm，钢制冷轧板粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，极速升温，适用于大型客厅、展厅、工业厂房等高功率需求场合。",
-    en: "The JD-33K is the highest-output model in the panel radiator range, combining triple panels and triple convectors for heat delivery of 1100–8000 W — designed for large spaces and high heat-load requirements. Available in heights from 300 to 900 mm, the cold-rolled steel body carries a powder-coated White RAL 9016 finish and complies with CE/EN442 standards at 1.0 MPa (10 bar). Backed by over two decades of export experience to Europe, Russia and Central Asia since 2002, with OEM/ODM manufacturing services available.",
+    zh: "JD-33K 板式散热器采用三面板三对流片结构（Type 33），散热量 514–5484 W（300–700 mm 高），是板式系列中功率最强的型号，专为大空间及高热负荷场景设计。可选高度 300–900 mm（900 mm 高散热量请询），钢制冷轧板粉末喷涂白色 RAL 9016，符合 CE/EN442 标准，工作压力 1.0 MPa。自2002年起出口至欧洲、俄罗斯及中亚市场，支持 OEM/ODM，极速升温，适用于大型客厅、展厅、工业厂房等高功率需求场合。",
+    en: "The JD-33K is the highest-output model in the panel radiator range, combining triple panels and triple convectors for heat delivery of 514–5484 W at heights of 300–700 mm — designed for large spaces and high heat-load requirements. Available in heights from 300 to 900 mm (900 mm output on request), the cold-rolled steel body carries a powder-coated White RAL 9016 finish and complies with CE/EN442 standards at 1.0 MPa (10 bar). Backed by over two decades of export experience to Europe, Russia and Central Asia since 2002, with OEM/ODM manufacturing services available.",
+    ru: "JD-33K — стальной панельный радиатор тип 33: три панели и три конвектора, самая мощная модель в панельной серии. Теплоотдача 514–5484 Вт при высоте 300–700 мм; доступны высоты 300–900 мм (теплоотдача для высоты 900 мм — по запросу). Холоднокатаная сталь, порошковая окраска White RAL 9016, рабочее давление 1,0 МПа (10 бар), соответствие CE/EN 442. С 2002 года поставляется в Европу, Россию и Центральную Азию; доступно производство OEM/ODM. Для больших гостиных, шоурумов и помещений с высокой тепловой нагрузкой.",
+    es: "El JD-33K es un radiador de panel de acero tipo 33, con tres paneles y tres convectores: el modelo de mayor potencia de la gama de paneles. Potencia de 514–5484 W en alturas de 300–700 mm; alturas disponibles de 300 a 900 mm (potencia para 900 mm bajo consulta). Acero laminado en frío con pintura en polvo White RAL 9016, presión de trabajo 1,0 MPa (10 bar), conforme a CE/EN 442. Exportado a Europa, Rusia y Asia Central desde 2002, con servicio OEM/ODM. Para salones grandes, showrooms y espacios con alta demanda de calor.",
+    mn: "JD-33K нь 33-р төрлийн ган хавтан радиатор: гурван хавтан, гурван конвектортой, хавтан радиаторын цувралын хамгийн өндөр хүчин чадалтай загвар. 300–700 мм өндөрт дулааны гарц 514–5484 Вт; 300–900 мм өндөртэй хийх боломжтой (900 мм өндрийн дулааны гарцыг хүсэлтээр мэдээлнэ). Хүйтэн цувисан ган, нунтаг будаг White RAL 9016, ажлын даралт 1.0 МПа (10 бар), CE/EN 442 стандартад нийцсэн. 2002 оноос хойш Европ, Орос, Төв Азид нийлүүлж байна; OEM/ODM үйлчилгээтэй. Том зочны өрөө, үзэсгэлэнгийн танхим, дулааны ачаалал өндөртэй байранд зориулсан.",
   },
   "jd132-60tl": {
     zh: "JD132/60TL 铜铝复合散热器以宽体 132×60 mm 截面为特点，铜管穿铝翅片结构提供超大散热面积与高效热传导，每片散热量达 160–280 W，适合需要较大供热量的大面积房间。工作压力 1.6 MPa（16 bar），耐压防腐，静电粉末喷涂。通过 CE / EN442 认证，自 2002 年起出口 80 多个国家，支持 OEM / ODM 定制。",
@@ -520,16 +532,19 @@ export function approxCenterDistance(heights: string): string | null {
 }
 
 /**
- * Test (pressure-test) rating derived from the working pressure:
- * 1.5 × working pressure, per factory pressure-test practice.
+ * Factory test pressure. Only the 1.0 MPa (10 bar) rating has a confirmed
+ * test value: 1.3 MPa (13 bar) = 1.3 × MOP per EN 442-1, as declared in the
+ * DoP and confirmed by the factory (2026-12-08). Other ratings return null so
+ * no unconfirmed figure is published.
  */
 export function testPressureFrom(pressure: string): string | null {
   const m = pressure.match(/([\d.]+)\s*MPa/);
-  if (!m) return null;
-  const mpa = parseFloat(m[1]) * 1.5;
-  const bar = Math.round(mpa * 10);
-  return `${mpa.toFixed(1)} MPa (${bar} bar)`;
+  if (!m || parseFloat(m[1]) !== 1.0) return null;
+  return "1.3 MPa (13 bar)";
 }
+
+/** Waterway (water-channel) sheet wall thickness before coating, panel radiators only (factory-confirmed 2026-12-08). */
+export const PANEL_WALL_THICKNESS = "1.1 / 1.2 mm";
 
 /**
  * Translation table for the textual spec values (material / colors /
@@ -680,19 +695,52 @@ export function heatedAreaFrom(heatRange: string): string | null {
 }
 
 /**
- * Heat output converted from the EN 442 ΔT=50 rating to ΔT=30 using the
- * standard radiator characteristic equation Φ30 = Φ50 × (30/50)^n with
- * n = 1.3 (typical exponent for steel radiators). Values are approximate
- * ("≈") — ES/EN markets expect a low-temperature figure alongside ΔT=50.
+ * Heat-output exponent n per product, from the EN 442 test reports
+ * (HEATEST 012-015/2024). Products without an entry use n = 1.3, the
+ * typical exponent for steel radiators.
  */
-export function heatOutputAtDt30(heatRange: string): string | null {
-  const factor = Math.pow(30 / 50, 1.3); // ≈ 0.515
+const HEAT_EXPONENT: Record<string, number> = { "jd-11k": 1.3049, "jd-21k": 1.3377, "jd-33k": 1.3318 };
+
+/**
+ * ΔT=30 range stated verbatim in a declared document. JD-22K: DoP
+ * JD-T22-2026-001 gives ΔT30 per row; range over the sizes on the site
+ * (22-300-400 = 186 W … 22-900-2400 = 2668 W).
+ */
+const DT30_DECLARED: Record<string, string> = { "jd-22k": "186–2668 W" };
+
+/**
+ * Heat output converted from the EN 442 ΔT=50 rating to ΔT=30 using the
+ * radiator characteristic equation Φ30 = Φ50 × (30/50)^n, with the
+ * product's tested n where known (else 1.3, marked "≈"). Declared values
+ * are returned as stated.
+ */
+export function heatOutputAtDt30(heatRange: string, slug?: string): string | null {
+  if (slug && DT30_DECLARED[slug]) return DT30_DECLARED[slug];
+  const tested = slug ? HEAT_EXPONENT[slug] : undefined;
+  const factor = Math.pow(30 / 50, tested ?? 1.3);
   const nums = (heatRange.match(/\d+(?:\.\d+)?/g) || []).map(Number);
   if (nums.length === 0) return null;
   const conv = nums.map((n) => Math.round(n * factor));
   const prefix = /Per section:/.test(heatRange) ? "Per section: " : "";
   const range = conv.length > 1 ? `${Math.min(...conv)}–${Math.max(...conv)}` : String(conv[0]);
-  return `${prefix}≈ ${range} W`;
+  return `${prefix}${tested ? "" : "≈ "}${range} W`;
+}
+
+/** Panel models listing a 900 mm height whose output is not yet published. */
+const HEIGHT_OUTPUT_ON_REQUEST: Record<string, number> = { "jd-11k": 900, "jd-33k": 900 };
+const ON_REQUEST_NOTE: Record<string, (h: number) => string> = {
+  en: (h) => ` (${h} mm: output on request)`,
+  zh: (h) => `（${h} mm 高散热量请询）`,
+  ru: (h) => ` (${h} мм: теплоотдача по запросу)`,
+  es: (h) => ` (${h} mm: potencia bajo consulta)`,
+  mn: (h) => ` (${h} мм: дулааны гарцыг хүсэлтээр)`,
+};
+
+/** Heights spec value with an "output on request" note where it applies. */
+export function heightsWithNote(slug: string, heights: string, locale: string): string {
+  const h = HEIGHT_OUTPUT_ON_REQUEST[slug];
+  if (!h) return heights;
+  return heights + (ON_REQUEST_NOTE[locale] || ON_REQUEST_NOTE.en)(h);
 }
 
 export function getProductBySlug(slug: string): Product | undefined {

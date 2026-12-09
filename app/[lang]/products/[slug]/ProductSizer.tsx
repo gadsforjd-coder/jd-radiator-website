@@ -393,7 +393,7 @@ export default function ProductSizer({
                           l: rec.size.l,
                           d: rec.size.d,
                           q: rec.size.q.toLocaleString(),
-                          w: rec.size.w,
+                          w: rec.size.w ?? "—",
                         })}
                       </p>
                       {rec.groups > 1 && (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30 } from "@/lib/products";
+import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -36,8 +36,8 @@ export async function generateMetadata({
   const localizedSubtitle = getLocalizedSubtitle(slug, lang);
   const title = `${product.model} ${localizedSubtitle} — ${categoryName}`;
   const description = product.factoryData
-    ? `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange} (ΔT=50°C, factory data), heights ${product.specs.heights}. New ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
-    : `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${product.specs.heights}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
+    ? `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange} (ΔT=50°C, factory data), heights ${heightsWithNote(slug, product.specs.heights, "en")}. New ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
+    : `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${heightsWithNote(slug, product.specs.heights, "en")}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
   const images = getProductImages(slug);
 
   return {
@@ -138,10 +138,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     { label: heatLabel, value: product.specs.heatRange },
   ].filter((r): r is { label: string; value: string } => r !== null);
 
-  // ES/EN markets (EN 442 convention, see Baxi): low-temperature ΔT=30
-  // output alongside ΔT=50. MN market (see Aqua Therm): heated area at
+  // Low-temperature ΔT=30 output alongside ΔT=50 (EN 442 convention), all
+  // locales; panel models use the tested n / DoP values. MN market (see Aqua Therm): heated area at
   // the local 150 W/m² design basis — the buyer's decision language.
-  const heatOutputDt30 = !fd && (locale === "en" || locale === "es") ? heatOutputAtDt30(product.specs.heatRange) : null;
+  const heatOutputDt30 = !fd ? heatOutputAtDt30(product.specs.heatRange, slug) : null;
   const heatedArea = locale === "mn" ? heatedAreaFrom(product.specs.heatRange) : null;
 
   const productDocs = getDocumentsForProduct(slug);
@@ -167,14 +167,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const specRows = [
     { label: d.products.profile, value: product.specs.profile },
-    { label: d.products.dimensions, value: product.specs.heights },
+    { label: d.products.dimensions, value: heightsWithNote(slug, product.specs.heights, locale) },
     fd ? { label: fl.width, value: fd.widths } : null,
     depthMm ? { label: d.products.depth, value: `${depthMm} mm` } : fd ? { label: d.products.depth, value: fd.depth } : null,
     { label: heatLabel, value: product.specs.heatRange },
     heatOutputDt30 ? { label: d.products.heatOutput + " (EN442 ΔT=30°)", value: heatOutputDt30 } : null,
     heatedArea ? { label: d.products.heatedArea, value: heatedArea } : null,
     { label: d.products.pressure, value: product.specs.pressure },
-    fd?.testPressure ? { label: d.products.testPressure, value: fd.testPressure } : null,
+    testPressure ? { label: d.products.testPressure, value: testPressure } : null,
+    product.category === "panel" ? { label: d.products.wallThickness, value: PANEL_WALL_THICKNESS } : null,
     fd ? { label: fl.wall, value: fd.wallThickness } : null,
     fd ? { label: fl.connections, value: `${fd.connections} × G1/2"${fd.bottomConnection ? `, ${fl.bottom}` : ""}` } : null,
     fd ? { label: fl.maxTemp, value: fd.maxTemp } : null,
@@ -288,8 +289,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <td className="py-2 px-3 text-gray-600">{s.l}</td>
                         <td className="py-2 px-3 text-gray-600">{s.d}</td>
                         <td className="py-2 px-3 text-gray-600">{s.q}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.w}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.v}</td>
+                        <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
+                        <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
                         <td className="py-2 px-3 text-gray-600">≈ {Math.round(s.q / HEAT_INDEX_CN)}</td>
                       </tr>
                     ))}
@@ -324,7 +325,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               category={product.category}
               heatRange={product.specs.heatRange}
               heights={product.specs.heights}
-              panelSizes={panelSizes}
+              panelSizes={panelSizes.filter((s) => s.w != null)}
               locale={locale}
               dict={d}
             />
