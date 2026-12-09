@@ -24,22 +24,48 @@ const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
   "A practical FAQ on steel panel radiators: how to choose one, Type 11/21/22/33 differences, sizing and heat output, installation basics, what EN 442 means, and maintenance. From Jiuding Radiator, a family-run manufacturer since 2002.";
 
+// Localized <title>/<meta description> (珊 approved 12-09; copy V1 2026-12-08).
+// Body stays English by design; only the SERP/AI snippet is localized.
+const LOCALIZED_META: Record<string, { title: string; desc: string }> = {
+  zh: {
+    title: "钢制板式散热器选购与安装指南（常见问题）",
+    desc: "钢制板式散热器实用问答：怎么选型、11/21/22/33型有什么区别、尺寸与散热量怎么估算、安装要点、EN 442标准是什么意思、日常怎么维护。来自九鼎散热器，2002年起的家族企业。",
+  },
+  ru: {
+    title: "Стальные панельные радиаторы: как выбрать и установить (FAQ)",
+    desc: "Практические ответы о стальных панельных радиаторах: как выбрать, чем отличаются типы 11/21/22/33, подбор по размеру и теплоотдаче, основы монтажа, что означает стандарт EN 442, уход. Jiuding Radiator — семейное производство с 2002 года.",
+  },
+  mn: {
+    title: "Ган хавтгай радиатор сонгох, суурилуулах гарын авлага (FAQ)",
+    desc: "Ган хавтгай радиаторын талаарх практик асуулт хариулт: хэрхэн сонгох, 11/21/22/33 төрлийн ялгаа, хэмжээ ба дулааны гарцыг тооцох, суурилуулалтын үндэс, EN 442 стандарт гэж юу вэ, арчилгаа. Jiuding Radiator — 2002 оноос хойш үйл ажиллагаа явуулж буй гэр бүлийн үйлдвэр.",
+  },
+  es: {
+    title: "Radiadores de panel de acero: guía de compra e instalación (FAQ)",
+    desc: "Preguntas frecuentes prácticas sobre radiadores de panel de acero: cómo elegir, diferencias entre los tipos 11/21/22/33, dimensionado y potencia térmica, nociones de instalación, qué significa la norma EN 442 y mantenimiento. Jiuding Radiator, fabricante familiar desde 2002.",
+  },
+};
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
+  const loc = LOCALIZED_META[lang];
+  const title = loc?.title ?? PAGE_TITLE;
+  const description = loc?.desc ?? PAGE_DESC;
   return {
-    title: PAGE_TITLE,
-    description: PAGE_DESC,
+    title,
+    description,
     alternates: {
       canonical: `${BASE_URL}/${lang}/faq-guide`,
       languages: languageAlternates("/faq-guide"),
     },
     openGraph: {
-      title: PAGE_TITLE,
-      description:
+      title,
+      description: loc
+        ? loc.desc
+        :
         "How to choose a steel panel radiator, Type 11/21/22/33 differences, sizing, installation, EN 442, and maintenance — answered.",
       url: `${BASE_URL}/${lang}/faq-guide`,
     },
