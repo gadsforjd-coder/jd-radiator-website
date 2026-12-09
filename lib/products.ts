@@ -12,6 +12,22 @@ export interface Product {
     colors: string;
     finish: string;
   };
+  /**
+   * New models whose heat output is factory data (ΔT=50°C, no EN 442 test
+   * report yet). When set, the product page drops the EN442 label and the
+   * derived ΔT=30 / 1.5× test-pressure / H−60 figures and shows these
+   * values from the factory spec sheet instead.
+   */
+  factoryData?: {
+    widths: string;
+    depth: string;
+    wallThickness: string;
+    connections: 2 | 4;
+    bottomConnection?: boolean;
+    maxTemp: string;
+    testPressure?: string;
+    centerDistance?: string;
+  };
 }
 
 export const products: Product[] = [
@@ -32,6 +48,7 @@ export const products: Product[] = [
   { slug: "jd68-12", category: "designer", model: "JD68/12", subtitle: "Single / Double Panel", specs: { profile: "Φ35 + Φ68×12", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "500–2800 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
   { slug: "jd70-15", category: "designer", model: "JD70/15", subtitle: "Single / Double Panel", specs: { profile: "Φ35 + Φ70×15", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "600–3200 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
   { slug: "jdsc", category: "designer", model: "JDSC", subtitle: "Decorative Column", specs: { profile: "Φ35 + special", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "400–2000 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
+  { slug: "jd5022", category: "designer", model: "JD5022", subtitle: "Flat Tube · Single / Double Row", specs: { profile: "Φ35 + 50×22", heights: "300 / 600 / 1800 mm", heatRange: "204–2320 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" }, factoryData: { widths: "239–947 mm", depth: "54 mm (SD) / 74 mm (DD)", wallThickness: "1.4 mm", connections: 4, maxTemp: "95°C", testPressure: "1.5 MPa (15 bar)", centerDistance: "240 / 540 / 1740 mm" } },
 
   // Column Radiators (柱式系列)
   { slug: "jdgz2", category: "column", model: "JDGZ2", subtitle: "2-Column Steel Radiator", specs: { profile: "2-Column", heights: "300 / 500 / 600 / 900 / 1200 / 1500 / 1800 mm", heatRange: "Per section: 50–120 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016 / Custom RAL", finish: "Glossy / Matte" } },
@@ -43,6 +60,10 @@ export const products: Product[] = [
   { slug: "jdwy-c", category: "towel", model: "JDWY(C)", subtitle: "Curved Towel Rail", specs: { profile: "Curved tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "300–900 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Chrome / Custom RAL", finish: "Glossy / Chrome" } },
   { slug: "jdwy-s", category: "towel", model: "JDWY(S)", subtitle: "Straight Towel Rail", specs: { profile: "Straight tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "300–900 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Chrome / Custom RAL", finish: "Glossy / Chrome" } },
   { slug: "jd60-15df", category: "towel", model: "JD60/15DF", subtitle: "Designer Towel Radiator", specs: { profile: "Φ60×15 flat tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "400–1200 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" } },
+  { slug: "jd30wy", category: "towel", model: "JD30WY", subtitle: "Square Tube Towel Rail", specs: { profile: "Φ35 + 30×30", heights: "585 / 810 / 990 mm", heatRange: "264–632 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "65 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5025wy", category: "towel", model: "JD5025WY", subtitle: "Flat Tube Towel Rail", specs: { profile: "Φ35 + 50×25", heights: "1130 / 1510 mm", heatRange: "276–608 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5025df", category: "towel", model: "JD5025DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×25", heights: "780 / 820 / 1130 mm", heatRange: "192–492 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5022df", category: "towel", model: "JD5022DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×22", heights: "800 / 1000 mm", heatRange: "228–452 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–450 mm", depth: "55 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
 
   // Bimetal Radiators (铜铝系列)
   { slug: "jd75-75tl", category: "bimetal", model: "JD75/75TL", subtitle: "Copper-Aluminium Radiator", specs: { profile: "75×75 mm", heights: "500 / 600 / 900 mm", heatRange: "Per section: 120–200 W", pressure: "1.6 MPa (16 bar)", material: "Copper tube + Aluminium fin", colors: "White / Custom RAL", finish: "Powder coated" } },
@@ -206,6 +227,36 @@ export const subtitleByLocale: Record<string, Record<string, string>> = {
     es: "Toallero de diseño",
     zh: "设计款毛巾架",
   },
+  "jd5022": {
+    ru: "Плоская труба · однорядный / двухрядный",
+    mn: "Хавтгай хоолой · нэг / хоёр эгнээт",
+    es: "Tubo plano · una / dos filas",
+    zh: "扁管 · 单排 / 双排",
+  },
+  "jd30wy": {
+    ru: "Полотенцесушитель с квадратной трубой",
+    mn: "Дөрвөлжин хоолойт алчуур хатаагч",
+    es: "Toallero de tubo cuadrado",
+    zh: "方管毛巾架",
+  },
+  "jd5025wy": {
+    ru: "Водяной полотенцесушитель с плоской трубой",
+    mn: "Хавтгай хоолойт алчуур хатаагч",
+    es: "Toallero de tubo plano",
+    zh: "扁管毛巾架",
+  },
+  "jd5025df": {
+    ru: "Полотенцесушитель с плоской трубой, асимметричный дизайн",
+    mn: "Хавтгай хоолойт алчуур хатаагч, тэгш бус загвар",
+    es: "Toallero de tubo plano, diseño asimétrico",
+    zh: "扁管毛巾架（偏置款）",
+  },
+  "jd5022df": {
+    ru: "Полотенцесушитель с плоской трубой, асимметричный дизайн",
+    mn: "Хавтгай хоолойт алчуур хатаагч, тэгш бус загвар",
+    es: "Toallero de tubo plano, diseño asimétrico",
+    zh: "扁管毛巾架（偏置款）",
+  },
   // Bimetal Radiators
   "jd75-75tl": {
     ru: "Медно-алюминиевый радиатор",
@@ -283,6 +334,11 @@ export const productImages: Record<string, string[]> = {
   "jdsc": ["/assets/products/jdsc/hero.jpg", "/assets/products/jdsc/gallery-1.jpg", "/assets/products/jdsc/detail-1.jpg"],
   "jdwy-c": ["/assets/products/jdwy-c/hero.jpg", "/assets/products/jdwy-c/gallery-1.jpg", "/assets/products/jdwy-c/detail-1.jpg", "/assets/products/jdwy-c/detail-2.jpg"],
   "jdwy-s": ["/assets/products/jdwy-s/hero.jpg", "/assets/products/jdwy-s/detail-1.jpg", "/assets/products/jdwy-s/detail-2.jpg"],
+  "jd5022": ["/assets/products/jd5022/white-1.jpg", "/assets/products/jd5022/white-2.jpg", "/assets/products/jd5022/white-3.jpg", "/assets/products/jd5022/scene-1.jpg"],
+  "jd5022df": ["/assets/products/jd5022df/white-1.jpg", "/assets/products/jd5022df/white-2.jpg", "/assets/products/jd5022df/white-3.jpg", "/assets/products/jd5022df/scene-1.jpg"],
+  "jd5025df": ["/assets/products/jd5025df/white-3.jpg", "/assets/products/jd5025df/white-1.jpg", "/assets/products/jd5025df/white-2.jpg", "/assets/products/jd5025df/scene-1.jpg"],
+  "jd30wy": ["/assets/products/jd30wy/white-2.jpg", "/assets/products/jd30wy/white-1.jpg", "/assets/products/jd30wy/white-3.jpg", "/assets/products/jd30wy/scene-1.jpg"],
+  "jd5025wy": ["/assets/products/jd5025wy/white-2.jpg", "/assets/products/jd5025wy/white-1.jpg", "/assets/products/jd5025wy/white-3.jpg", "/assets/products/jd5025wy/scene-1.jpg"],
 };
 
 export function getProductImages(slug: string): string[] {
@@ -414,6 +470,26 @@ export const productDescriptions: Record<string, Record<string, string>> = {
     zh: "JDWY(S) 直管毛巾架采用Φ25圆管直管结构，挂杆排列整齐，线条简洁挺拔，同时兼顾毛巾烘干与浴室供暖双重需求。低碳钢材质，白色或镀铬饰面，防潮耐用。散热量 300–900 W，工作压力 1.0 MPa，通过 CE / EN442 认证，自 2002 年起出口 80 多个国家，支持 OEM / ODM 定制。",
     en: "The JDWY(S) straight towel rail uses Φ25 round straight tubes arranged in a clean, upright ladder structure, serving dual duty as a towel dryer and bathroom radiator. Low-carbon steel construction with white or chrome finish for moisture resistance and long service life. Rated 300–900 W, 1.0 MPa working pressure, CE / EN442 certified. Exported to Europe, Russia and Central Asia since 2002, with OEM / ODM support for custom dimensions and finish.",
   },
+  "jd5022": {
+    zh: "JD5022 是九鼎新款扁管设计散热器：50×22 mm 扁管与 Φ35 主管焊接，正面平整简洁。分单排（SD，厚 54 mm）和双排（DD，厚 74 mm）两种结构，高度 300 / 600 / 1800 mm，宽度 239–947 mm，从窗下矮款到落地高款都能覆盖。散热量 204–2320 W（ΔT=50°C，工厂数据）。工作压力 10 bar，试验压力 15 bar，最高水温 95°C，4 个 G1/2\" 接口。标准色白 / 烟煤灰 / 黑，可按 RAL 色卡定制，亮光、柔光、哑光可选。各规格散热量、重量、水容量见下方产品护照。",
+    en: "The JD5022 is a new flat-tube designer radiator from Jiuding: 50 × 22 mm flat tubes welded to a Φ35 header give a calm, flat front. It comes in single-row (SD, 54 mm deep) and double-row (DD, 74 mm deep) builds, in heights of 300, 600 and 1800 mm and widths from 239 to 947 mm — from a low unit under a window to a tall statement piece. Heat output 204–2320 W at ΔT = 50°C (factory data). Working pressure 10 bar, test pressure 15 bar, max. water temperature 95°C, four G1/2\" connections. White, anthracite or black as standard, any RAL colour on request, in gloss, satin or matte finish. The product passport below lists every size with its heat output, weight and water content.",
+  },
+  "jd30wy": {
+    zh: "JD30WY 毛巾架采用 Φ35 立管配 30×30 mm 方管横杆，浴室供暖与烘干毛巾两用。高度 585 / 810 / 990 mm，宽度 300–500 mm，厚度 65 mm；散热量 264–632 W（ΔT=50°C，工厂数据）。壁厚 1.3 mm，底部 2 个 G1/2\" 接口（一进一出），工作压力 10 bar，最高水温 95°C。标准色白 / 烟煤灰 / 黑，可按 RAL 色卡定制，亮光或哑光。各规格散热量、重量、水容量见下方产品护照。",
+    en: "The JD30WY towel rail pairs Φ35 vertical tubes with 30 × 30 mm square-tube crossbars. It heats the bathroom and dries towels at the same time. Heights 585 / 810 / 990 mm, widths 300–500 mm, depth 65 mm; heat output 264–632 W at ΔT = 50°C (factory data). Wall thickness 1.3 mm, two G1/2\" connections at the bottom (one inlet, one outlet), working pressure 10 bar, max. water temperature 95°C. White, anthracite or black as standard, any RAL colour on request, gloss or matte finish. The product passport below lists every size with its heat output, weight and water content.",
+  },
+  "jd5025wy": {
+    zh: "JD5025WY 毛巾架采用 Φ35 立管配 50×25 mm 扁管横杆，浴室供暖与烘干毛巾两用。高度 1130 / 1510 mm，宽度 300–500 mm，厚度 62 mm；散热量 276–608 W（ΔT=50°C，工厂数据）。壁厚 1.3 mm，底部 2 个 G1/2\" 接口（一进一出），工作压力 10 bar，最高水温 95°C。标准色白 / 烟煤灰 / 黑，可按 RAL 色卡定制，亮光或哑光。各规格散热量、重量、水容量见下方产品护照。",
+    en: "The JD5025WY towel rail pairs Φ35 vertical tubes with 50 × 25 mm flat-tube crossbars. It heats the bathroom and dries towels at the same time. Heights 1130 / 1510 mm, widths 300–500 mm, depth 62 mm; heat output 276–608 W at ΔT = 50°C (factory data). Wall thickness 1.3 mm, two G1/2\" connections at the bottom (one inlet, one outlet), working pressure 10 bar, max. water temperature 95°C. White, anthracite or black as standard, any RAL colour on request, gloss or matte finish. The product passport below lists every size with its heat output, weight and water content.",
+  },
+  "jd5025df": {
+    zh: "JD5025DF 毛巾架采用 Φ35 立管配 50×25 mm 扁管横杆，横杆向一侧悬挑、一侧开口，毛巾可直接从侧面搭上，浴室供暖与烘干毛巾两用。高度 780 / 820 / 1130 mm，宽度 300–500 mm，厚度 62 mm；散热量 192–492 W（ΔT=50°C，工厂数据）。壁厚 1.3 mm，底部 2 个 G1/2\" 接口（一进一出），工作压力 10 bar，最高水温 95°C。标准色白 / 烟煤灰 / 黑，可按 RAL 色卡定制，亮光或哑光。各规格散热量、重量、水容量见下方产品护照。",
+    en: "The JD5025DF towel rail pairs Φ35 vertical tubes with 50 × 25 mm flat-tube crossbars, cantilevered to one side so towels slide on from the open edge. It heats the bathroom and dries towels at the same time. Heights 780 / 820 / 1130 mm, widths 300–500 mm, depth 62 mm; heat output 192–492 W at ΔT = 50°C (factory data). Wall thickness 1.3 mm, two G1/2\" connections at the bottom (one inlet, one outlet), working pressure 10 bar, max. water temperature 95°C. White, anthracite or black as standard, any RAL colour on request, gloss or matte finish. The product passport below lists every size with its heat output, weight and water content.",
+  },
+  "jd5022df": {
+    zh: "JD5022DF 毛巾架采用 Φ35 立管配 50×22 mm 扁管横杆，横杆向一侧悬挑、一侧开口，毛巾可直接从侧面搭上，浴室供暖与烘干毛巾两用。高度 800 / 1000 mm，宽度 300 / 400 / 450 mm，厚度 55 mm；散热量 228–452 W（ΔT=50°C，工厂数据）。壁厚 1.3 mm，底部 2 个 G1/2\" 接口（一进一出），工作压力 10 bar，最高水温 95°C。标准色白 / 烟煤灰 / 黑，可按 RAL 色卡定制，亮光或哑光。各规格散热量、重量、水容量见下方产品护照。",
+    en: "The JD5022DF towel rail pairs Φ35 vertical tubes with 50 × 22 mm flat-tube crossbars, cantilevered to one side so towels slide on from the open edge. It heats the bathroom and dries towels at the same time. Heights 800 / 1000 mm, widths 300 / 400 / 450 mm, depth 55 mm; heat output 228–452 W at ΔT = 50°C (factory data). Wall thickness 1.3 mm, two G1/2\" connections at the bottom (one inlet, one outlet), working pressure 10 bar, max. water temperature 95°C. White, anthracite or black as standard, any RAL colour on request, gloss or matte finish. The product passport below lists every size with its heat output, weight and water content.",
+  },
 };
 
 export function getProductDescription(slug: string, locale: string): string {
@@ -465,6 +541,7 @@ export function testPressureFrom(pressure: string): string | null {
 const specPhrases: Record<string, Record<string, string>> = {
   zh: {
     "Low-carbon steel": "低碳钢",
+    "Steel": "钢制",
     "Cold-rolled steel": "冷轧钢",
     "Copper tube + Aluminium fin": "铜管+铝翅片",
     "White": "白色",
@@ -480,6 +557,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   ru: {
     "Low-carbon steel": "Низкоуглеродистая сталь",
+    "Steel": "Сталь",
     "Cold-rolled steel": "Холоднокатаная сталь",
     "Copper tube + Aluminium fin": "Медная труба + алюминиевое оребрение",
     "White": "Белый",
@@ -495,6 +573,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   mn: {
     "Low-carbon steel": "Бага нүүрстөрөгчит ган",
+    "Steel": "Ган",
     "Cold-rolled steel": "Хүйтэн прокатын ган",
     "Copper tube + Aluminium fin": "Зэс хоолой + хөнгөн цагаан хавтас",
     "White": "Цагаан",
@@ -510,6 +589,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   es: {
     "Low-carbon steel": "Acero de bajo carbono",
+    "Steel": "Acero",
     "Cold-rolled steel": "Acero laminado en frío",
     "Copper tube + Aluminium fin": "Tubo de cobre con aletas de aluminio",
     "White": "Blanco",

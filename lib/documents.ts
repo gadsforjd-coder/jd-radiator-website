@@ -78,11 +78,17 @@ export const documents: SiteDocument[] = [
   { id: "cpr-0024-jdwy-dhe-6015", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0024-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
 
   // Product passports (产品护照) — per-model spec/quality booklets provided by
-  // the factory. Currently available for the steel panel radiator series.
+  // the factory: steel panel series + the 2026-12 new designer / towel models.
   { id: "passport-jd-11k", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd-11k.pdf`, model: "JD-11K", slugs: ["jd-11k"] },
   { id: "passport-jd-21k", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd-21k.pdf`, model: "JD-21K", slugs: ["jd-21k"] },
   { id: "passport-jd-22k", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd-22k.pdf`, model: "JD-22K", slugs: ["jd-22k"] },
   { id: "passport-jd-33k", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd-33k.pdf`, model: "JD-33K", slugs: ["jd-33k"] },
+  // New models (2026-12): passports carry factory heat-output data (ΔT=50°C).
+  { id: "passport-jd5022", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd5022.pdf`, model: "JD5022", slugs: ["jd5022"] },
+  { id: "passport-jd30wy", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd30wy.pdf`, model: "JD30WY", slugs: ["jd30wy"] },
+  { id: "passport-jd5025wy", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd5025wy.pdf`, model: "JD5025WY", slugs: ["jd5025wy"] },
+  { id: "passport-jd5025df", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd5025df.pdf`, model: "JD5025DF", slugs: ["jd5025df"] },
+  { id: "passport-jd5022df", type: "passport", href: `${PASSPORTS}/jiuding-passport-jd5022df.pdf`, model: "JD5022DF", slugs: ["jd5022df"] },
 
   // Per-product installation manuals (安装说明书) — branded (page 1) editions.
   // Steel panel / designer series.

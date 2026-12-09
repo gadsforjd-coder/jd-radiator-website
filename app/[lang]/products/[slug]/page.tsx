@@ -35,7 +35,9 @@ export async function generateMetadata({
   const categoryName = labels[product.category] || product.category;
   const localizedSubtitle = getLocalizedSubtitle(slug, lang);
   const title = `${product.model} ${localizedSubtitle} — ${categoryName}`;
-  const description = `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${product.specs.heights}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
+  const description = product.factoryData
+    ? `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange} (ΔT=50°C, factory data), heights ${product.specs.heights}. New ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
+    : `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${product.specs.heights}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
   const images = getProductImages(slug);
 
   return {
@@ -99,6 +101,16 @@ function BreadcrumbJsonLd({ lang, model, slug, homeName, productsName }: { lang:
   );
 }
 
+// Labels for the factory-data spec rows of the 2026-12 new models (not in the
+// shared dictionaries: only these pages use them).
+const factoryLabels: Record<string, { factory: string; width: string; wall: string; connections: string; bottom: string; maxTemp: string }> = {
+  en: { factory: "factory data", width: "Width", wall: "Wall thickness", connections: "Connections", bottom: "bottom inlet / outlet", maxTemp: "Max. water temperature" },
+  ru: { factory: "данные завода", width: "Ширина", wall: "Толщина стенки", connections: "Подключение", bottom: "нижнее, подача / обратка", maxTemp: "Макс. температура теплоносителя" },
+  mn: { factory: "үйлдвэрийн өгөгдөл", width: "Өргөн", wall: "Ханын зузаан", connections: "Холболт", bottom: "доод талаас, орох / гарах", maxTemp: "Усны дээд температур" },
+  es: { factory: "datos de fábrica", width: "Ancho", wall: "Espesor de pared", connections: "Conexiones", bottom: "inferiores, ida / retorno", maxTemp: "Temperatura máx. del agua" },
+  zh: { factory: "工厂数据", width: "宽度", wall: "壁厚", connections: "接口", bottom: "底部一进一出", maxTemp: "最高水温" },
+};
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
   const locale = lang as Locale;
@@ -112,19 +124,24 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   // RU market expects technical parameters first: center distance,
   // working/test pressure and heat output near the top of the page.
-  const centerDistance = approxCenterDistance(product.specs.heights);
-  const testPressure = testPressureFrom(product.specs.pressure);
+  // New models with factory heat-output data: no EN442 label and no derived
+  // figures (ΔT=30, 1.5× test pressure, H−60) — only factory spec-sheet values.
+  const fd = product.factoryData;
+  const fl = factoryLabels[locale] || factoryLabels.en;
+  const heatLabel = fd ? `${d.products.heatOutput} (ΔT=50°C, ${fl.factory})` : d.products.heatOutput + " (EN442 ΔT=50°)";
+  const centerDistance = fd ? fd.centerDistance ?? null : approxCenterDistance(product.specs.heights);
+  const testPressure = fd ? fd.testPressure ?? null : testPressureFrom(product.specs.pressure);
   const keySpecRows = [
     centerDistance ? { label: d.products.centerDistance, value: centerDistance } : null,
     { label: d.products.pressure, value: product.specs.pressure },
     testPressure ? { label: d.products.testPressure, value: testPressure } : null,
-    { label: d.products.heatOutput + " (EN442 ΔT=50°)", value: product.specs.heatRange },
+    { label: heatLabel, value: product.specs.heatRange },
   ].filter((r): r is { label: string; value: string } => r !== null);
 
   // ES/EN markets (EN 442 convention, see Baxi): low-temperature ΔT=30
   // output alongside ΔT=50. MN market (see Aqua Therm): heated area at
   // the local 150 W/m² design basis — the buyer's decision language.
-  const heatOutputDt30 = locale === "en" || locale === "es" ? heatOutputAtDt30(product.specs.heatRange) : null;
+  const heatOutputDt30 = !fd && (locale === "en" || locale === "es") ? heatOutputAtDt30(product.specs.heatRange) : null;
   const heatedArea = locale === "mn" ? heatedAreaFrom(product.specs.heatRange) : null;
 
   const productDocs = getDocumentsForProduct(slug);
@@ -151,11 +168,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const specRows = [
     { label: d.products.profile, value: product.specs.profile },
     { label: d.products.dimensions, value: product.specs.heights },
-    depthMm ? { label: d.products.depth, value: `${depthMm} mm` } : null,
-    { label: d.products.heatOutput + " (EN442 ΔT=50°)", value: product.specs.heatRange },
+    fd ? { label: fl.width, value: fd.widths } : null,
+    depthMm ? { label: d.products.depth, value: `${depthMm} mm` } : fd ? { label: d.products.depth, value: fd.depth } : null,
+    { label: heatLabel, value: product.specs.heatRange },
     heatOutputDt30 ? { label: d.products.heatOutput + " (EN442 ΔT=30°)", value: heatOutputDt30 } : null,
     heatedArea ? { label: d.products.heatedArea, value: heatedArea } : null,
     { label: d.products.pressure, value: product.specs.pressure },
+    fd?.testPressure ? { label: d.products.testPressure, value: fd.testPressure } : null,
+    fd ? { label: fl.wall, value: fd.wallThickness } : null,
+    fd ? { label: fl.connections, value: `${fd.connections} × G1/2"${fd.bottomConnection ? `, ${fl.bottom}` : ""}` } : null,
+    fd ? { label: fl.maxTemp, value: fd.maxTemp } : null,
     { label: d.products.material, value: product.specs.material },
     { label: d.products.colors, value: product.specs.colors },
     { label: d.products.finish, value: product.specs.finish },
@@ -170,7 +192,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid lg:grid-cols-2 gap-12 mt-8">
         {images.length > 0 ? (
-          <ProductGallery images={images} model={product.model} />
+          <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} />
         ) : (
           <div className="min-h-[400px] bg-gray-100 flex items-center justify-center rounded-lg">
             <span className="text-6xl font-black text-gray-200">{product.model}</span>
@@ -202,7 +224,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {/* Market-specific trust block (MN: market presence; ES: compliance/design/ESG; RU: durability) */}
           <div className={`border-l-4 border-[var(--jd-red)] bg-gray-50 px-5 py-4 rounded-r ${locale === "ru" ? "mb-8" : "mb-8 -mt-2"}`}>
             <p className="font-bold text-gray-900 mb-1">{d.products.marketTitle}</p>
-            <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine1}</p>
+            {/* Factory-data models hold no EN 442 report: drop the line claiming it. */}
+            {!(fd && /EN ?442/.test(d.products.marketLine1)) && (
+              <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine1}</p>
+            )}
             <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine2}</p>
           </div>
 
