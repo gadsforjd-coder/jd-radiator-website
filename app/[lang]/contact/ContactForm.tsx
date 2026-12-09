@@ -15,7 +15,7 @@ import { useAssignedSales } from "../useAssignedSales";
 // held every submission — and the old no-cors call showed "success" anyway).
 const INQUIRY_ENDPOINT = "/api/inquiry";
 // Attachments (if any) are sent AFTER the inquiry is captured, one file per
-// request, to /api/inquiry/files → Feishu DMs. One file per request keeps each
+// request, to /api/inquiry/files → Feishu group. One file per request keeps each
 // body under Vercel's ~4.5 MB serverless limit. Best-effort: never gates success.
 const FILES_ENDPOINT = "/api/inquiry/files";
 // Direct fallback shown if BOTH channels fail, so the visitor can still reach us.

@@ -37,7 +37,7 @@ type InquiryBody = {
   page?: string;
   locale?: string;
   source?: string; // which form/widget produced this (e.g. "product_quick")
-  attachments?: string[]; // filenames only (files follow via /api/inquiry/files → Feishu DM)
+  attachments?: string[]; // filenames only (files follow via /api/inquiry/files → Feishu group)
   shown_sales?: string; // the salesperson this visitor saw (per-visitor rotation)
   _gotcha?: string; // honeypot: bots fill hidden fields; humans never do
 };
@@ -420,7 +420,7 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     b.source ? `入口: ${b.source}` : null,
     b.shown_sales ? `展示销售: ${b.shown_sales}` : null,
     b.attachments && b.attachments.length
-      ? `附件: ${b.attachments.length} 个（随后由飞书私信逐个发送）: ${b.attachments
+      ? `附件: ${b.attachments.length} 个（随后逐个发到九鼎ai工作群）: ${b.attachments
           .slice(0, 8)
           .map((n) => String(n).slice(0, 80))
           .join(", ")}`

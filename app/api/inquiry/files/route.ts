@@ -4,11 +4,13 @@
 // serverless body limit.
 //
 // For each file we upload it to Feishu once (images → im/v1/images, everything
-// else → im/v1/files), then DM every FEISHU_INQUIRY_DM_OPEN_IDS recipient a short
-// text line "询盘 <id> 附件 n/N: <filename>" followed by the image/file message.
+// else → im/v1/files), then post to the inquiry GROUP chat (as the website's
+// Feishu app, which is a member) a short text line "询盘 <id> 附件 n/N: <filename>"
+// followed by the image/file message. Group = FEISHU_INQUIRY_FILES_CHAT_ID, else
+// FEISHU_INQUIRY_CHAT_ID. Owner 珊 12-09: attachments go to the group, not DMs.
 //
 // Replaces the old browser → FormSubmit attachment path, which never delivered.
-// The group webhook cannot carry files, so attachments go to the DMs only. The
+// The group custom-bot webhook cannot carry files, hence the app identity. The
 // Bitable 台账 has no attachment field, so nothing is written there.
 //
 // Failures here never affect the inquiry itself (already captured by
@@ -19,7 +21,6 @@ import {
   MAX_FILE_BYTES,
   MAX_INQUIRY_FILES,
   bitableEnv,
-  dmOpenIds,
   feishuToken,
 } from "@/lib/feishu-inquiry";
 
@@ -179,28 +180,36 @@ async function uploadToFeishu(
   }
 }
 
-async function sendDM(
+function filesChatId(): string {
+  return (
+    process.env.FEISHU_INQUIRY_FILES_CHAT_ID ||
+    process.env.FEISHU_INQUIRY_CHAT_ID ||
+    ""
+  ).trim();
+}
+
+async function sendToChat(
   token: string,
-  openId: string,
+  chatId: string,
   msg_type: string,
   content: string,
 ): Promise<boolean> {
   try {
     const res = await fetch(
-      `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=open_id`,
+      `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=chat_id`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ receive_id: openId, msg_type, content }),
+        body: JSON.stringify({ receive_id: chatId, msg_type, content }),
       },
     );
     const data = (await res.json()) as { code?: number; msg?: string };
     if (data.code !== 0) {
       console.warn(
-        `[inquiry/files] DM ${msg_type} failed for ${openId}: code=${data.code} msg=${data.msg || ""}`,
+        `[inquiry/files] group ${msg_type} failed for ${chatId}: code=${data.code} msg=${data.msg || ""}`,
       );
     }
     return data.code === 0;
@@ -253,9 +262,9 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "bad_type" }, { status: 415 });
   }
 
-  const ids = dmOpenIds();
-  if (ids.length === 0) {
-    return Response.json({ ok: false, error: "dm_off" }, { status: 503 });
+  const chatId = filesChatId();
+  if (!chatId) {
+    return Response.json({ ok: false, error: "chat_off" }, { status: 503 });
   }
   const token = await feishuToken();
   if (!token) {
@@ -268,7 +277,7 @@ export async function POST(request: Request) {
   const uploaded = await uploadToFeishu(token, file, name, ext);
   if (!uploaded) {
     return Response.json(
-      { ok: false, error: "upload_failed", dm: `0/${ids.length}` },
+      { ok: false, error: "upload_failed", group: false },
       { status: 502 },
     );
   }
@@ -277,23 +286,17 @@ export async function POST(request: Request) {
   const caption =
     `询盘 ${id} 附件 ${index}/${total}: ${name}` + (who ? `\n客户: ${who}` : "");
 
-  // Per recipient: caption first, then the file, in order. Recipients run in
-  // parallel. A recipient counts as delivered when the media message lands.
-  const results = await Promise.all(
-    ids.map(async (openId) => {
-      await sendDM(token, openId, "text", JSON.stringify({ text: caption }));
-      return sendDM(token, openId, uploaded.msg_type, uploaded.content);
-    }),
-  );
-  const sent = results.filter(Boolean).length;
+  // Caption first, then the file, in order.
+  await sendToChat(token, chatId, "text", JSON.stringify({ text: caption }));
+  const sent = await sendToChat(token, chatId, uploaded.msg_type, uploaded.content);
   return Response.json(
     {
-      ok: sent > 0,
+      ok: sent,
       id,
       file: name,
       kind: uploaded.msg_type,
-      dm: `${sent}/${ids.length}`,
+      group: sent,
     },
-    { status: sent > 0 ? 200 : 502 },
+    { status: sent ? 200 : 502 },
   );
 }
