@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { imageObjectPosition, isSceneImage } from "@/lib/imagePosition";
 
 export default function ProductGallery({ images, model, whiteBg = false }: { images: string[]; model: string; whiteBg?: boolean }) {
   const [selected, setSelected] = useState(0);
@@ -13,7 +14,8 @@ export default function ProductGallery({ images, model, whiteBg = false }: { ima
           src={images[selected]}
           alt={`${model} product photo`}
           fill
-          className="object-contain"
+          className={isSceneImage(images[selected]) ? "object-cover" : "object-contain"}
+          style={{ objectPosition: imageObjectPosition[images[selected]] }}
           sizes="(max-width: 1024px) 100vw, 50vw"
           priority={selected === 0}
         />
@@ -29,7 +31,7 @@ export default function ProductGallery({ images, model, whiteBg = false }: { ima
                 i === selected ? "border-[var(--jd-red)]" : "border-gray-200 hover:border-gray-400"
               }`}
             >
-              <Image src={src} alt={`${model} view ${i + 1}`} fill className="object-cover" sizes="64px" />
+              <Image src={src} alt={`${model} view ${i + 1}`} fill className="object-cover" style={{ objectPosition: imageObjectPosition[src] }} sizes="64px" />
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+export { imageObjectPosition, isSceneImage } from "./imagePosition";
 export interface Product {
   slug: string;
   category: "designer" | "column" | "towel" | "bimetal" | "panel";
@@ -334,11 +335,11 @@ export const productImages: Record<string, string[]> = {
   "jdsc": ["/assets/products/jdsc/hero.jpg", "/assets/products/jdsc/gallery-1.jpg", "/assets/products/jdsc/detail-1.jpg"],
   "jdwy-c": ["/assets/products/jdwy-c/hero.jpg", "/assets/products/jdwy-c/gallery-1.jpg", "/assets/products/jdwy-c/detail-1.jpg", "/assets/products/jdwy-c/detail-2.jpg"],
   "jdwy-s": ["/assets/products/jdwy-s/hero.jpg", "/assets/products/jdwy-s/detail-1.jpg", "/assets/products/jdwy-s/detail-2.jpg"],
-  "jd5022": ["/assets/products/jd5022/white-1.jpg", "/assets/products/jd5022/white-2.jpg", "/assets/products/jd5022/white-3.jpg", "/assets/products/jd5022/scene-1.jpg"],
-  "jd5022df": ["/assets/products/jd5022df/white-1.jpg", "/assets/products/jd5022df/white-2.jpg", "/assets/products/jd5022df/white-3.jpg", "/assets/products/jd5022df/scene-1.jpg"],
-  "jd5025df": ["/assets/products/jd5025df/white-3.jpg", "/assets/products/jd5025df/white-1.jpg", "/assets/products/jd5025df/white-2.jpg", "/assets/products/jd5025df/scene-1.jpg"],
-  "jd30wy": ["/assets/products/jd30wy/white-2.jpg", "/assets/products/jd30wy/white-1.jpg", "/assets/products/jd30wy/white-3.jpg", "/assets/products/jd30wy/scene-1.jpg"],
-  "jd5025wy": ["/assets/products/jd5025wy/white-2.jpg", "/assets/products/jd5025wy/white-1.jpg", "/assets/products/jd5025wy/white-3.jpg", "/assets/products/jd5025wy/scene-1.jpg"],
+  "jd5022": ["/assets/products/jd5022/scene-1.jpg", "/assets/products/jd5022/white-1.jpg", "/assets/products/jd5022/white-2.jpg", "/assets/products/jd5022/white-3.jpg"],
+  "jd5022df": ["/assets/products/jd5022df/scene-1.jpg", "/assets/products/jd5022df/white-1.jpg", "/assets/products/jd5022df/white-2.jpg", "/assets/products/jd5022df/white-3.jpg"],
+  "jd5025df": ["/assets/products/jd5025df/scene-1.jpg", "/assets/products/jd5025df/white-3.jpg", "/assets/products/jd5025df/white-1.jpg", "/assets/products/jd5025df/white-2.jpg"],
+  "jd30wy": ["/assets/products/jd30wy/scene-1.jpg", "/assets/products/jd30wy/white-2.jpg", "/assets/products/jd30wy/white-1.jpg", "/assets/products/jd30wy/white-3.jpg"],
+  "jd5025wy": ["/assets/products/jd5025wy/scene-1.jpg", "/assets/products/jd5025wy/white-2.jpg", "/assets/products/jd5025wy/white-1.jpg", "/assets/products/jd5025wy/white-3.jpg"],
 };
 
 export function getProductImages(slug: string): string[] {
