@@ -192,7 +192,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid lg:grid-cols-2 gap-12 mt-8">
         {images.length > 0 ? (
-          <ProductGallery images={images} model={product.model} />
+          <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} />
         ) : (
           <div className="min-h-[400px] bg-gray-100 flex items-center justify-center rounded-lg">
             <span className="text-6xl font-black text-gray-200">{product.model}</span>

@@ -48,7 +48,7 @@ export const products: Product[] = [
   { slug: "jd68-12", category: "designer", model: "JD68/12", subtitle: "Single / Double Panel", specs: { profile: "Φ35 + Φ68×12", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "500–2800 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
   { slug: "jd70-15", category: "designer", model: "JD70/15", subtitle: "Single / Double Panel", specs: { profile: "Φ35 + Φ70×15", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "600–3200 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
   { slug: "jdsc", category: "designer", model: "JDSC", subtitle: "Decorative Column", specs: { profile: "Φ35 + special", heights: "600 / 1200 / 1500 / 1800 mm", heatRange: "400–2000 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" } },
-  { slug: "jd5022", category: "designer", model: "JD5022", subtitle: "Flat Tube · Single / Double Row", specs: { profile: "Φ35 + 50×22 flat tube", heights: "300 / 600 / 1800 mm", heatRange: "204–2320 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" }, factoryData: { widths: "239–947 mm", depth: "54 mm (SD) / 74 mm (DD)", wallThickness: "1.4 mm", connections: 4, maxTemp: "95°C", testPressure: "1.5 MPa (15 bar)", centerDistance: "240 / 540 / 1740 mm" } },
+  { slug: "jd5022", category: "designer", model: "JD5022", subtitle: "Flat Tube · Single / Double Row", specs: { profile: "Φ35 + 50×22", heights: "300 / 600 / 1800 mm", heatRange: "204–2320 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Reluster / Matte" }, factoryData: { widths: "239–947 mm", depth: "54 mm (SD) / 74 mm (DD)", wallThickness: "1.4 mm", connections: 4, maxTemp: "95°C", testPressure: "1.5 MPa (15 bar)", centerDistance: "240 / 540 / 1740 mm" } },
 
   // Column Radiators (柱式系列)
   { slug: "jdgz2", category: "column", model: "JDGZ2", subtitle: "2-Column Steel Radiator", specs: { profile: "2-Column", heights: "300 / 500 / 600 / 900 / 1200 / 1500 / 1800 mm", heatRange: "Per section: 50–120 W", pressure: "1.0 MPa (10 bar)", material: "Cold-rolled steel", colors: "White RAL 9016 / Custom RAL", finish: "Glossy / Matte" } },
@@ -60,10 +60,10 @@ export const products: Product[] = [
   { slug: "jdwy-c", category: "towel", model: "JDWY(C)", subtitle: "Curved Towel Rail", specs: { profile: "Curved tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "300–900 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Chrome / Custom RAL", finish: "Glossy / Chrome" } },
   { slug: "jdwy-s", category: "towel", model: "JDWY(S)", subtitle: "Straight Towel Rail", specs: { profile: "Straight tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "300–900 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Chrome / Custom RAL", finish: "Glossy / Chrome" } },
   { slug: "jd60-15df", category: "towel", model: "JD60/15DF", subtitle: "Designer Towel Radiator", specs: { profile: "Φ60×15 flat tube", heights: "800 / 1000 / 1200 / 1500 mm", heatRange: "400–1200 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" } },
-  { slug: "jd30wy", category: "towel", model: "JD30WY", subtitle: "Square Tube Towel Rail", specs: { profile: "Φ35 + 30×30 square tube", heights: "585 / 810 / 990 mm", heatRange: "264–632 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "65 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
-  { slug: "jd5025wy", category: "towel", model: "JD5025WY", subtitle: "Flat Tube Towel Rail", specs: { profile: "Φ35 + 50×25 flat tube", heights: "1130 / 1510 mm", heatRange: "276–608 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
-  { slug: "jd5025df", category: "towel", model: "JD5025DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×25 flat tube", heights: "780 / 820 / 1130 mm", heatRange: "192–492 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
-  { slug: "jd5022df", category: "towel", model: "JD5022DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×22 flat tube", heights: "800 / 1000 mm", heatRange: "228–452 W", pressure: "1.0 MPa (10 bar)", material: "Low-carbon steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–450 mm", depth: "55 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd30wy", category: "towel", model: "JD30WY", subtitle: "Square Tube Towel Rail", specs: { profile: "Φ35 + 30×30", heights: "585 / 810 / 990 mm", heatRange: "264–632 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "65 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5025wy", category: "towel", model: "JD5025WY", subtitle: "Flat Tube Towel Rail", specs: { profile: "Φ35 + 50×25", heights: "1130 / 1510 mm", heatRange: "276–608 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5025df", category: "towel", model: "JD5025DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×25", heights: "780 / 820 / 1130 mm", heatRange: "192–492 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–500 mm", depth: "62 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
+  { slug: "jd5022df", category: "towel", model: "JD5022DF", subtitle: "Flat Tube Towel Rail, Offset Design", specs: { profile: "Φ35 + 50×22", heights: "800 / 1000 mm", heatRange: "228–452 W", pressure: "1.0 MPa (10 bar)", material: "Steel", colors: "White / Anthracite / Black / Custom RAL", finish: "Glossy / Matte" }, factoryData: { widths: "300–450 mm", depth: "55 mm", wallThickness: "1.3 mm", connections: 2, bottomConnection: true, maxTemp: "95°C" } },
 
   // Bimetal Radiators (铜铝系列)
   { slug: "jd75-75tl", category: "bimetal", model: "JD75/75TL", subtitle: "Copper-Aluminium Radiator", specs: { profile: "75×75 mm", heights: "500 / 600 / 900 mm", heatRange: "Per section: 120–200 W", pressure: "1.6 MPa (16 bar)", material: "Copper tube + Aluminium fin", colors: "White / Custom RAL", finish: "Powder coated" } },
@@ -541,6 +541,7 @@ export function testPressureFrom(pressure: string): string | null {
 const specPhrases: Record<string, Record<string, string>> = {
   zh: {
     "Low-carbon steel": "低碳钢",
+    "Steel": "钢制",
     "Cold-rolled steel": "冷轧钢",
     "Copper tube + Aluminium fin": "铜管+铝翅片",
     "White": "白色",
@@ -556,6 +557,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   ru: {
     "Low-carbon steel": "Низкоуглеродистая сталь",
+    "Steel": "Сталь",
     "Cold-rolled steel": "Холоднокатаная сталь",
     "Copper tube + Aluminium fin": "Медная труба + алюминиевое оребрение",
     "White": "Белый",
@@ -571,6 +573,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   mn: {
     "Low-carbon steel": "Бага нүүрстөрөгчит ган",
+    "Steel": "Ган",
     "Cold-rolled steel": "Хүйтэн прокатын ган",
     "Copper tube + Aluminium fin": "Зэс хоолой + хөнгөн цагаан хавтас",
     "White": "Цагаан",
@@ -586,6 +589,7 @@ const specPhrases: Record<string, Record<string, string>> = {
   },
   es: {
     "Low-carbon steel": "Acero de bajo carbono",
+    "Steel": "Acero",
     "Cold-rolled steel": "Acero laminado en frío",
     "Copper tube + Aluminium fin": "Tubo de cobre con aletas de aluminio",
     "White": "Blanco",

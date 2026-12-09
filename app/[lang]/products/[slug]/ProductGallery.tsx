@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export default function ProductGallery({ images, model }: { images: string[]; model: string }) {
+export default function ProductGallery({ images, model, whiteBg = false }: { images: string[]; model: string; whiteBg?: boolean }) {
   const [selected, setSelected] = useState(0);
 
   return (
     <div>
-      <div className="relative aspect-[3/4] bg-gray-50 rounded-lg overflow-hidden">
+      <div className={`relative aspect-[3/4] ${whiteBg ? "bg-white" : "bg-gray-50"} rounded-lg overflow-hidden`}>
         <Image
           src={images[selected]}
           alt={`${model} product photo`}
