@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { getDictionary } from "@/lib/dictionary";
-import { products, categoryLabels, productImages, getLocalizedSubtitle, localizeSpecValue } from "@/lib/products";
+import { products, categoryLabels, productImages, imageObjectPosition, getLocalizedSubtitle, localizeSpecValue } from "@/lib/products";
 import { getPostBySlug } from "@/lib/blog";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
@@ -152,7 +152,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
                   <Link key={p.slug} href={`/${locale}/products/${p.slug}`} className="border border-gray-200 hover:border-[var(--jd-orange)] transition-colors group rounded-lg overflow-hidden">
                     <div className="relative aspect-[3/4] bg-gray-50">
                       {heroSrc ? (
-                        <Image src={heroSrc} alt={p.model} fill className="object-cover" sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+                        <Image src={heroSrc} alt={p.model} fill className="object-cover" style={{ objectPosition: imageObjectPosition[heroSrc] }} sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <span className="text-2xl font-black text-gray-300">{p.model}</span>

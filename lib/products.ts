@@ -1,3 +1,4 @@
+export { imageObjectPosition, isSceneImage } from "./imagePosition";
 export interface Product {
   slug: string;
   category: "designer" | "column" | "towel" | "bimetal" | "panel";
