@@ -275,6 +275,65 @@ async function sendFeishu(
   }
 }
 
+// Direct-message push (Lu 2026-12-07): besides the group alert, the SAME alert
+// text is pushed as a 1:1 Feishu DM to every open_id listed in
+// FEISHU_INQUIRY_DM_OPEN_IDS (comma/space separated). Lu asked for this so a new
+// lead reaches him personally even when the group is muted or buried.
+//
+// IMPORTANT — open_id is scoped PER FEISHU APP: an open_id taken from another
+// app (e.g. the Zylos ops bot) will NOT resolve here. The ids for this env var
+// must be read with THIS app's credentials, e.g. via
+//   GET /open-apis/im/v1/chats/{chat_id}/members?member_id_type=open_id
+// on a group this app belongs to.
+//
+// Best-effort and fully independent of the group paths: a DM failure never
+// affects capture or the visitor's response, it only shows up as a smaller
+// dm "sent/total" count in the response and in the 台账 delivery cell.
+async function sendFeishuDMs(
+  text: string,
+  prefetchedToken?: string | null,
+): Promise<{ sent: number; total: number }> {
+  const ids = (process.env.FEISHU_INQUIRY_DM_OPEN_IDS || "")
+    .split(/[,\s]+/)
+    .map((x) => x.trim())
+    .filter((x) => x.startsWith("ou_"));
+  if (ids.length === 0) return { sent: 0, total: 0 };
+  const token =
+    prefetchedToken !== undefined ? prefetchedToken : await feishuToken();
+  if (!token) return { sent: 0, total: ids.length };
+  const results = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const res = await fetch(
+          `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=open_id`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              receive_id: id,
+              msg_type: "text",
+              content: JSON.stringify({ text }),
+            }),
+          },
+        );
+        const data = (await res.json()) as { code?: number; msg?: string };
+        if (data.code !== 0) {
+          console.warn(
+            `[inquiry] Feishu DM failed for ${id}: code=${data.code} msg=${data.msg || ""}`,
+          );
+        }
+        return data.code === 0;
+      } catch {
+        return false;
+      }
+    }),
+  );
+  return { sent: results.filter(Boolean).length, total: ids.length };
+}
+
 // Zero-config Feishu capture via a group custom-bot incoming webhook. This is
 // the simplest robust channel: it needs ONE env var (FEISHU_INQUIRY_WEBHOOK, the
 // full webhook URL from the Feishu group bot) and NO app id/secret, so it keeps
@@ -445,12 +504,14 @@ export async function POST(request: Request) {
   // Feishu IM is the real-time alert; email is best-effort. Run every channel in
   // parallel so no single slow/broken one delays the visitor's response. Two
   // Feishu paths for resilience: the app-token IM push AND a zero-config group
-  // custom-bot webhook — whichever is configured notifies the team.
+  // custom-bot webhook — whichever is configured notifies the team. On top of the
+  // group alert, 1:1 DMs go to FEISHU_INQUIRY_DM_OPEN_IDS (Lu, 2026-12-07).
   const alert = fmtAlert(b, iso, inquiryId);
-  const [feishuOk, webhookOk, emailOk] = await Promise.all([
+  const [feishuOk, webhookOk, emailOk, dm] = await Promise.all([
     sendFeishu(alert, token),
     sendFeishuWebhook(alert),
     sendEmail(b),
+    sendFeishuDMs(alert, token),
   ]);
 
   // Write the delivery outcome back to the 台账 record (best-effort; never gates
@@ -459,14 +520,15 @@ export async function POST(request: Request) {
     const flagged = complianceHit(b.country, b.region);
     const summary =
       `${flagged ? "⚠️合规核查 " : ""}` +
-      `飞书${feishuOk || webhookOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}`;
+      `飞书${feishuOk || webhookOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
+      (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
     await bitableUpdateDelivery(token, bitableRecordId, summary);
   }
 
   // The lead is "captured" if it was persisted to the 台账 OR any notification
-  // channel accepted it. If EVERYTHING fails we tell the visitor so they can
+  // channel accepted it (group push, webhook, email, or a 1:1 DM). If EVERYTHING fails we tell the visitor so they can
   // email directly.
-  const ok = bitableOk || feishuOk || webhookOk || emailOk;
+  const ok = bitableOk || feishuOk || webhookOk || emailOk || dm.sent > 0;
   return Response.json(
     {
       ok,
@@ -477,6 +539,7 @@ export async function POST(request: Request) {
         feishu: feishuOk,
         webhook: webhookOk,
         email: emailOk,
+        dm: dm.total > 0 ? `${dm.sent}/${dm.total}` : "off",
       },
     },
     { status: ok ? 200 : 502 },
