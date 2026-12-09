@@ -1,10 +1,15 @@
+import nodemailer from "nodemailer";
+
 // Server-side inquiry capture. The public contact form POSTs here (same-origin,
 // so the browser gets a REAL response — unlike the old direct-to-FormSubmit
 // no-cors call that always showed "success" even when delivery silently failed).
 //
 // This route GUARANTEES the lead is captured by pushing it to Feishu (real-time
 // alert + permanent record) the instant it arrives, independent of email
-// deliverability. Email via FormSubmit is kept as a best-effort second channel.
+// deliverability. Email (SMTP via the company mailbox) is a best-effort second
+// channel. FormSubmit was dropped 2026-12-09: Vercel log proved its Cloudflare
+// front answered every server-side POST with a "Just a moment" 403 challenge,
+// so no email had been delivered for months.
 //
 // Why this exists: on 2026-09-22 a real inquiry was lost because the form had
 // been repointed to an un-activated FormSubmit inbox, so FormSubmit held every
@@ -17,11 +22,16 @@ const FEISHU_BASE =
     ? "https://open.larksuite.com"
     : "https://open.feishu.cn";
 
-// Best-effort email second channel. Dual outward inboxes (Lu 2026-09-30):
-// kevin@ is the primary recipient (7×24 monitored), lunan@ gets a CC so both
-// see every inquiry. The Feishu path is the reliable one.
-const FORMSUBMIT_INBOX = process.env.FORMSUBMIT_INBOX || "kevin@jdradiator.com";
-const FORMSUBMIT_CC = process.env.FORMSUBMIT_CC || "lunan@jdradiator.com";
+// Best-effort email second channel (珊 2026-12-09): sent through the company's
+// Alibaba enterprise mailbox over SMTP. kevin@ is the SENDER account only; the
+// inquiry goes TO lunan@ only (never back to kevin@). All values from env —
+// credentials never live in code. If SMTP_USER/SMTP_PASS are unset, email is
+// skipped (logged) and Feishu remains the guaranteed channel.
+const SMTP_HOST = process.env.SMTP_HOST || "smtp.qiye.aliyun.com";
+const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
+const SMTP_USER = process.env.SMTP_USER || "";
+const SMTP_PASS = process.env.SMTP_PASS || "";
+const INQUIRY_EMAIL_TO = process.env.INQUIRY_EMAIL_TO || "lunan@jdradiator.com";
 
 type InquiryBody = {
   name?: string;
@@ -45,6 +55,17 @@ type InquiryBody = {
 // SALES order in app/[lang]/ContactWidget.tsx. Used ONLY as a server-side
 // fallback when the form didn't submit `shown_sales` — the form value is primary.
 const SALES_NAMES = ["Lu Nan", "Jason", "Steven"] as const;
+
+// 台账「负责人」single-select mapping from shown_sales (销售助理 2026-12-09).
+// Unknown / empty → 鲁总. 「珊」is never auto-assigned.
+const OWNER_BY_SALES: Record<string, string> = {
+  "Lu Nan": "鲁总",
+  Jason: "Jason",
+  Steven: "Steven",
+};
+function ownerFor(shown: string | undefined): string {
+  return OWNER_BY_SALES[(shown || "").trim()] || "鲁总";
+}
 
 // Read the shown salesperson: prefer the form-submitted value, else derive it
 // from the jd_sales cookie on the request (set by middleware). "" when unknown.
@@ -165,6 +186,9 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     // in the Feishu card + email instead (see fmtAlert / sendEmail).
     留言: (b.message || "").trim(),
     通知是否送达: "待发送",
+    // Base field defaults are empty, so the website sets them (销售助理 12-09).
+    跟进状态: "待跟进",
+    负责人: ownerFor(b.shown_sales),
   };
 }
 
@@ -356,65 +380,97 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
   }
 }
 
-// Best-effort email backup via FormSubmit's AJAX endpoint (server-side, so the
-// response is readable — but we never let its failure fail the request, because
-// Feishu is the guaranteed channel).
-async function sendEmail(b: InquiryBody): Promise<boolean> {
+function escHtml(v: string): string {
+  return v
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+let smtpTransport: ReturnType<typeof nodemailer.createTransport> | null = null;
+function transport() {
+  if (!smtpTransport) {
+    smtpTransport = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_PORT === 465,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    });
+  }
+  return smtpTransport;
+}
+
+// Best-effort email backup via SMTP. Never fails the request — Feishu is the
+// guaranteed channel. Logs the outcome (accepted/rejected + SMTP response) so
+// delivery is diagnosable from the Vercel log.
+async function sendEmail(b: InquiryBody, id: string): Promise<boolean> {
+  if (!SMTP_USER || !SMTP_PASS) {
+    console.warn("[inquiry] email skipped: SMTP_USER/SMTP_PASS not set");
+    return false;
+  }
   const flagged = complianceHit(b.country, b.region);
   const phoneOnly = !b.email && !!b.phone;
+  const rows: [string, string][] = [
+    ["询盘ID / Inquiry ID", id],
+    ["姓名 / Name", b.name || ""],
+    ["邮箱 / Email", b.email || ""],
+    ["电话 / Phone", fmtPhone(b)],
+    ["公司 / Company", b.company || ""],
+    ["国家 / Country", b.country || ""],
+    ["地区 / Region", b.region || ""],
+    ["邮编 / Postal code", b.postal_code || ""],
+    ["展示销售 / Shown sales", b.shown_sales || ""],
+    [
+      "来源页 / Page",
+      `${b.page || ""}${b.locale ? ` (${b.locale})` : ""}${
+        b.source ? ` [${b.source}]` : ""
+      }`.trim(),
+    ],
+    ["留言 / Message", (b.message || "").trim()],
+  ];
+  if (flagged)
+    rows.unshift(["⚠️ 合规核查", "先报鲁总 (compliance review — notify Lu first)"]);
+  if (phoneOnly) rows.unshift(["联系方式", "仅电话·无邮箱 (phone only, no email)"]);
+
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const html =
+    `<table cellpadding="6" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">` +
+    rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="border:1px solid #ddd;background:#f6f6f6;white-space:nowrap"><b>${escHtml(k)}</b></td>` +
+          `<td style="border:1px solid #ddd;white-space:pre-wrap">${escHtml(v)}</td></tr>`,
+      )
+      .join("") +
+    `</table>`;
+  const who = b.name || b.email || b.phone || "";
+  const subject = `[官网询盘] ${flagged ? "⚠️合规 " : ""}${who}${
+    b.country ? ` · ${b.country}` : ""
+  } · ${id}`.replace(/[\r\n]+/g, " ");
+
   try {
-    const res = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_INBOX)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          // FormSubmit's AJAX endpoint rejects requests without a browser-like
-          // Origin/Referer ("open this page through a web server"), so we spoof
-          // the site's own origin from the server side.
-          Origin: "https://jdradiator.com",
-          Referer: "https://jdradiator.com/en/contact",
-        },
-        body: JSON.stringify({
-          name: b.name || "",
-          email: b.email || "",
-          phone: fmtPhone(b),
-          company: b.company || "",
-          country: b.country || "",
-          region: b.region || "",
-          postal_code: b.postal_code || "",
-          message: b.message || "",
-          // Carry the same compliance / phone-only cues as the Feishu card, so
-          // a reader working only from the email backup still sees them.
-          compliance: flagged
-            ? "⚠️ 合规核查 · 先报鲁总 (compliance review — notify Lu first)"
-            : "",
-          contact_type: phoneOnly ? "仅电话·无邮箱 (phone only, no email)" : "",
-          // 展示销售 (shown sales): which salesperson this visitor actually saw.
-          shown_sales: b.shown_sales || "",
-          _subject: `${flagged ? "⚠️合规 " : ""}官网询盘 / Website inquiry — ${
-            b.name || b.email || b.phone || ""
-          }`,
-          _template: "table",
-          _captcha: "false",
-          _cc: FORMSUBMIT_CC,
-        }),
-      },
-    );
-    // Diagnostic logging only — behaviour is unchanged. FormSubmit has been
-    // silently failing (whole site returned HTTP 521 on 2026-12-07), and the
-    // old code swallowed both the status and the response body, so there was
-    // nothing to debug with. Log status + a bounded slice of the raw body.
-    const raw = await res.text();
+    const info = await transport().sendMail({
+      from: { name: "JIUDING Website", address: SMTP_USER },
+      to: INQUIRY_EMAIL_TO,
+      // Reply goes straight to the visitor when they left an email.
+      ...(b.email ? { replyTo: b.email } : {}),
+      subject,
+      text,
+      html,
+    });
     console.log(
-      `[inquiry] FormSubmit response: status=${res.status} body=${raw.slice(0, 300)}`,
+      `[inquiry] SMTP sent: accepted=${JSON.stringify(info.accepted)} rejected=${JSON.stringify(
+        info.rejected,
+      )} response=${String(info.response || "").slice(0, 200)}`,
     );
-    const data = JSON.parse(raw) as { success?: string };
-    return data.success === "true";
+    return (info.accepted || []).length > 0;
   } catch (e) {
     console.warn(
-      `[inquiry] FormSubmit request failed: ${(e as Error).message || "unknown"}`,
+      `[inquiry] SMTP send failed: ${(e as Error).message || "unknown"}`,
     );
     return false;
   }
@@ -521,7 +577,7 @@ export async function POST(request: Request) {
   const [feishuOk, webhookOk, emailOk, dm] = await Promise.all([
     sendFeishu(alert, token),
     sendFeishuWebhook(alert),
-    sendEmail(b),
+    sendEmail(b, inquiryId),
     sendFeishuDMs(alert, token),
   ]);
 
