@@ -571,10 +571,10 @@ export const PANEL_WALL_THICKNESS = "1.1 / 1.2 mm";
  */
 const specPhrases: Record<string, Record<string, string>> = {
   zh: {
-    "Type 11 (single panel, single convector)": "11型（单板单对流片）",
-    "Type 21 (double panel, single convector)": "21型（双板单对流片）",
-    "Type 22 (double panel, double convector)": "22型（双板双对流片）",
-    "Type 33 (triple panel, triple convector)": "33型（三板三对流片）",
+    "Type 11 (single panel, single convector)": "11型（单面板单对流片）",
+    "Type 21 (double panel, single convector)": "21型（双面板单对流片）",
+    "Type 22 (double panel, double convector)": "22型（双面板双对流片）",
+    "Type 33 (triple panel, triple convector)": "33型（三面板三对流片）",
     "Low-carbon steel": "低碳钢",
     "Steel": "钢制",
     "Cold-rolled steel": "冷轧钢",
@@ -611,10 +611,10 @@ const specPhrases: Record<string, Record<string, string>> = {
     "Powder coated": "Порошковая окраска",
   },
   mn: {
-    "Type 11 (single panel, single convector)": "11-р төрөл (нэг хавтан, нэг конвектор)",
-    "Type 21 (double panel, single convector)": "21-р төрөл (хоёр хавтан, нэг конвектор)",
-    "Type 22 (double panel, double convector)": "22-р төрөл (хоёр хавтан, хоёр конвектор)",
-    "Type 33 (triple panel, triple convector)": "33-р төрөл (гурван хавтан, гурван конвектор)",
+    "Type 11 (single panel, single convector)": "Төрөл 11 (нэг хавтан, нэг конвектор)",
+    "Type 21 (double panel, single convector)": "Төрөл 21 (хоёр хавтан, нэг конвектор)",
+    "Type 22 (double panel, double convector)": "Төрөл 22 (хоёр хавтан, хоёр конвектор)",
+    "Type 33 (triple panel, triple convector)": "Төрөл 33 (гурван хавтан, гурван конвектор)",
     "Low-carbon steel": "Бага нүүрстөрөгчит ган",
     "Steel": "Ган",
     "Cold-rolled steel": "Хүйтэн прокатын ган",
