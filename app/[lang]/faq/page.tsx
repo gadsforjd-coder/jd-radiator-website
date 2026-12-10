@@ -52,6 +52,10 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     { q: d.faq.q17, a: d.faq.a17 },
     { q: d.faq.q18, a: d.faq.a18 },
     { q: d.faq.q19, a: d.faq.a19 },
+    // zh-only pricing Q&A (other locales do not define q20/a20)
+    ...((d.faq as Record<string, string>).q20
+      ? [{ q: (d.faq as Record<string, string>).q20, a: (d.faq as Record<string, string>).a20 }]
+      : []),
   ];
 
   const faqJsonLd = {
