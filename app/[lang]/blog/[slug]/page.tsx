@@ -8,9 +8,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 /**
- * Body paragraphs support five lightweight conventions:
+ * Body entries are split on blank lines into paragraphs, which support
+ * five lightweight conventions:
  *  - a paragraph starting with "## " is rendered as an <h2> subheading;
- *  - a paragraph starting with "> " is rendered as a highlighted answer/callout
+ *  - a paragraph starting with ">" is rendered as a highlighted answer/callout
  *    block (used for SEO "quick answer" blocks that target featured snippets);
  *  - a paragraph that is exactly "![alt](src)" is rendered as a full-width
  *    <figure> image (src under /public, e.g. /assets/blog/...);
@@ -120,7 +121,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
           <time dateTime={post.date} className="block text-sm text-gray-400 font-semibold mt-8">{formatPostDate(post.date, locale)}</time>
           <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight mt-3">{c.title}</h1>
           <div className="mt-10">
-            {c.body.map((paragraph, i) => {
+            {c.body
+              // A body entry may hold a "## heading" plus its section text
+              // separated by blank lines; split so each part renders on its own.
+              .flatMap((block) => block.split(/\n{2,}/))
+              .map((block) => block.trim())
+              .filter(Boolean)
+              .map((paragraph, i) => {
               const image = paragraph.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
               if (image) {
                 return (
@@ -156,9 +163,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
               }
               return paragraph.startsWith("## ") ? (
                 <h2 key={i} className="text-2xl font-bold tracking-tight mt-12 mb-5">{paragraph.slice(3)}</h2>
-              ) : paragraph.startsWith("> ") ? (
+              ) : paragraph.startsWith(">") ? (
                 <blockquote key={i} className="border-l-4 border-[var(--jd-red)] bg-gray-50 rounded-r-lg px-6 py-5 mb-8 text-lg text-gray-700 leading-relaxed">
-                  <InlineText text={paragraph.slice(2)} />
+                  <InlineText text={paragraph.replace(/^>\s?/, "")} />
                 </blockquote>
               ) : (
                 <p key={i} className="text-lg text-gray-600 leading-relaxed mb-6"><InlineText text={paragraph} /></p>
