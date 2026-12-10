@@ -11,11 +11,13 @@
 // submission instead of forwarding it — and nothing was stored our side. Feishu
 // capture makes lead loss impossible regardless of any email-side breakage.
 
-// Feishu (China) by default; set FEISHU_IS_LARK=true for Lark (global).
-const FEISHU_BASE =
-  process.env.FEISHU_IS_LARK === "true"
-    ? "https://open.larksuite.com"
-    : "https://open.feishu.cn";
+import {
+  FEISHU_BASE,
+  bitableEnv,
+  MAX_INQUIRY_FILES,
+  dmOpenIds,
+  feishuToken,
+} from "@/lib/feishu-inquiry";
 
 // Best-effort email second channel. Dual outward inboxes (Lu 2026-09-30):
 // kevin@ is the primary recipient (7×24 monitored), lunan@ gets a CC so both
@@ -36,7 +38,7 @@ type InquiryBody = {
   page?: string;
   locale?: string;
   source?: string; // which form/widget produced this (e.g. "product_quick")
-  attachments?: string[]; // filenames only (files themselves go via email)
+  attachments?: string[]; // filenames only (files follow via /api/inquiry/files → Feishu group)
   shown_sales?: string; // the salesperson this visitor saw (per-visitor rotation)
   _gotcha?: string; // honeypot: bots fill hidden fields; humans never do
 };
@@ -96,26 +98,6 @@ function fmtPhone(b: InquiryBody): string {
   return dc ? `+${dc} ${phone}` : phone;
 }
 
-async function feishuToken(): Promise<string | null> {
-  const appId = process.env.FEISHU_APP_ID;
-  const appSecret = process.env.FEISHU_APP_SECRET;
-  if (!appId || !appSecret) return null;
-  try {
-    const res = await fetch(
-      `${FEISHU_BASE}/open-apis/auth/v3/tenant_access_token/internal`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({ app_id: appId, app_secret: appSecret }),
-      },
-    );
-    const data = (await res.json()) as { tenant_access_token?: string };
-    return data.tenant_access_token ?? null;
-  } catch {
-    return null;
-  }
-}
-
 // ── 落库先行 (persist-first) ──────────────────────────────────────────────
 // Lu's #1 requirement: the lead must land in a durable store (a Feishu Bitable
 // 台账) BEFORE any notification is attempted, so a lead is never lost even if
@@ -132,19 +114,7 @@ async function feishuToken(): Promise<string | null> {
 // the request still proceeds (notifications are attempted), but `bitable` will
 // be false in the response so the gap is visible.
 
-// Resolve the Base app_token / table_id from either env var name. Returns
-// [appToken, tableId], each possibly undefined when unconfigured.
-function bitableEnv(): [string | undefined, string | undefined] {
-  const appToken =
-    process.env.FEISHU_BITABLE_APP_TOKEN ||
-    process.env.FEISHU_INQUIRY_BITABLE_APP_TOKEN;
-  const tableId =
-    process.env.FEISHU_BITABLE_TABLE_ID ||
-    process.env.FEISHU_INQUIRY_BITABLE_TABLE_ID;
-  return [appToken, tableId];
-}
-
-type BitableFields = Record<string, string>;
+type BitableFields = Record<string, string | number>;
 
 function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
   return {
@@ -165,6 +135,12 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     // in the Feishu card + email instead (see fmtAlert / sendEmail).
     留言: (b.message || "").trim(),
     通知是否送达: "待发送",
+    // Declared attachment count: /api/inquiry/files only accepts exactly this
+    // many uploads for this id (each index once, tracked in 已收附件).
+    附件数: Math.min(
+      Array.isArray(b.attachments) ? b.attachments.length : 0,
+      MAX_INQUIRY_FILES,
+    ),
   };
 }
 
@@ -293,10 +269,7 @@ async function sendFeishuDMs(
   text: string,
   prefetchedToken?: string | null,
 ): Promise<{ sent: number; total: number }> {
-  const ids = (process.env.FEISHU_INQUIRY_DM_OPEN_IDS || "")
-    .split(/[,\s]+/)
-    .map((x) => x.trim())
-    .filter((x) => x.startsWith("ou_"));
+  const ids = dmOpenIds();
   if (ids.length === 0) return { sent: 0, total: 0 };
   const token =
     prefetchedToken !== undefined ? prefetchedToken : await feishuToken();
@@ -454,7 +427,10 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     b.source ? `入口: ${b.source}` : null,
     b.shown_sales ? `展示销售: ${b.shown_sales}` : null,
     b.attachments && b.attachments.length
-      ? `附件: ${b.attachments.length} 个（走邮件通道）`
+      ? `附件: ${b.attachments.length} 个（随后逐个发到九鼎ai工作群）: ${b.attachments
+          .slice(0, 8)
+          .map((n) => String(n).slice(0, 80))
+          .join(", ")}`
       : null,
     "———",
     "留言:",
