@@ -643,8 +643,8 @@ export function localizeSpecText(value: string, locale: string): string {
  * Localize measurement units in spec values.
  * RU/MN use Cyrillic units (мм/Вт/МПа — shared Russian/Mongolian
  * convention); ES keeps SI symbols (mm/W/bar) and only localizes the
- * per-section prefix. RU shows pressure as МПа + атм (Rifar passports
- * use МПа, KZTO uses атм — dual units cover both conventions) and uses
+ * per-section prefix. RU shows pressure as МПа + атм (local passports
+ * use МПа, others use атм — dual units cover both conventions) and uses
  * decimal commas; MN keeps бар and uses decimal commas before м².
  */
 export function localizeSpecValue(value: string, locale: string): string {

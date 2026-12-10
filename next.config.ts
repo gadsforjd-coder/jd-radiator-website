@@ -16,6 +16,18 @@ const nextConfig: NextConfig = {
         destination: "/:lang/documents",
         permanent: true,
       },
+      // Brand-ranking page removed
+      {
+        source: "/:lang(en|ru|mn|es|zh)/brands",
+        destination: "/:lang",
+        permanent: true,
+      },
+      // Brand-ranking blog post removed
+      {
+        source: "/:lang(en|ru|mn|es|zh)/blog/steel-radiator-top-brands-2026-buying-guide",
+        destination: "/:lang/blog",
+        permanent: true,
+      },
     ];
   },
 };

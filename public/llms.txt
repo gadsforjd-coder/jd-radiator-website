@@ -32,7 +32,6 @@
 ## Company & documentation
 
 - About: https://jdradiator.com/en/about
-- Brands: https://jdradiator.com/en/brands
 - Certificates & credentials: https://jdradiator.com/en/credentials
 - Documents center (catalogs, datasheets, DoP): https://jdradiator.com/en/documents
 - Project cases: https://jdradiator.com/en/cases
