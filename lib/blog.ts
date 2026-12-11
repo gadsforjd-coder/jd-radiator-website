@@ -8184,6 +8184,82 @@ export const blogPosts: BlogPost[] = [
       },
     },
   },
+  {
+    slug: "documents-to-ask-radiator-factory-before-ordering",
+    date: "2026-12-11",
+    content: {
+      en: {
+        title:
+          "Documents to Ask a Radiator Factory for Before You Order",
+        excerpt:
+          "Which documents should a radiator factory send before you order? A checklist: DoP, EN 442 data, drawings, packing, origin, warranty.",
+        body: [
+          ">Before you place an order for steel panel radiators, ask the factory for a short document pack: the Declaration of Performance (DoP), the EN 442 heat output data, a drawing or datasheet for each size, the list of certificates it holds, packing details, and the warranty terms in writing. A factory that works with importers can usually send these within a few days. Below is what to ask for and why, from JIUDING, a family-run factory making steel panel radiators since 2002 for Europe, Russia and Central Asia.",
+          "## Start with the product documents\n\nAsk for a datasheet or drawing for every Type and size on your list. It should show height, length, depth, connection positions and center distance, so that your installer can check the fit before anything ships. Ask for the heat output table at the stated water temperatures too, and check that the figures follow EN 442 (see [how to read a steel panel radiator label](/en/blog/how-to-read-steel-panel-radiator-label-nameplate)).",
+          "## Ask for the performance and standards papers\n\nThe Declaration of Performance is the document that states the declared performance of the product. Ask for the DoP and read it against your order, rather than just filing it (see [reading a Declaration of Performance](/en/blog/reading-declaration-of-performance-steel-panel-radiators)). Then ask which certificates the factory holds, such as ISO 9001 and the marks your market needs, and ask to see the certificates themselves. You can also see our list on the [credentials page](/en/credentials).",
+          "## Agree the shipping and customs papers early\n\nImporters need the commercial invoice, packing list, bill of lading and often a certificate of origin to clear goods and plan duty. Ask the factory which of these it prepares and how they are named, because small differences between documents cause delays at the border (see [shipping documents for a radiator import order](/en/blog/shipping-documents-steel-panel-radiator-import-order) and [certificate of origin for steel panel radiators](/en/blog/certificate-of-origin-steel-panel-radiators-tianjin-china)).",
+          "## Get packing and warranty terms in writing\n\nAsk how the radiators are packed, how many go in a carton or on a pallet, and how the cartons are marked, so that your warehouse can receive them quickly. Ask for the warranty terms in writing too, including what is covered and how a claim is made (see [what a radiator warranty covers](/en/blog/steel-panel-radiator-warranty-what-it-covers-b2b)).",
+          "## Add a sample and keep one file\n\nFor a new product, a sample lets you check the documents against the real radiator: the label, the size and the finish (see [should you order a sample first?](/en/blog/order-a-sample-steel-panel-radiator-before-full-order)). Keep every document in one order file, with the version and date, so the whole team can find them later. Send us your Type and size list and we can prepare the document pack for your project. More answers are in the [FAQ](/en/faq).",
+        ],
+      },
+      ru: {
+        title:
+          "Какие документы запросить у завода радиаторов до заказа",
+        excerpt:
+          "Какие документы должен прислать завод радиаторов до заказа? Чек-лист: декларация DoP, данные по EN 442, чертежи, упаковка, происхождение и гарантия.",
+        body: [
+          ">Перед заказом стальных панельных радиаторов попросите у завода короткий пакет документов: декларацию характеристик (DoP), данные по теплоотдаче согласно EN 442, чертеж или техническое описание на каждый типоразмер, список имеющихся у завода сертификатов, сведения об упаковке и гарантийные условия в письменном виде. Завод, работающий с импортерами, обычно присылает это за несколько дней. Ниже — что запросить и зачем; материал подготовлен JIUDING, семейным заводом, выпускающим стальные панельные радиаторы с 2002 года для Европы, России и Центральной Азии.",
+          "## Начните с документов на изделие\n\nПопросите описание или чертеж для каждого Type и типоразмера из вашего списка. В нем должны быть высота, длина, глубина, положение подключений и межосевое расстояние, чтобы монтажник мог проверить посадку до отгрузки. Запросите также таблицу теплоотдачи при заданных температурах воды и проверьте, что цифры даны по EN 442 (см. [как читать маркировку стального панельного радиатора](/ru/blog/how-to-read-steel-panel-radiator-label-nameplate)).",
+          "## Запросите документы по характеристикам и стандартам\n\nДекларация характеристик — документ, в котором указаны заявленные характеристики изделия. Попросите DoP и сверьте ее с заказом, а не просто положите в папку (см. [как читать декларацию характеристик](/ru/blog/reading-declaration-of-performance-steel-panel-radiators)). Затем спросите, какие сертификаты имеются у завода, например ISO 9001 и знаки, нужные вашему рынку, и попросите показать сами сертификаты. Наш перечень есть на [странице сертификатов](/ru/credentials).",
+          "## Заранее согласуйте отгрузочные и таможенные документы\n\nИмпортеру нужны инвойс, упаковочный лист, коносамент и часто сертификат происхождения, чтобы пройти таможню и рассчитать пошлину. Спросите завод, какие из них он готовит и как они названы, ведь небольшие расхождения между документами вызывают задержки на границе (см. [отгрузочные документы при импорте радиаторов](/ru/blog/shipping-documents-steel-panel-radiator-import-order) и [сертификат происхождения для стальных панельных радиаторов](/ru/blog/certificate-of-origin-steel-panel-radiators-tianjin-china)).",
+          "## Закрепите упаковку и гарантию письменно\n\nУзнайте, как упакованы радиаторы, сколько штук в коробке или на поддоне и как маркируются коробки, чтобы склад мог быстро принять груз. Попросите также гарантийные условия в письменном виде: что покрывается и как подается претензия (см. [что покрывает гарантия на радиаторы](/ru/blog/steel-panel-radiator-warranty-what-it-covers-b2b)).",
+          "## Закажите образец и ведите одну папку\n\nДля нового изделия образец позволяет сверить документы с реальным радиатором: маркировку, размер и покрытие (см. [стоит ли сначала заказать образец?](/ru/blog/order-a-sample-steel-panel-radiator-before-full-order)). Храните все документы в одной папке заказа с указанием версии и даты, чтобы вся команда могла их найти. Пришлите нам список Type и размеров, и мы подготовим пакет документов для вашего проекта. Другие ответы — в разделе [FAQ](/ru/faq).",
+        ],
+      },
+      mn: {
+        title:
+          "Захиалахын өмнө радиаторын үйлдвэрээс асуух баримтууд",
+        excerpt:
+          "Захиалахын өмнө радиаторын үйлдвэр ямар баримт өгөх ёстой вэ? Жагсаалт: DoP, EN 442 мэдээлэл, зураг, баглаа, гарал үүсэл, баталгааны нөхцөл.",
+        body: [
+          ">Ган хавтгай радиатор захиалахын өмнө үйлдвэрээс товч баримтын багц авахыг хүс: Гүйцэтгэлийн мэдэгдэл (DoP), EN 442-т нийцсэн дулаан ялгаралтын мэдээлэл, хэмжээ тус бүрийн зураг эсвэл техникийн хуудас, үйлдвэрийн эзэмшдэг гэрчилгээний жагсаалт, баглаа боодлын мэдээлэл болон баталгааны нөхцөлийг бичгээр. Импортлогчидтой ажилладаг үйлдвэр эдгээрийг ихэвчлэн хэдхэн хоногт илгээдэг. Доор юу, яагаад асуухыг тайлбарлав; материалыг 2002 оноос Европ, Орос, Төв Азид зориулан ган хавтгай радиатор үйлдвэрлэж буй гэр бүлийн үйлдвэр JIUDING бэлтгэв.",
+          "## Бүтээгдэхүүний баримтаас эхэл\n\nЖагсаалтад байгаа Type, хэмжээ бүрийн техникийн хуудас эсвэл зургийг асуу. Түүнд өндөр, урт, зузаан, холболтын байрлал, төв хоорондын зай байх ёстой бөгөөд ингэснээр угсрагч илгээхээс өмнө тохирч буйг шалгана. Мөн заасан усны температур дахь дулаан ялгаралтын хүснэгтийг асууж, тоо EN 442-ыг дагасан эсэхийг шалга (харна уу: [ган хавтгай радиаторын шошгыг хэрхэн унших вэ](/mn/blog/how-to-read-steel-panel-radiator-label-nameplate)).",
+          "## Гүйцэтгэл ба стандартын баримтыг асуу\n\nГүйцэтгэлийн мэдэгдэл бол бүтээгдэхүүний мэдэгдсэн гүйцэтгэлийг заасан баримт юм. DoP-ийг авч, зүгээр хавтаслахын оронд захиалгатайгаа тулгаж унш (харна уу: [Гүйцэтгэлийн мэдэгдлийг хэрхэн унших вэ](/mn/blog/reading-declaration-of-performance-steel-panel-radiators)). Дараа нь үйлдвэр ямар гэрчилгээ эзэмшдэг, жишээ нь ISO 9001 болон таны зах зээлд хэрэгтэй тэмдгүүдийг асууж, гэрчилгээг нь үзүүлэхийг хүс. Манай жагсаалтыг [гэрчилгээний хуудаснаас](/mn/credentials) үзнэ үү.",
+          "## Тээвэр ба гаалийн баримтыг эрт тохиро\n\nИмпортлогчид бараа гаалиар нэвтрүүлж, татвараа тооцохын тулд худалдааны нэхэмжлэх, баглаа боодлын жагсаалт, тээврийн баримт, ихэнхдээ гарал үүслийн гэрчилгээ шаардлагатай. Үйлдвэр аль нь бэлддэг, хэрхэн нэрлэдгийг асуу, учир нь баримтуудын хоорондын жижиг зөрүү хилд саатал үүсгэдэг (харна уу: [радиатор импортын захиалгын тээврийн баримт](/mn/blog/shipping-documents-steel-panel-radiator-import-order) болон [ган хавтгай радиаторын гарал үүслийн гэрчилгээ](/mn/blog/certificate-of-origin-steel-panel-radiators-tianjin-china)).",
+          "## Баглаа ба баталгааг бичгээр тогтоо\n\nРадиаторыг хэрхэн баглах, нэг хайрцаг эсвэл тавиур дээр хэд багтах, хайрцгийг хэрхэн тэмдэглэхийг асуу, ингэснээр таны агуулах хурдан хүлээн авна. Мөн баталгааны нөхцөлийг бичгээр ав: юуг хамарч, нэхэмжлэлийг хэрхэн гаргах (харна уу: [радиаторын баталгаа юуг хамардаг вэ](/mn/blog/steel-panel-radiator-warranty-what-it-covers-b2b)).",
+          "## Дээж нэмж, нэг хавтас хөтөл\n\nШинэ бүтээгдэхүүний хувьд дээж нь баримтыг бодит радиатортой тулгах боломж олгоно: шошго, хэмжээ, гадаргуугийн өнгөлгөө (харна уу: [эхлээд дээж захиалах уу?](/mn/blog/order-a-sample-steel-panel-radiator-before-full-order)). Бүх баримтаа хувилбар, огнооны хамт нэг захиалгын хавтаст хадгал, ингэснээр баг дараа нь олж чадна. Type, хэмжээний жагсаалтаа илгээвэл бид таны төсөлд зориулан баримтын багц бэлдэж өгнө. Бусад хариултыг [түгээмэл асуултаас](/mn/faq) үзнэ үү.",
+        ],
+      },
+      es: {
+        title:
+          "Documentos que pedir a una fábrica de radiadores antes de comprar",
+        excerpt:
+          "¿Qué documentos debe enviar una fábrica de radiadores antes del pedido? Lista: DoP, datos EN 442, planos, embalaje, origen y condiciones de garantía.",
+        body: [
+          ">Antes de hacer un pedido de radiadores de panel de acero, pida a la fábrica un breve paquete de documentos: la Declaración de Prestaciones (DoP), los datos de potencia térmica según EN 442, un plano o ficha técnica de cada tamaño, la lista de certificados que posee, los detalles del embalaje y las condiciones de garantía por escrito. Una fábrica acostumbrada a trabajar con importadores suele enviarlos en pocos días. A continuación, qué pedir y por qué, de la mano de JIUDING, una fábrica familiar que fabrica radiadores de panel de acero desde 2002 para Europa, Rusia y Asia Central.",
+          "## Empiece por los documentos del producto\n\nPida una ficha técnica o un plano de cada Type y tamaño de su lista. Debe indicar altura, longitud, profundidad, posición de las conexiones y distancia entre ejes, para que su instalador compruebe el encaje antes del envío. Pida también la tabla de potencia térmica a las temperaturas de agua indicadas y compruebe que las cifras siguen la norma EN 442 (véase [cómo leer la etiqueta de un radiador de panel de acero](/es/blog/how-to-read-steel-panel-radiator-label-nameplate)).",
+          "## Pida los documentos de prestaciones y normas\n\nLa Declaración de Prestaciones es el documento que recoge las prestaciones declaradas del producto. Pida la DoP y compárela con su pedido en lugar de limitarse a archivarla (véase [cómo leer una Declaración de Prestaciones](/es/blog/reading-declaration-of-performance-steel-panel-radiators)). Después pregunte qué certificados posee la fábrica, como ISO 9001 y las marcas que exige su mercado, y pida ver los certificados. Nuestra lista está en la [página de credenciales](/es/credentials).",
+          "## Acuerde pronto los documentos de envío y aduana\n\nEl importador necesita la factura comercial, la lista de embalaje, el conocimiento de embarque y, a menudo, un certificado de origen para despachar la mercancía y calcular los aranceles. Pregunte cuáles prepara la fábrica y cómo se denominan, porque pequeñas diferencias entre documentos provocan retrasos en la frontera (véase [documentos de envío de un pedido de radiadores](/es/blog/shipping-documents-steel-panel-radiator-import-order) y [certificado de origen para radiadores de panel de acero](/es/blog/certificate-of-origin-steel-panel-radiators-tianjin-china)).",
+          "## Deje por escrito el embalaje y la garantía\n\nPregunte cómo se embalan los radiadores, cuántos van en una caja o en un palé y cómo se marcan las cajas, para que su almacén los reciba con rapidez. Pida también las condiciones de garantía por escrito: qué cubre y cómo se presenta una reclamación (véase [qué cubre la garantía de un radiador](/es/blog/steel-panel-radiator-warranty-what-it-covers-b2b)).",
+          "## Añada una muestra y guarde un solo expediente\n\nPara un producto nuevo, una muestra permite comparar los documentos con el radiador real: la etiqueta, el tamaño y el acabado (véase [¿conviene pedir primero una muestra?](/es/blog/order-a-sample-steel-panel-radiator-before-full-order)). Guarde todos los documentos en un único expediente del pedido, con versión y fecha, para que todo el equipo los encuentre. Envíenos su lista de Types y tamaños y prepararemos el paquete de documentos para su proyecto. Más respuestas en las [preguntas frecuentes](/es/faq).",
+        ],
+      },
+      zh: {
+        title:
+          "下单前该向散热器工厂要哪些文件",
+        excerpt:
+          "下单前，散热器工厂应提供哪些文件？一份清单：性能声明DoP、EN 442数据、图纸、包装、原产地和质保条款。",
+        body: [
+          ">订购钢制板式散热器之前，请先向工厂要一份简短的文件包：性能声明（DoP）、按EN 442测得的散热量数据、每个规格的图纸或参数表、工厂持有的证书清单、包装说明，以及书面的质保条款。长期与进口商合作的工厂，通常几天内就能发齐。下面说明该要什么、为什么要，内容来自JIUDING——一家2002年起家族经营、为欧洲、俄罗斯和中亚生产钢制板式散热器的工厂。",
+          "## 先要产品文件\n\n请工厂为清单上的每个Type和规格提供参数表或图纸，上面应有高度、长度、厚度、接口位置和中心距，方便安装方在发货前核对尺寸。同时索取在指定水温下的散热量表，并确认数据按EN 442给出（见[如何看懂钢制板式散热器的标签](/zh/blog/how-to-read-steel-panel-radiator-label-nameplate)）。",
+          "## 再要性能和标准文件\n\n性能声明是载明产品声明性能的文件。请索取DoP，并对照订单逐项核对，而不是只存档了事（见[如何阅读性能声明](/zh/blog/reading-declaration-of-performance-steel-panel-radiators)）。然后询问工厂持有哪些证书，例如ISO 9001以及您的市场所需的标志，并请对方出示证书本身。我们的清单见[资质页面](/zh/credentials)。",
+          "## 尽早敲定发运和清关文件\n\n进口商通关和核算关税通常需要商业发票、装箱单、提单，往往还要原产地证。请问清工厂准备其中哪几份、各自如何命名，因为文件之间的细小出入会在边境造成延误（见[散热器进口订单的发运文件](/zh/blog/shipping-documents-steel-panel-radiator-import-order)和[钢制板式散热器的原产地证](/zh/blog/certificate-of-origin-steel-panel-radiators-tianjin-china)）。",
+          "## 包装和质保写成书面\n\n问清散热器怎样包装、每箱或每托盘多少台、外箱如何标识，方便仓库快速收货。同时要书面的质保条款，写明保什么、怎么提出索赔（见[散热器质保保什么](/zh/blog/steel-panel-radiator-warranty-what-it-covers-b2b)）。",
+          "## 加一个样品，并只留一份订单档案\n\n对新产品来说，样品可以让您把文件和真实的散热器对一遍：标签、尺寸和表面处理（见[大货前要不要先订样品](/zh/blog/order-a-sample-steel-panel-radiator-before-full-order)）。把所有文件放进同一份订单档案，注明版本和日期，团队里的人日后都能找到。把您的Type和规格清单发给我们，我们可以为您的项目准备文件包。更多解答见[常见问题](/zh/faq)。",
+        ],
+      },
+    },
+  },
 ];
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
