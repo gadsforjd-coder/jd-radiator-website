@@ -427,10 +427,10 @@ function WaDesktopModal() {
 
         <div className="p-5">
           <p className="text-center text-sm font-bold text-[var(--jd-dark)]">{t.scan}</p>
-          <div className="mx-auto mt-3 grid h-[220px] w-[220px] place-items-center rounded-lg border border-[#E5E7EB] bg-white">
+          <div className="mx-auto mt-3 grid h-[190px] w-[190px] place-items-center rounded-lg border border-[#E5E7EB] bg-white">
             {qr ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={qr} alt="WhatsApp QR" width={210} height={210} className="h-[210px] w-[210px]" />
+              <img src={qr} alt="WhatsApp QR" width={180} height={180} className="h-[180px] w-[180px]" />
             ) : (
               <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#25D366] border-t-transparent" />
             )}
@@ -459,21 +459,23 @@ function WaDesktopModal() {
             <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--jd-muted)]">{t.direct}</p>
             <div className={rowCls}>
               <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.number}</span>
-              <span className="flex-1 select-all font-medium">{formatWa(st.number)}</span>
+              <span className="min-w-0 flex-1 select-all font-medium">{formatWa(st.number)}</span>
               <CopyButton text={`+${st.number}`} event="wa_number_copy" who={st.who} src="wa_modal" />
             </div>
             {email && (
               <div className={rowCls}>
                 <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.email}</span>
-                <span className="flex-1 select-all break-all font-medium">{email}</span>
+                <span className="min-w-0 flex-1 select-all break-all font-medium">{email}</span>
                 <CopyButton text={email} event="email_copy" who={st.who} src="wa_modal" />
               </div>
             )}
             {st.text && (
               <div className={`${rowCls} items-start`}>
                 <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.message}</span>
-                <span className="flex-1 whitespace-pre-line break-words text-[12px] text-[var(--jd-dark)]/80">{st.text}</span>
-                <CopyButton text={st.text} event="wa_message_copy" who={st.who} src="wa_modal" label={t.copyMsg} />
+                <div className="min-w-0 flex-1">
+                  <p className="whitespace-pre-line break-words text-[12px] text-[var(--jd-dark)]/80">{st.text}</p>
+                  <CopyButton text={st.text} event="wa_message_copy" who={st.who} src="wa_modal" label={t.copyMsg} className="mt-1.5 rounded-md border border-[#F1E7DC] bg-white px-2 py-0.5 text-[11px] font-bold text-[var(--jd-orange)] hover:bg-[#FFF3E6] transition-colors" />
+                </div>
               </div>
             )}
           </div>
