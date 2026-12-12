@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
@@ -21,6 +21,18 @@ const INQUIRY_ENDPOINT = "/api/inquiry";
 const FALLBACK_EMAILS = ["lunan@jdradiator.com", "kevin@jdradiator.com"];
 
 type Status = "idle" | "sending" | "error" | "success";
+
+// Umami custom event, swallowed on any tracker error. Payloads never carry
+// name / email / phone (privacy).
+function track(name: string, data?: Record<string, unknown>) {
+  try {
+    (
+      window as unknown as {
+        umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+      }
+    ).umami?.track(name, data);
+  } catch {}
+}
 
 export default function QuickInquiry({
   locale,
@@ -57,6 +69,26 @@ export default function QuickInquiry({
       : null,
   );
   const [countryError, setCountryError] = useState(false);
+  // The submit button's data-umami-event="quick_inquiry_submit" counts every
+  // TAP, including taps the browser's required-field check or the country
+  // check stop before any request is sent (2026-12-12: 10 Yandex taps with no
+  // inquiry were all of this kind — no server, group or ledger record). These
+  // two events make each tap explainable from Umami alone:
+  //   inquiry_blocked {reason, field?} — stopped client-side, nothing sent
+  //   inquiry_failed  {status|network}  — POST sent but not captured
+  // `invalid` fires once per invalid field, so report only the first per tap.
+  const lastBlocked = useRef(0);
+  function onInvalid(e: React.FormEvent<HTMLFormElement>) {
+    const now = Date.now();
+    if (now - lastBlocked.current < 1000) return;
+    lastBlocked.current = now;
+    const field = (e.target as HTMLInputElement | null)?.name || "unknown";
+    track("inquiry_blocked", {
+      reason: "required_empty",
+      field,
+      form_location: location,
+    });
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -72,6 +104,7 @@ export default function QuickInquiry({
     // Country is required (the only field added to the quick form).
     if (!country) {
       setCountryError(true);
+      track("inquiry_blocked", { reason: "no_country", form_location: location });
       return;
     }
 
@@ -102,24 +135,17 @@ export default function QuickInquiry({
 
     // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
     // ONLY country (no email/phone — privacy).
-    try {
-      (
-        window as unknown as {
-          umami?: { track: (n: string, d?: Record<string, unknown>) => void };
-        }
-      ).umami?.track("inquiry_attempt", {
-        country: country.en,
-        form_location: location,
-      });
-    } catch {}
+    track("inquiry_attempt", { country: country.en, form_location: location });
 
     let captured = false;
+    let httpStatus = 0;
     try {
       const res = await fetch(INQUIRY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; phoneOnly?: boolean };
       captured = res.ok && j.ok === true;
       setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
@@ -127,16 +153,18 @@ export default function QuickInquiry({
       captured = false;
     }
 
+    if (!captured) {
+      // status 0 = the request never got a response (offline / blocked /
+      // aborted); 200 here = a non-JSON or ok:false body.
+      track("inquiry_failed", {
+        status: httpStatus,
+        country: country.en,
+        form_location: location,
+      });
+    }
+
     if (captured) {
-      try {
-        (
-          window as unknown as {
-            umami?: {
-              track: (n: string, data?: Record<string, unknown>) => void;
-            };
-          }
-        ).umami?.track("inquiry", { form_location: location });
-      } catch {}
+      track("inquiry", { form_location: location });
       try {
         (
           window as unknown as { ym?: (id: number, m: string, g: string) => void }
@@ -164,6 +192,7 @@ export default function QuickInquiry({
   return (
     <form
       onSubmit={onSubmit}
+      onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
     >
       <p className="font-bold text-[var(--jd-dark)] mb-1">{t.title}</p>

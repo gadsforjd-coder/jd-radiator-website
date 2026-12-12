@@ -263,18 +263,36 @@ export function ContactForm({
     // captured is only true when a durable channel (Feishu/email) accepted it.
     let captured = false;
     let inquiryId = "";
+    let httpStatus = 0;
     try {
       const res = await fetch(INQUIRY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(text),
       });
+      httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; id?: string; phoneOnly?: boolean };
       captured = res.ok && j.ok === true;
       inquiryId = j.id || "";
       setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
     } catch {
       captured = false;
+    }
+
+    // inquiry_failed 埋点: the POST was sent but the lead was not captured
+    // (status 0 = no response at all). Same privacy rule: country only.
+    if (!captured) {
+      try {
+        (
+          window as unknown as {
+            umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+          }
+        ).umami?.track("inquiry_failed", {
+          status: httpStatus,
+          country: countryLabel,
+          form_location: "contact",
+        });
+      } catch {}
     }
 
     // Attachments → Feishu (best-effort): only once the inquiry is captured and
