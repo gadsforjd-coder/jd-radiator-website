@@ -423,7 +423,7 @@
   "credentials": {
     "kicker": "Credenciales",
     "title": "Certificaciones, patentes y marcas",
-    "intro": "La fabricación de Jiuding cumple la norma EN 442, con certificaciones CE, ISO 9001 e ISO 14001, UKCA para radiadores de columnas de acero, además de patentes de modelo de utilidad y marcas registradas — la garantía de dos décadas.",
+    "intro": "La fabricación de Jiuding cumple la norma EN 442, con certificaciones CE, ISO 9001 e ISO 14001, UKCA para nuestros modelos de radiadores multicolumna de acero ensayados por BSRIA, además de patentes de modelo de utilidad y marcas registradas — la garantía de dos décadas.",
     "ceTitle": "CE (EU CPR / EN 442)",
     "ceIntro": "Ensayado por un organismo notificado (Chequia) bajo el Reglamento UE 305/2011.",
     "cePanel": "Panel — 4 tipos (Panel 11, 21, 22, 33), febrero 2024",
@@ -466,7 +466,7 @@
     "patentsLabel": "Patentes",
     "tmLabel": "Marcas registradas",
     "ukcaHeldTitle": "UKCA (mercado del Reino Unido)",
-    "ukcaHeldIntro": "Jiuding cuenta con UKCA para el mercado del Reino Unido en sus radiadores de columnas de acero (multicolumna). Su emisión térmica ha sido ensayada de forma independiente según BS EN 442-2 por BSRIA (Building Services Research and Information Association, Reino Unido). UKCA se aplica solo a la gama de columnas; los radiadores de panel de acero (tipo 11/21/22/33) se suministran con marcado CE. Documentación disponible bajo petición.",
+    "ukcaHeldIntro": "Jiuding cuenta con UKCA para el mercado del Reino Unido en sus modelos de radiadores multicolumna de acero ensayados por BSRIA. Su emisión térmica ha sido ensayada de forma independiente según BS EN 442-2 por BSRIA (Building Services Research and Information Association, Reino Unido). UKCA se aplica solo a los modelos multicolumna de acero ensayados por BSRIA; otros modelos de columnas y los radiadores de panel de acero (tipo 11/21/22/33) se suministran con marcado CE. Documentación disponible bajo petición.",
     "ukcaHeldReport1": "Informe BSRIA 104719/1 — 4 modelos de radiadores multicolumna (marzo de 2023)",
     "ukcaHeldReport2": "Informe BSRIA 105549/1 — 3 modelos de radiadores multicolumna (diciembre de 2023)",
     "ukcaViewReport": "Ver informe (PDF)"
@@ -502,7 +502,7 @@
     "q13": "¿Tienen los radiadores Jiuding certificación ISO 9001?",
     "a13": "Sí. Jiuding cuenta con la certificación del Sistema de Gestión de la Calidad ISO 9001:2015 y la certificación del Sistema de Gestión Ambiental ISO 14001:2015. El alcance cubre la fabricación y el servicio de radiadores de panel y columna en la planta de Tianjin.",
     "q14": "¿Sus radiadores cumplen con GOST para Rusia y la CEI?",
-    "a14": "Sí. Los radiadores Jiuding cumplen los requisitos GOST aplicables a los aparatos de calefacción (GOST 31311-2022). Dado que un certificado GOST solo puede emitirse a una entidad jurídica rusa, Jiuding, como fabricante chino, no puede ser titular del certificado a su propio nombre. La certificación la tramitan nuestros clientes rusos a través de organismos de certificación acreditados en Rusia: una empresa de inspección rusa autorizada audita nuestra fábrica in situ, las muestras se envían a Rusia para su ensayo y el certificado GOST lo emite un organismo acreditado, en el que Jiuding figura como fabricante. Rusia y la región de la CEI son mercados de exportación centrales para Jiuding desde 2002. Las certificaciones propias de la empresa son el marcado CE, UKCA (radiadores de columnas), la conformidad EN 442 y los sistemas de gestión ISO 9001 e ISO 14001; los documentos están disponibles bajo petición.",
+    "a14": "Sí. Los radiadores Jiuding cumplen los requisitos GOST aplicables a los aparatos de calefacción (GOST 31311-2022). Dado que un certificado GOST solo puede emitirse a una entidad jurídica rusa, Jiuding, como fabricante chino, no puede ser titular del certificado a su propio nombre. La certificación la tramitan nuestros clientes rusos a través de organismos de certificación acreditados en Rusia: una empresa de inspección rusa autorizada audita nuestra fábrica in situ, las muestras se envían a Rusia para su ensayo y el certificado GOST lo emite un organismo acreditado, en el que Jiuding figura como fabricante. Rusia y la región de la CEI son mercados de exportación centrales para Jiuding desde 2002. Las certificaciones propias de la empresa son el marcado CE, UKCA (modelos de radiadores multicolumna de acero ensayados por BSRIA), la conformidad EN 442 y los sistemas de gestión ISO 9001 e ISO 14001; los documentos están disponibles bajo petición.",
     "q15": "¿Qué series fabrica Jiuding y cuántas especificaciones hay disponibles?",
     "a15": "Jiuding fabrica 6 series de productos con más de 600 especificaciones: radiadores de panel de acero (tipos 11, 21, 22, 33), radiadores multicolumna (series JDDH D y S en perfiles 50×25 mm y 70×15 mm) y toalleros (serie JDWY). Las alturas van de 300 mm a 1.800 mm; los anchos, de 400 mm a 3.000 mm según la serie. Están disponibles dimensiones estándar y personalizadas para pedidos OEM/ODM.",
     "q16": "¿Cuáles son la presión de trabajo y la presión de ensayo de sus radiadores de panel de acero?",
@@ -514,7 +514,7 @@
     "q19": "¿Cuál es la temperatura máxima del agua para los radiadores Jiuding?",
     "a19": "Todos los radiadores Jiuding con certificación CE se ensayan a una temperatura de entrada del agua de 100 °C según EN 442-1:2014, y están diseñados para sistemas estándar de calefacción urbana y central que operan entre 60 °C y 90 °C de temperatura de suministro. Para sistemas que operan por encima de 90 °C, confirme la compatibilidad con la clasificación MOP del modelo específico y consulte al equipo técnico de Jiuding para la selección de válvulas y accesorios adecuados.",
     "qUkca": "¿Tienen los radiadores Jiuding UKCA para el mercado del Reino Unido?",
-    "aUkca": "Sí, para los radiadores de columnas de acero. Jiuding cuenta con UKCA para sus radiadores de columnas de acero (multicolumna); su emisión térmica fue ensayada de forma independiente según BS EN 442-2 por BSRIA en el Reino Unido: informe 104719/1 (marzo de 2023, 4 modelos) e informe 105549/1 (diciembre de 2023, 3 modelos). UKCA se aplica solo a la gama de columnas — los radiadores de panel de acero (tipo 11/21/22/33) llevan marcado CE. Los informes BSRIA pueden consultarse en jdradiator.com/es/credentials; más documentación bajo petición en lunan@jdradiator.com."
+    "aUkca": "Sí, para nuestros radiadores multicolumna de acero ensayados por BSRIA. Jiuding cuenta con UKCA para estos modelos; su emisión térmica fue ensayada de forma independiente según BS EN 442-2 por BSRIA en el Reino Unido: informe 104719/1 (marzo de 2023, 4 modelos) e informe 105549/1 (diciembre de 2023, 3 modelos). UKCA se aplica solo a los modelos multicolumna de acero ensayados por BSRIA y no se extiende a modelos de columnas no ensayados; los radiadores de panel de acero (tipo 11/21/22/33) llevan marcado CE. Los informes BSRIA pueden consultarse en jdradiator.com/es/credentials; más documentación bajo petición en lunan@jdradiator.com."
   },
   "collaborate": {
     "kicker": "Profesionales",
