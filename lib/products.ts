@@ -681,6 +681,8 @@ export function localizeSpecText(value: string, locale: string): string {
 export function localizeSpecValue(value: string, locale: string): string {
   // Translate textual values (material/colors/finish) before unit conversion.
   value = localizeSpecText(value, locale);
+  const flatTube: Record<string, string> = { ru: "плоская труба", mn: "хавтгай хоолой", es: "tubo plano", zh: "扁管" };
+  if (flatTube[locale]) value = value.replace(/\bflat tube\b/g, locale === "zh" ? flatTube.zh : flatTube[locale]).replace(/(Φ[\d×]+) 扁管/g, "$1扁管");
   if (locale === "ru" || locale === "mn") {
     let v = value
       .replace(/\bmm\b/g, "мм")
@@ -699,6 +701,9 @@ export function localizeSpecValue(value: string, locale: string): string {
   }
   if (locale === "es") {
     return value.replace(/Per section:/g, "Por elemento:");
+  }
+  if (locale === "zh") {
+    return value.replace(/Per section:\s*/g, "每片 ");
   }
   return value;
 }
