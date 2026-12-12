@@ -84,8 +84,17 @@ export function ContactProvider({
 
 // Localized country name ("Kazakhstan" / "Казахстан" / "哈萨克斯坦"), falling
 // back to English, then to "" (= sentence without the country).
+// Some engines ship without Mongolian ICU data and fall back to English, so
+// the markets that matter on /mn are spelled out by hand.
+const MN_NAMES: Record<string, string> = {
+  MN: "Монгол", CN: "Хятад", RU: "Орос", KZ: "Казахстан", KG: "Киргиз",
+  UZ: "Узбекистан", BY: "Беларусь", TJ: "Тажикистан", KR: "Солонгос",
+  JP: "Япон", US: "Америк", DE: "Герман", PL: "Польш", TR: "Турк",
+};
+
 function countryName(code: string, locale: string): string {
   if (!/^[A-Z]{2}$/.test(code)) return "";
+  if (locale === "mn" && MN_NAMES[code]) return MN_NAMES[code];
   for (const loc of [locale, "en"]) {
     try {
       const n = new Intl.DisplayNames([loc], { type: "region" }).of(code);
