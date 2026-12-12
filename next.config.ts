@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      // PDFs can't carry <link rel=canonical>; Yandex Webmaster flagged the
+      // certificates as "canonical not specified".
+      {
+        source: "/assets/certs/:file*.pdf",
+        headers: [
+          { key: "Link", value: '<https://jdradiator.com/assets/certs/:file*.pdf>; rel="canonical"' },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // Consolidate www onto the canonical apex domain
