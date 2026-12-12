@@ -423,7 +423,7 @@
   "credentials": {
     "kicker": "Credentials",
     "title": "Certifications & Compliance",
-    "intro": "Jiuding's manufacturing is EN 442 compliant, with CE, UKCA, ISO 9001 and ISO 14001 certifications held — plus utility-model patents and registered trademarks: the credentials behind two decades of trusted manufacturing.",
+    "intro": "Jiuding's manufacturing is EN 442 compliant, with CE, ISO 9001 and ISO 14001 certifications held, UKCA for steel column radiators — plus utility-model patents and registered trademarks: the credentials behind two decades of trusted manufacturing.",
     "ceTitle": "CE Certifications (EU CPR / EN 442)",
     "ceIntro": "Assessed by a notified body under the EU Construction Products Regulation to EN 442.",
     "cePanel": "Steel Panel Radiators — panel types 11, 21, 22, 33 certified",
@@ -466,7 +466,7 @@
     "patentsLabel": "Patents Held",
     "tmLabel": "Registered Trademarks",
     "ukcaHeldTitle": "UKCA (UK Market)",
-    "ukcaHeldIntro": "Jiuding holds UKCA for the UK market, with a UKCA Declaration of Performance. The heat output of our multi-column radiators has been independently tested to BS EN 442-2 by BSRIA (Building Services Research and Information Association, UK). The UKCA DoP is available on request.",
+    "ukcaHeldIntro": "Jiuding holds UKCA for the UK market for its steel column (multi-column) radiators. Their heat output has been independently tested to BS EN 442-2 by BSRIA (Building Services Research and Information Association, UK). UKCA applies to the steel column range only; steel panel radiators (Type 11/21/22/33) are supplied with CE marking. Documents are available on request.",
     "ukcaHeldReport1": "BSRIA Report 104719/1 — 4 multi-column radiator models (March 2023)",
     "ukcaHeldReport2": "BSRIA Report 105549/1 — 3 multi-column radiator models (December 2023)",
     "ukcaViewReport": "View report (PDF)"
@@ -502,7 +502,7 @@
     "q13": "Are Jiuding radiators ISO 9001 certified?",
     "a13": "Yes. Jiuding holds ISO 9001:2015 Quality Management System certification and ISO 14001:2015 Environmental Management System certification. The scope covers the manufacture and service of steel panel and column radiators at the Tianjin facility.",
     "q14": "Are your radiators GOST compliant for Russia and the CIS?",
-    "a14": "Yes. Jiuding radiators meet the GOST requirements for heating products (GOST 31311-2022). Because a GOST certificate can only be issued to a Russian legal entity, Jiuding — as a Chinese manufacturer — cannot hold GOST in its own name. Instead, our Russian clients certify through accredited Russian certification bodies: an authorized Russian inspection company audits our factory on site, samples are shipped to Russia for testing, and the GOST certificate is issued by a GOST-accredited body — with Jiuding named as the manufacturer on the certificate. Russia and the wider CIS have been core export markets for Jiuding since 2002. Our own certifications are CE marking, UKCA, EN 442 compliance, and ISO 9001 and ISO 14001 management systems; documents are available on request.",
+    "a14": "Yes. Jiuding radiators meet the GOST requirements for heating products (GOST 31311-2022). Because a GOST certificate can only be issued to a Russian legal entity, Jiuding — as a Chinese manufacturer — cannot hold GOST in its own name. Instead, our Russian clients certify through accredited Russian certification bodies: an authorized Russian inspection company audits our factory on site, samples are shipped to Russia for testing, and the GOST certificate is issued by a GOST-accredited body — with Jiuding named as the manufacturer on the certificate. Russia and the wider CIS have been core export markets for Jiuding since 2002. Our own certifications are CE marking, UKCA (steel column radiators), EN 442 compliance, and ISO 9001 and ISO 14001 management systems; documents are available on request.",
     "q15": "What product series does Jiuding manufacture, and how many specifications are available?",
     "a15": "Jiuding manufactures 6 product series covering over 600 specifications: steel panel radiators (types 11, 21, 22, 33), multi-column radiators (JDDH D and S series in 50×25 mm and 70×15 mm profiles), and towel radiators (JDWY series). Heights range from 300 mm to 1,800 mm; widths from 400 mm to 3,000 mm depending on series. Both standard and custom dimensions are available for OEM/ODM orders.",
     "q16": "What is the working pressure and test pressure of your steel panel radiators?",
@@ -514,7 +514,7 @@
     "q19": "What is the maximum water temperature for Jiuding radiators?",
     "a19": "All CE-certified Jiuding radiators are tested at inlet water temperature of 100 °C per EN 442-1:2014, and are designed for standard district heating and central heating systems operating between 60 °C and 90 °C supply temperature. For systems operating above 90 °C, confirm compatibility with the specific model's MOP rating and consult Jiuding's technical team for appropriate valve and fitting specifications.",
     "qUkca": "Do Jiuding radiators have UKCA for the UK market?",
-    "aUkca": "Yes. Jiuding holds UKCA for the UK market, with a UKCA Declaration of Performance. The heat output of our multi-column radiators has been independently tested to BS EN 442-2 by BSRIA in the UK: report 104719/1 (March 2023, 4 models) and report 105549/1 (December 2023, 3 models). The BSRIA reports can be viewed on the Credentials page at jdradiator.com/en/credentials, and the UKCA DoP is available on request from lunan@jdradiator.com."
+    "aUkca": "Yes, for steel column radiators. Jiuding holds UKCA for its steel column (multi-column) radiators; their heat output was independently tested to BS EN 442-2 by BSRIA in the UK: report 104719/1 (March 2023, 4 models) and report 105549/1 (December 2023, 3 models). UKCA applies to the steel column range only — steel panel radiators (Type 11/21/22/33) carry CE marking. The BSRIA reports can be viewed at jdradiator.com/en/credentials; further documents are available on request from lunan@jdradiator.com."
   },
   "collaborate": {
     "kicker": "Business Partnerships",
