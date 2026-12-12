@@ -181,6 +181,24 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
         </div>
       </section>
 
+      {/* UKCA — UK market (BSRIA BS EN 442-2 test reports) */}
+      <section id="ukca" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-white">
+        <SectionHead icon={<ShieldIcon />} title={c.ukcaHeldTitle} />
+        <p className="text-gray-600 text-lg max-w-3xl mb-12">{c.ukcaHeldIntro}</p>
+        <div className="grid md:grid-cols-2 gap-8">
+          {[
+            { text: c.ukcaHeldReport1, href: "/assets/certs/feishu-2026-06-01T08-10-54-393Z-BSRIA_Report_104719-1.pdf" },
+            { text: c.ukcaHeldReport2, href: "/assets/certs/feishu-2026-06-01T08-10-45-925Z-BSRIA_Report_105549-1.pdf" },
+          ].map((r) => (
+            <div key={r.href} className="border border-gray-200 p-8 rounded-lg">
+              <div className="w-14 h-12 bg-[var(--jd-red)] text-white rounded-lg flex items-center justify-center font-bold text-sm mb-5">UKCA</div>
+              <p className="text-gray-600 text-lg mb-4">{r.text}</p>
+              <a href={r.href} target="_blank" rel="noopener" className="text-[var(--jd-red)] font-semibold hover:underline">{c.ukcaViewReport} →</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Regional supply — Russia & Central Asia / EN 442 */}
       <section id="regional" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
         <SectionHead icon={<BeakerIcon />} title={c.ukcaTitle} />

@@ -144,29 +144,29 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
   },
   credentials: {
     en: {
-      title: "Credentials — Certifications & Compliance",
+      title: "Credentials — CE, UKCA, EN 442 & ISO Certifications",
       description:
-        "Jiuding radiators carry CE marking and EN 442 compliance; documents available on request. Verified quality credentials for global partners.",
+        "Jiuding radiators carry CE marking and UKCA for the UK market, with EN 442 compliance and ISO 9001/14001; BSRIA test reports online, DoP documents on request.",
     },
     zh: {
-      title: "资质认证 — 认证与合规",
+      title: "资质认证 — CE、UKCA、EN 442 与 ISO 认证",
       description:
-        "九鼎散热器钢制暖气片符合 EN 442 标准,并持有 CE、ISO 9001/14001 等面向欧洲、俄罗斯及中亚市场的质量与合规认证,为经销商与工程商提供经核验、可查证的品质资质。",
+        "九鼎散热器钢制暖气片符合 EN 442 标准,并持有 CE、UKCA（英国市场）、ISO 9001/14001 等面向欧洲、英国、俄罗斯及中亚市场的质量与合规认证,为经销商与工程商提供经核验、可查证的品质资质。",
     },
     ru: {
-      title: "Сертификаты — сертификация и соответствие",
+      title: "Сертификаты — CE, UKCA, EN 442 и ISO",
       description:
-        "Радиаторы Jiuding соответствуют EN 442 и имеют маркировку CE; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
+        "Радиаторы Jiuding соответствуют EN 442, имеют маркировку CE и UKCA для рынка Великобритании; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
     },
     mn: {
-      title: "Гэрчилгээ — сертификаци ба нийцэл",
+      title: "Гэрчилгээ — CE, UKCA, EN 442, ISO",
       description:
-        "Jiuding радиатор нь EN 442-д нийцсэн, CE тэмдэглэгээтэй; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
+        "Jiuding радиатор нь EN 442-д нийцсэн, CE тэмдэглэгээтэй, Их Британид UKCA-тай; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
     },
     es: {
-      title: "Certificaciones — certificación y conformidad",
+      title: "Certificaciones — CE, UKCA, EN 442 e ISO",
       description:
-        "Los radiadores Jiuding cumplen con EN 442 y llevan el marcado CE; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
+        "Los radiadores Jiuding cumplen con EN 442 y llevan el marcado CE y UKCA para el Reino Unido; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
     },
   },
   faq: {

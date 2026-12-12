@@ -41,6 +41,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     { q: d.faq.q6, a: d.faq.a6 },
     { q: d.faq.q7, a: d.faq.a7 },
     { q: d.faq.q8, a: d.faq.a8 },
+    { q: d.faq.qUkca, a: d.faq.aUkca },
     { q: d.faq.q9, a: d.faq.a9 },
     { q: d.faq.q10, a: d.faq.a10 },
     { q: d.faq.q11, a: d.faq.a11 },
