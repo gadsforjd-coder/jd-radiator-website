@@ -571,8 +571,10 @@
     "address": "N.º 9, Calle Wuwei, Zona de Desarrollo Económico, Distrito de Ninghe, Tianjín, China"
   },
   "whatsappGreeting": {
-    "product": "Hola, me interesa este producto: {product} ({url}). ¿Podrían enviarme una lista de precios?",
-    "generic": "Hola, me interesan sus radiadores ({url}). ¿Podrían enviarme una lista de precios?"
+    "product": "Hola,{from} me interesa este producto: {product} ({url}). ¿Podrían enviarme una lista de precios?",
+    "generic": "Hola,{from} me interesan sus radiadores ({url}). ¿Podrían enviarme una lista de precios?",
+    "from": " escribo desde {country} y",
+    "mailSubject": "Solicitud de lista de precios de radiadores"
   },
   "vr": {
     "kicker": "TOUR VIRTUAL DE FÁBRICA",
@@ -614,5 +616,19 @@
       "MN": "Mongolia",
       "SY": "Siria"
     }
+  },
+  "waModal": {
+    "title": "Escríbanos por WhatsApp",
+    "scan": "Escanee con la cámara del teléfono",
+    "scanHint": "WhatsApp se abrirá en su teléfono con el mensaje ya escrito: solo pulse Enviar.",
+    "openApp": "Abrir WhatsApp en este ordenador",
+    "openWeb": "Usar WhatsApp Web",
+    "appHint": "Requiere la app de WhatsApp para escritorio o WhatsApp Web con sesión iniciada.",
+    "direct": "O contáctenos directamente",
+    "number": "WhatsApp",
+    "email": "Correo",
+    "message": "Mensaje",
+    "copyMsg": "Copiar mensaje",
+    "close": "Cerrar"
   }
 }

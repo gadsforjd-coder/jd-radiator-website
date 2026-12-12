@@ -83,7 +83,9 @@ export default async function LangLayout({
   // Locale strings + slug -> "MODEL localized subtitle" map for the WhatsApp
   // prefilled greeting and the email copy buttons (see ContactContext.tsx).
   const contactCtx: ContactContextValue = {
+    locale,
     greeting: d.whatsappGreeting,
+    waModal: d.waModal,
     copy: d.contactWidget.copy,
     copied: d.contactWidget.copied,
     productNames: Object.fromEntries(

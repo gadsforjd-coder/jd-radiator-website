@@ -571,8 +571,10 @@
     "address": "No. 9 Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China"
   },
   "whatsappGreeting": {
-    "product": "Hi, I'm interested in {product} ({url}). Please send me a price list.",
-    "generic": "Hi, I'm interested in your radiators ({url}). Please send me a price list."
+    "product": "Hi!{from} I'm interested in {product} ({url}). Please send me a price list.",
+    "generic": "Hi!{from} I'm interested in your radiators ({url}). Please send me a price list.",
+    "from": " I'm from {country}.",
+    "mailSubject": "Radiator price list request"
   },
   "vr": {
     "kicker": "VIRTUAL FACTORY TOUR",
@@ -614,5 +616,19 @@
       "MN": "Mongolia",
       "SY": "Syria"
     }
+  },
+  "waModal": {
+    "title": "Chat with us on WhatsApp",
+    "scan": "Scan with your phone camera",
+    "scanHint": "WhatsApp opens on your phone with the message already written — just press Send.",
+    "openApp": "Open WhatsApp on this computer",
+    "openWeb": "Use WhatsApp Web",
+    "appHint": "Needs the WhatsApp desktop app, or WhatsApp Web signed in.",
+    "direct": "Or contact us directly",
+    "number": "WhatsApp",
+    "email": "Email",
+    "message": "Message",
+    "copyMsg": "Copy message",
+    "close": "Close"
   }
 }

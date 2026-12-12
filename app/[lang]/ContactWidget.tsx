@@ -4,46 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useAssignedSales } from "./useAssignedSales";
-import { CopyEmailButton, useWaHref } from "./ContactContext";
+import { CopyButton, CopyEmailButton, useMailtoBuilder, useWaHref } from "./ContactContext";
 
 const POPPED_KEY = "jd_contact_popped";
 
-// Sales contacts. `wa` is the WhatsApp number in wa.me format (digits only,
-// incl. country code); `tel` is the dial string.
-// Exported as the SINGLE source of truth for sales contacts, reused by the
-// contact page's right-hand info block (contact/page.tsx) so the two surfaces
-// never drift. The WhatsApp button renders only the "WhatsApp" label (no number)
-// but keeps the wa.me link — the contact page follows the same rule.
-export const SALES = [
-  {
-    name: "Lu Nan",
-    // kevin@ removed from the public widget (Kathy 2026-11-30).
-    emails: ["lunan@jdradiator.com"],
-    tel: "+8618612430813",
-    telLabel: "+86 186 1243 0813",
-    wa: "8617742252991",
-    waLabel: "+86 177 4225 2991",
-    wechat: "Ln_sports_",
-  },
-  {
-    name: "Jason",
-    emails: ["wubao160808@foxmail.com"],
-    tel: "+8613311319595",
-    telLabel: "+86 133 1131 9595",
-    wa: "8613311319595",
-    waLabel: "+86 133 1131 9595",
-    wechat: "wu13311319595",
-  },
-  {
-    name: "Steven",
-    emails: ["jd@jlsdsrq.com"],
-    tel: "+8618802231044",
-    telLabel: "+86 188 0223 1044",
-    wa: "8618802231044",
-    waLabel: "+86 188 0223 1044",
-    wechat: "Steven-CN188",
-  },
-] as const;
+// SALES lives in ./sales (shared with ContactContext); re-exported here so
+// existing imports keep working.
+import { SALES } from "./sales";
+export { SALES };
 
 const OFFICE_TEL = "+862269189950";
 const OFFICE_TEL_LABEL = "022-6918 9950";
@@ -148,6 +116,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
   const { sales, mounted } = useAssignedSales();
   // wa.me link with the locale greeting prefilled (product + page URL).
   const waHref = useWaHref(sales.wa);
+  // mailto: with the same prefilled greeting (subject + body).
+  const mailto = useMailtoBuilder();
 
   // Auto-popup once per browser session, 3s after load — unless the user
   // already toggled the widget manually before the timer fires.
@@ -224,7 +194,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                 {p.emails.map((em) => (
                   <div key={em} className="flex items-center gap-2">
                   <a
-                    href={`mailto:${em}`}
+                    href={mailto(em)}
                     onClick={() => track("email_click", { who: p.name })}
                     className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors break-all"
                   >
@@ -238,16 +208,19 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                   </div>
                 ))}
 
+                <div className="flex items-center gap-2">
                 <a
                   href={`tel:${p.tel}`}
                   onClick={() => track("tel_click", { who: p.name })}
-                  className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={iconCls}>
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
                   <span>{p.telLabel}</span>
                 </a>
+                <CopyButton text={p.tel} event="tel_copy" who={p.name} src="widget" />
+                </div>
 
                 {"wechat" in p && <WeChatRow id={p.wechat} who={p.name} t={t} />}
 
@@ -278,10 +251,11 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
           </div>
 
           {/* Office line */}
+          <div className="flex items-center gap-2 mt-4">
           <a
             href={`tel:${OFFICE_TEL}`}
             onClick={() => track("tel_click", { who: "office" })}
-            className="flex items-center gap-2.5 mt-4 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors"
+            className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={iconCls}>
               <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
@@ -289,6 +263,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
             <span className="text-[11px] text-[var(--jd-muted)] uppercase tracking-wide">{t.officeLabel}:</span>
             <span>{OFFICE_TEL_LABEL}</span>
           </a>
+          <CopyButton text={OFFICE_TEL} event="tel_copy" who="office" src="widget" />
+          </div>
 
           {/* Factory address + open in the visitor's preferred map app */}
           <div className="flex items-start gap-2.5 mt-3 py-1 text-[13px] font-medium text-[var(--jd-dark)]">

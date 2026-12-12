@@ -552,8 +552,10 @@
     "address": "天津市宁河区经济开发区五纬路9号"
   },
   "whatsappGreeting": {
-    "product": "您好，我对 {product} 感兴趣，麻烦发一份价格表给我，谢谢。\n{url}",
-    "generic": "您好，我对贵司的散热器感兴趣，麻烦发一份价格表给我，谢谢。\n{url}"
+    "product": "您好，{from}我对 {product} 感兴趣，麻烦发一份价格表给我，谢谢。\n{url}",
+    "generic": "您好，{from}我对贵司的散热器感兴趣，麻烦发一份价格表给我，谢谢。\n{url}",
+    "from": "我来自{country}，",
+    "mailSubject": "散热器价格表咨询"
   },
   "vr": {
     "kicker": "VR 全景工厂参观",
@@ -616,5 +618,19 @@
       "MN": "蒙古国",
       "SY": "叙利亚"
     }
+  },
+  "waModal": {
+    "title": "通过 WhatsApp 联系我们",
+    "scan": "用手机相机扫码",
+    "scanHint": "手机上会直接打开 WhatsApp 对话，消息已写好，点发送即可。",
+    "openApp": "在电脑上打开 WhatsApp",
+    "openWeb": "使用 WhatsApp 网页版",
+    "appHint": "需已安装 WhatsApp 电脑版，或已登录 WhatsApp 网页版。",
+    "direct": "或直接联系",
+    "number": "WhatsApp",
+    "email": "邮箱",
+    "message": "消息",
+    "copyMsg": "复制消息",
+    "close": "关闭"
   }
 }

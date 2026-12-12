@@ -7,7 +7,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, countryName, type Country } from "@/lib/countries";
 import { dialCodeFor, countriesForDialCode } from "@/lib/dial-codes";
 import { useAssignedSales } from "../useAssignedSales";
-import { CopyEmailButton } from "../ContactContext";
+import { CopyEmailButton, useMailtoBuilder } from "../ContactContext";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
 // REAL result). That route guarantees capture by pushing the lead to Feishu the
@@ -81,6 +81,7 @@ export function ContactForm({
   initialPostal?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  const mailto = useMailtoBuilder();
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
   const { sales } = useAssignedSales();
@@ -480,7 +481,7 @@ export function ContactForm({
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}
-              <a href={`mailto:${em}`} className="underline font-semibold">
+              <a href={mailto(em)} className="underline font-semibold">
                 {em}
               </a>
               <CopyEmailButton email={em} src="contact_form_error" variant="inline" />

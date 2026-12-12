@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { SALES } from "./sales";
 import { usePathname } from "next/navigation";
 import { BASE_URL } from "@/lib/constants";
 
@@ -19,14 +20,47 @@ import { BASE_URL } from "@/lib/constants";
 // BASE_URL, so the text is identical on the server and the client (no
 // hydration mismatch) and never carries query strings (utm/gclid/yclid).
 
+export type WaModalStrings = {
+  title: string;
+  scan: string;
+  scanHint: string;
+  openApp: string;
+  openWeb: string;
+  appHint: string;
+  direct: string;
+  number: string;
+  email: string;
+  message: string;
+  copyMsg: string;
+  close: string;
+};
+
 export type ContactContextValue = {
-  greeting: { product: string; generic: string };
+  locale: string;
+  greeting: { product: string; generic: string; from: string; mailSubject: string };
   copy: string;
   copied: string;
   productNames: Record<string, string>;
+  waModal: WaModalStrings;
 };
 
-const Ctx = createContext<ContactContextValue | null>(null);
+// Provider value + the visitor's country (ISO alpha-2, "" until known). The
+// country comes from the jd_cc cookie that middleware sets from the edge geo
+// header; it is read AFTER mount so SSR and the first client render are
+// identical (no hydration mismatch) — links simply gain the country a tick later.
+type Full = ContactContextValue & { country: string };
+const Ctx = createContext<Full | null>(null);
+
+const COUNTRY_COOKIE = "jd_cc";
+
+function readCountryCookie(): string {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    return m ? m[1].toUpperCase() : "";
+  } catch {
+    return "";
+  }
+}
 
 export function ContactProvider({
   value,
@@ -35,17 +69,54 @@ export function ContactProvider({
   value: ContactContextValue;
   children: React.ReactNode;
 }) {
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const [country, setCountry] = useState("");
+  useEffect(() => {
+    setCountry(readCountryCookie());
+  }, []);
+  const full = useMemo(() => ({ ...value, country }), [value, country]);
+  return (
+    <Ctx.Provider value={full}>
+      {children}
+      <WaDesktopModal />
+    </Ctx.Provider>
+  );
 }
+
+// Localized country name ("Kazakhstan" / "Казахстан" / "哈萨克斯坦"), falling
+// back to English, then to "" (= sentence without the country).
+function countryName(code: string, locale: string): string {
+  if (!/^[A-Z]{2}$/.test(code)) return "";
+  for (const loc of [locale, "en"]) {
+    try {
+      const n = new Intl.DisplayNames([loc], { type: "region" }).of(code);
+      if (n && n !== code) return n;
+    } catch {}
+  }
+  return "";
+}
+
+// Countries we never name (unknown/anonymous geo codes), and China on the
+// Chinese pages (a domestic visitor writing "我来自中国" reads oddly).
+const NO_COUNTRY = new Set(["XX", "T1", "EU", "AP", "ZZ"]);
 
 const PRODUCT_PATH = /^\/[a-z]{2}\/products\/([^/?#]+)\/?$/;
 
-export function buildWaText(ctx: ContactContextValue, pathname: string): string {
+function fromPhrase(ctx: Full): string {
+  const c = ctx.country;
+  if (!c || NO_COUNTRY.has(c) || (c === "CN" && ctx.locale === "zh")) return "";
+  const name = countryName(c, ctx.locale);
+  return name ? ctx.greeting.from.replace("{country}", name) : "";
+}
+
+export function buildWaText(ctx: Full, pathname: string): string {
   const url = `${BASE_URL}${pathname === "/" ? "" : pathname}`;
   const m = pathname.match(PRODUCT_PATH);
   const product = m ? ctx.productNames[decodeURIComponent(m[1])] : undefined;
   const tpl = product ? ctx.greeting.product : ctx.greeting.generic;
-  return tpl.replace("{product}", product ?? "").replace("{url}", url);
+  return tpl
+    .replace("{from}", fromPhrase(ctx))
+    .replace("{product}", product ?? "")
+    .replace("{url}", url);
 }
 
 // encodeURIComponent + the RFC 3986 sub-delims it leaves alone (!'()*), so a
@@ -65,6 +136,25 @@ export function useWaHref(number: string): string {
   const base = `https://wa.me/${number}`;
   if (!ctx) return base;
   return `${base}?text=${encodeWaText(buildWaText(ctx, pathname))}`;
+}
+
+// Builder for mailto: links carrying the same prefilled greeting (page locale,
+// visitor country, product + page URL) as the body and a localized subject.
+// Returns a function so it can be used inside .map() over several addresses.
+export function useMailtoBuilder(): (email: string) => string {
+  const ctx = useContext(Ctx);
+  const pathname = usePathname() || "/";
+  return useCallback(
+    (email: string) => {
+      if (!ctx) return `mailto:${email}`;
+      const name = ctx.country && !NO_COUNTRY.has(ctx.country) && !(ctx.country === "CN" && ctx.locale === "zh")
+        ? countryName(ctx.country, ctx.locale)
+        : "";
+      const subject = name ? `${ctx.greeting.mailSubject} (${name})` : ctx.greeting.mailSubject;
+      return `mailto:${email}?subject=${encodeWaText(subject)}&body=${encodeWaText(buildWaText(ctx, pathname))}`;
+    },
+    [ctx, pathname]
+  );
 }
 
 // Fire a custom Umami event (safe no-op if the tracker hasn't loaded).
@@ -111,6 +201,49 @@ const DEFAULT_CLS =
 const INLINE_CLS =
   "ml-1.5 align-middle rounded-md border border-[#F1E7DC] bg-white px-1.5 py-0 text-[11px] font-bold text-[var(--jd-orange)] no-underline hover:bg-[#FFF3E6] transition-colors";
 
+// Generic localized "Copy"/"Copied" button (phone numbers, WhatsApp numbers,
+// prefilled message). Fires `event` in Umami with optional who/src.
+export function CopyButton({
+  text,
+  event,
+  who,
+  src,
+  className,
+  variant,
+  label,
+}: {
+  text: string;
+  event: string;
+  who?: string;
+  src?: string;
+  className?: string;
+  variant?: "inline";
+  label?: string;
+}) {
+  const ctx = useContext(Ctx);
+  const [done, setDone] = useState(false);
+  const onClick = async () => {
+    if (!(await copyText(text))) return;
+    const data: Record<string, string> = {};
+    if (who) data.who = who;
+    if (src) data.src = src;
+    track(event, data);
+    setDone(true);
+    setTimeout(() => setDone(false), 2000);
+  };
+  const base = label ?? ctx?.copy ?? "Copy";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${base} ${text}`}
+      className={className ?? (variant === "inline" ? INLINE_CLS : DEFAULT_CLS)}
+    >
+      <span aria-live="polite">{done ? ctx?.copied ?? "Copied" : base}</span>
+    </button>
+  );
+}
+
 export function CopyEmailButton({
   email,
   who,
@@ -148,5 +281,195 @@ export function CopyEmailButton({
     >
       <span aria-live="polite">{label}</span>
     </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Desktop WhatsApp popup.
+//
+// On a computer, wa.me lands on api.whatsapp.com ("Open app" / "Continue to
+// WhatsApp Web"), and a visitor without WhatsApp Desktop or a signed-in Web
+// session gets stuck on a login page (珊 2026-12-12 screenshot). So on desktop
+// (fine pointer + hover, non-mobile UA) ANY wa.me link click is intercepted
+// site-wide and opens this popup instead:
+//   - QR code of the very same prefilled wa.me link -> phone camera -> chat
+//     opens on the phone with the message ready, just press Send;
+//   - "Open WhatsApp on this computer" (whatsapp:// deep link -> desktop app)
+//     and "Use WhatsApp Web" (web.whatsapp.com/send, prefilled);
+//   - number / email / message with Copy buttons.
+// Phones and tablets keep the direct wa.me link (opens the app). The original
+// anchors keep their data-umami-event (wa_click etc.), which Umami still
+// records on the click; the popup adds wa_qr_shown / wa_desktop_app /
+// wa_desktop_web so the desktop path can be measured separately.
+
+function isDesktop(): boolean {
+  try {
+    if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent)) return false;
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function formatWa(digits: string): string {
+  // Chinese mobiles: +86 177 4225 2991
+  if (/^86\d{11}$/.test(digits)) {
+    return `+86 ${digits.slice(2, 5)} ${digits.slice(5, 9)} ${digits.slice(9)}`;
+  }
+  return `+${digits}`;
+}
+
+type ModalState = { number: string; text: string; href: string; who?: string; src?: string };
+
+function WaDesktopModal() {
+  const ctx = useContext(Ctx);
+  const [st, setSt] = useState<ModalState | null>(null);
+  const [qr, setQr] = useState<string>("");
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href^="https://wa.me/"]') as HTMLAnchorElement | null;
+      if (!a || !isDesktop()) return;
+      let url: URL;
+      try {
+        url = new URL(a.href);
+      } catch {
+        return;
+      }
+      const number = url.pathname.replace(/\D/g, "");
+      if (!number) return;
+      e.preventDefault();
+      const who = a.getAttribute("data-umami-event-who") ?? undefined;
+      const src = a.getAttribute("data-umami-event-src") ?? undefined;
+      setQr("");
+      setSt({ number, text: url.searchParams.get("text") ?? "", href: a.href, who, src });
+      const data: Record<string, string> = {};
+      if (who) data.who = who;
+      if (src) data.src = src;
+      track("wa_qr_shown", data);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  // Render the QR lazily (the qrcode lib is only fetched on desktop, on click).
+  useEffect(() => {
+    if (!st) return;
+    let alive = true;
+    import("qrcode")
+      .then((QR) => QR.toDataURL(st.href, { margin: 1, width: 440, errorCorrectionLevel: "L" }))
+      .then((url) => {
+        if (alive) setQr(url);
+      })
+      .catch(() => {});
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSt(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      alive = false;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [st]);
+
+  if (!st || !ctx) return null;
+  const t = ctx.waModal;
+  const sales = SALES.find((s) => s.wa === st.number);
+  const email = sales?.emails[0];
+  const enc = encodeURIComponent(st.text);
+  const appHref = `whatsapp://send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
+  const webHref = `https://web.whatsapp.com/send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
+  const ev = (name: string) => {
+    const data: Record<string, string> = {};
+    if (st.who) data.who = st.who;
+    if (st.src) data.src = st.src;
+    track(name, data);
+  };
+  const rowCls = "flex items-center gap-2 py-1.5 text-[13px] text-[var(--jd-dark)]";
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setSt(null);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.title}
+        className="relative w-[420px] max-w-full max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+      >
+        <div className="flex items-center justify-between gap-3 rounded-t-2xl bg-[#25D366] px-5 py-3.5 text-white">
+          <h3 className="text-base font-bold">{t.title}</h3>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={() => setSt(null)}
+            aria-label={t.close}
+            className="px-1 text-2xl leading-none hover:opacity-70"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div className="p-5">
+          <p className="text-center text-sm font-bold text-[var(--jd-dark)]">{t.scan}</p>
+          <div className="mx-auto mt-3 grid h-[220px] w-[220px] place-items-center rounded-lg border border-[#E5E7EB] bg-white">
+            {qr ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={qr} alt="WhatsApp QR" width={210} height={210} className="h-[210px] w-[210px]" />
+            ) : (
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#25D366] border-t-transparent" />
+            )}
+          </div>
+          <p className="mt-3 text-center text-xs text-[var(--jd-muted)]">{t.scanHint}</p>
+
+          <a
+            href={appHref}
+            onClick={() => ev("wa_desktop_app")}
+            className="mt-4 flex items-center justify-center rounded-lg bg-[#25D366] px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#1ebe5d]"
+          >
+            {t.openApp}
+          </a>
+          <a
+            href={webHref}
+            target="_blank"
+            rel="noopener"
+            onClick={() => ev("wa_desktop_web")}
+            className="mt-2 flex items-center justify-center rounded-lg border border-[#25D366] px-3 py-2 text-[13px] font-bold text-[#128C7E] transition-colors hover:bg-[#F0FFF5]"
+          >
+            {t.openWeb}
+          </a>
+          <p className="mt-1.5 text-center text-[11px] text-[var(--jd-muted)]">{t.appHint}</p>
+
+          <div className="mt-4 border-t border-[#F1E7DC] pt-3">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--jd-muted)]">{t.direct}</p>
+            <div className={rowCls}>
+              <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.number}</span>
+              <span className="flex-1 select-all font-medium">{formatWa(st.number)}</span>
+              <CopyButton text={`+${st.number}`} event="wa_number_copy" who={st.who} src="wa_modal" />
+            </div>
+            {email && (
+              <div className={rowCls}>
+                <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.email}</span>
+                <span className="flex-1 select-all break-all font-medium">{email}</span>
+                <CopyButton text={email} event="email_copy" who={st.who} src="wa_modal" />
+              </div>
+            )}
+            {st.text && (
+              <div className={`${rowCls} items-start`}>
+                <span className="w-20 shrink-0 text-[var(--jd-muted)]">{t.message}</span>
+                <span className="flex-1 whitespace-pre-line break-words text-[12px] text-[var(--jd-dark)]/80">{st.text}</span>
+                <CopyButton text={st.text} event="wa_message_copy" who={st.who} src="wa_modal" label={t.copyMsg} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

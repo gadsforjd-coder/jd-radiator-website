@@ -6,6 +6,7 @@ import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import { ContactForm } from "./ContactForm";
 import SalesContacts from "./SalesContacts";
+import { CopyButton } from "../ContactContext";
 
 export async function generateMetadata({
   params,
@@ -83,6 +84,13 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <div className="space-y-4 text-white/85 mt-6">
             <p><strong className="text-white">Phone:</strong>{" "}
               <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">022-6918 9950</a>
+              <CopyButton
+                text="+862269189950"
+                event="tel_copy"
+                who="office"
+                src="contact_page"
+                className="ml-2 align-middle rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
+              />
             </p>
             <p><strong className="text-white">Address:</strong> No. 9, Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China</p>
             <p><strong className="text-white">LinkedIn:</strong>{" "}

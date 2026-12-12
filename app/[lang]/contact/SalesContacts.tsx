@@ -2,7 +2,7 @@
 
 import { WeChatRow, type ContactWidgetStrings } from "../ContactWidget";
 import { useAssignedSales } from "../useAssignedSales";
-import { CopyEmailButton, useWaHref } from "../ContactContext";
+import { CopyButton, CopyEmailButton, useMailtoBuilder, useWaHref } from "../ContactContext";
 
 // Contact-page right-block sales card. REUSES the floating ContactWidget's SALES
 // data + WeChatRow copy component (single source of truth — no second list to
@@ -21,6 +21,7 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
   // wa.me link with the locale greeting prefilled (page URL). Hook runs
   // before the early return to keep hook order stable.
   const waHref = useWaHref(p.wa);
+  const mailto = useMailtoBuilder();
   if (!mounted) return <div className="space-y-4 min-h-[200px]" />;
   return (
     <div className="space-y-4">
@@ -33,7 +34,7 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
           {p.emails.map((em) => (
             <div key={em} className="flex items-center gap-2">
             <a
-              href={`mailto:${em}`}
+              href={mailto(em)}
               data-umami-event="email_click"
               data-umami-event-who={p.name}
               data-umami-event-src="contact_page"
@@ -54,18 +55,27 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
             </div>
           ))}
 
+          <div className="flex items-center gap-2">
           <a
             href={`tel:${p.tel}`}
             data-umami-event="tel_click"
             data-umami-event-who={p.name}
             data-umami-event-src="contact_page"
-            className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors"
+            className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>
             <span>{p.telLabel}</span>
           </a>
+          <CopyButton
+            text={p.tel}
+            event="tel_copy"
+            who={p.name}
+            src="contact_page"
+            className="shrink-0 rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
+          />
+          </div>
 
           {/* WeChat copy row — reuses the widget's WeChatRow. Rendered on the
               orange panel, so we wrap it to lighten its text via CSS context. */}

@@ -79,6 +79,28 @@ function resolveSalesIndex(request: NextRequest): number {
 // Attach the jd_sales cookie to a response (always set, so the whole response
 // is deterministic even for bots — path=/, 1-year, Lax, NOT httpOnly so the
 // client hook can read it).
+// Visitor country (ISO alpha-2) for the prefilled WhatsApp/email greeting
+// ("I'm from Kazakhstan"). Edge geo header: Vercel first, Cloudflare fallback.
+// Client-readable, refreshed per request; bots/unknown get nothing.
+const COUNTRY_COOKIE = "jd_cc";
+function setCountryCookie(res: NextResponse, request: NextRequest): void {
+  const ua = request.headers.get("user-agent") ?? "";
+  if (isBotUA(ua)) return;
+  const cc = (
+    request.headers.get("x-vercel-ip-country") ||
+    request.headers.get("cf-ipcountry") ||
+    ""
+  ).toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === "XX" || cc === "T1") return;
+  if (request.cookies.get(COUNTRY_COOKIE)?.value === cc) return;
+  res.cookies.set(COUNTRY_COOKIE, cc, {
+    maxAge: 60 * 60 * 24 * 30,
+    path: "/",
+    sameSite: "lax",
+    httpOnly: false,
+  });
+}
+
 function setSalesCookie(res: NextResponse, index: number): void {
   res.cookies.set(SALES_COOKIE, String(index), {
     maxAge: COOKIE_MAX_AGE,
@@ -172,6 +194,7 @@ export function middleware(request: NextRequest) {
       res.cookies.set(LOCALE_COOKIE, currentLocale, { maxAge: COOKIE_MAX_AGE, path: "/" });
     }
     setSalesCookie(res, salesIndex);
+    setCountryCookie(res, request);
     return res;
   }
 
@@ -181,6 +204,7 @@ export function middleware(request: NextRequest) {
   const res = NextResponse.redirect(request.nextUrl);
   res.cookies.set(LOCALE_COOKIE, locale, { maxAge: COOKIE_MAX_AGE, path: "/" });
   setSalesCookie(res, salesIndex);
+  setCountryCookie(res, request);
   return res;
 }
 

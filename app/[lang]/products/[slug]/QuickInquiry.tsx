@@ -8,7 +8,7 @@ import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
-import { CopyEmailButton } from "../../ContactContext";
+import { CopyEmailButton, useMailtoBuilder } from "../../ContactContext";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -48,6 +48,7 @@ export default function QuickInquiry({
   location?: "list" | "detail" | "home";
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  const mailto = useMailtoBuilder();
   const [hint, setHint] = useState("");
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
@@ -243,7 +244,7 @@ export default function QuickInquiry({
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}
-              <a href={`mailto:${em}`} className="underline font-semibold">
+              <a href={mailto(em)} className="underline font-semibold">
                 {em}
               </a>
               <CopyEmailButton email={em} src="quick_inquiry_error" variant="inline" />
