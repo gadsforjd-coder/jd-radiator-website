@@ -54,10 +54,16 @@ function urlEntry(lang, path, changefreq, priority) {
   const links = LOCALES.map(
     (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${BASE_URL}/${l}${path}"/>`
   ).join("\n");
+  // Region hreflang, mirrors REGION_HREFLANG in lib/i18n.ts (page <head> must match).
+  const REGION = { ru: ["ru-RU", "ru-BY", "ru-KZ", "ru-KG", "ru-UZ"], mn: ["mn-MN"], zh: ["zh-CN"] };
+  const regionLinks = Object.entries(REGION).flatMap(([l, codes]) =>
+    codes.map((c) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${BASE_URL}/${l}${path}"/>`)
+  ).join("\n");
   const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en${path}"/>`;
   return `  <url>
     <loc>${BASE_URL}/${lang}${path}</loc>
 ${links}
+${regionLinks}
 ${xDefault}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>

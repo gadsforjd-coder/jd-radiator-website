@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
+import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import ProductGallery from "./ProductGallery";
 import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
+import { generatedDescription, getProductExtras } from "@/lib/productCopy";
 
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
@@ -101,6 +102,23 @@ function BreadcrumbJsonLd({ lang, model, slug, homeName, productsName }: { lang:
   );
 }
 
+// Renders "[text](/path)" markdown-style links inside generated copy.
+function InlineLinks({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+        return m ? (
+          <Link key={i} href={m[2]} className="text-[var(--jd-red)] font-semibold hover:underline">{m[1]}</Link>
+        ) : (
+          <span key={i}>{part}</span>
+        );
+      })}
+    </>
+  );
+}
+
 // Labels for the factory-data spec rows of the 2026-12 new models (not in the
 // shared dictionaries: only these pages use them).
 const factoryLabels: Record<string, { factory: string; width: string; wall: string; connections: string; bottom: string; maxTemp: string }> = {
@@ -120,7 +138,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const labels = categoryLabels[locale] || categoryLabels.en;
   const images = getProductImages(slug);
-  const description = getProductDescription(slug, locale);
+  // Native text first; for ru/mn/es models without a hand-written description,
+  // a spec-built native paragraph instead of the English fallback (Yandex
+  // flagged those pages as low-value: English body on a Russian page).
+  const description =
+    productDescriptions[slug]?.[locale] ||
+    generatedDescription(product, locale) ||
+    getProductDescription(slug, locale);
+  const extras = getProductExtras(product, locale);
 
   // RU market expects technical parameters first: center distance,
   // working/test pressure and heat output near the top of the page.
@@ -298,6 +323,36 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </table>
               </div>
               <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
+            </div>
+          )}
+
+          {/* Non-English locales: applications, wholesale/OEM note and related
+              models — unique per-model body text plus internal links. */}
+          {extras && (
+            <div className="mt-8 space-y-8">
+              <div>
+                <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.applicationsTitle}</h2>
+                <p className="text-gray-600 leading-relaxed"><InlineLinks text={extras.applications} /></p>
+              </div>
+              <div>
+                <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.wholesaleTitle}</h2>
+                <p className="text-gray-600 leading-relaxed"><InlineLinks text={extras.wholesale} /></p>
+              </div>
+              {extras.related.length > 0 && (
+                <div>
+                  <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.relatedTitle}</h2>
+                  <ul className="grid sm:grid-cols-2 gap-3">
+                    {extras.related.map((r) => (
+                      <li key={r.slug}>
+                        <Link href={`/${locale}/products/${r.slug}`} className="block border border-gray-200 hover:border-[var(--jd-orange)] rounded px-4 py-3 transition-colors">
+                          <span className="font-bold">{r.model}</span>
+                          <span className="block text-xs text-gray-500 mt-0.5">{r.subtitle} · {r.heatRange}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

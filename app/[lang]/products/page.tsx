@@ -10,6 +10,7 @@ import Link from "next/link";
 import Image from "next/image";
 import QuickInquiry from "./[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
+import { listingIntro, categoryLead, modelsCount } from "@/lib/productsListingCopy";
 
 export async function generateMetadata({
   params,
@@ -127,6 +128,12 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         </Link>
       )}
 
+      {/* Native intro text (non-English locales): the listing was a bare model
+          grid with no body copy — flagged by Yandex Webmaster as low-value. */}
+      {listingIntro[locale] && (
+        <p className="max-w-4xl text-gray-600 leading-relaxed mb-10">{listingIntro[locale]}</p>
+      )}
+
       {certStrip && (
         <div className="mb-14 rounded-xl border border-[#F1E7DC] bg-[#FFF7ED] px-5 py-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
@@ -143,7 +150,10 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         if (catProducts.length === 0) return null;
         return (
           <div key={cat} id={cat} className="mb-16 scroll-mt-28">
-            <h2 className="text-2xl font-bold mb-6 border-b-2 border-[var(--jd-red)] pb-3 inline-block">{labels[cat]} <span className="text-gray-400 text-base font-normal ml-2">{catProducts.length} models</span></h2>
+            <h2 className="text-2xl font-bold mb-6 border-b-2 border-[var(--jd-red)] pb-3 inline-block">{labels[cat]} <span className="text-gray-400 text-base font-normal ml-2">{modelsCount(catProducts.length, locale)}</span></h2>
+            {categoryLead[locale]?.[cat] && (
+              <p className="text-gray-600 leading-relaxed max-w-4xl mt-2">{categoryLead[locale][cat]}</p>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-6">
               {catProducts.map((p) => {
                 const images = productImages[p.slug];
