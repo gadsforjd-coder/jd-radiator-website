@@ -570,6 +570,10 @@
     "note": "We reply within 24 hours.",
     "address": "No. 9 Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China"
   },
+  "whatsappGreeting": {
+    "product": "Hi, I'm interested in {product} ({url}). Please send me a price list.",
+    "generic": "Hi, I'm interested in your radiators ({url}). Please send me a price list."
+  },
   "vr": {
     "kicker": "VIRTUAL FACTORY TOUR",
     "title": "Step Inside Our Factory",

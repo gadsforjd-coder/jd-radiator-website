@@ -1,6 +1,7 @@
 "use client";
 
 import { useAssignedSales } from "./useAssignedSales";
+import { useWaHref } from "./ContactContext";
 
 // Footer WhatsApp icon — rotates with the visitor's assigned salesperson.
 //
@@ -12,9 +13,11 @@ import { useAssignedSales } from "./useAssignedSales";
 // contact in the footer stays as-is — only this sales link rotates.
 export default function FooterSalesWhatsApp() {
   const { sales } = useAssignedSales();
+  // wa.me link with the locale greeting prefilled (product + page URL).
+  const waHref = useWaHref(sales.wa);
   return (
     <a
-      href={`https://wa.me/${sales.wa}`}
+      href={waHref}
       target="_blank"
       rel="noopener"
       data-umami-event="wa_click"

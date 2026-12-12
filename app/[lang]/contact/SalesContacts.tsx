@@ -2,6 +2,7 @@
 
 import { WeChatRow, type ContactWidgetStrings } from "../ContactWidget";
 import { useAssignedSales } from "../useAssignedSales";
+import { CopyEmailButton, useWaHref } from "../ContactContext";
 
 // Contact-page right-block sales card. REUSES the floating ContactWidget's SALES
 // data + WeChatRow copy component (single source of truth — no second list to
@@ -17,6 +18,9 @@ import { useAssignedSales } from "../useAssignedSales";
 // person (Lu Nan) flash to their assigned one.
 export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
   const { sales: p, mounted } = useAssignedSales();
+  // wa.me link with the locale greeting prefilled (page URL). Hook runs
+  // before the early return to keep hook order stable.
+  const waHref = useWaHref(p.wa);
   if (!mounted) return <div className="space-y-4 min-h-[200px]" />;
   return (
     <div className="space-y-4">
@@ -27,13 +31,13 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
           <p className="font-bold text-white text-[15px] mb-2">{p.name}</p>
 
           {p.emails.map((em) => (
+            <div key={em} className="flex items-center gap-2">
             <a
-              key={em}
               href={`mailto:${em}`}
               data-umami-event="email_click"
               data-umami-event-who={p.name}
               data-umami-event-src="contact_page"
-              className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors break-all"
+              className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-white/90 hover:text-white transition-colors break-all"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
                 <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -41,6 +45,13 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
               </svg>
               {em}
             </a>
+            <CopyEmailButton
+              email={em}
+              who={p.name}
+              src="contact_page"
+              className="shrink-0 rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
+            />
+            </div>
           ))}
 
           <a
@@ -64,7 +75,7 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
 
           {/* WhatsApp — label only, no number (matches the widget); wa.me link kept. */}
           <a
-            href={`https://wa.me/${p.wa}`}
+            href={waHref}
             target="_blank"
             rel="noopener"
             data-umami-event="wa_click"

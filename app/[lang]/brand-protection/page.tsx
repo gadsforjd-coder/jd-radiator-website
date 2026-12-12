@@ -23,6 +23,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { BASE_URL } from "@/lib/constants";
 import { languageAlternates } from "@/lib/i18n";
+import { CopyEmailButton } from "../ContactContext";
 
 const PAGE_TITLE = "品牌保护声明 | 九鼎散热器";
 const PAGE_DESC =
@@ -199,11 +200,13 @@ export default function BrandProtectionPage() {
                 <strong className="text-gray-900">邮箱：</strong>{" "}
                 <a href="mailto:lunan@jdradiator.com" className="underline underline-offset-2">
                   lunan@jdradiator.com
-                </a>{" "}
+                </a>
+                <CopyEmailButton email="lunan@jdradiator.com" src="brand-protection" variant="inline" />{" "}
                 /{" "}
                 <a href="mailto:kevin@jdradiator.com" className="underline underline-offset-2">
                   kevin@jdradiator.com
                 </a>
+                <CopyEmailButton email="kevin@jdradiator.com" src="brand-protection" variant="inline" />
               </li>
               <li>
                 <strong className="text-gray-900">电话：</strong>{" "}

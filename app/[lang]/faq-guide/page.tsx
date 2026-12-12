@@ -19,6 +19,7 @@
 import type { Metadata } from "next";
 import { BASE_URL, SITE_NAME } from "@/lib/constants";
 import { languageAlternates } from "@/lib/i18n";
+import { CopyEmailButton } from "../ContactContext";
 
 const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
@@ -196,7 +197,10 @@ export default function FaqGuidePage() {
       <section className="py-16 px-6 lg:px-14 bg-gray-50 text-center">
         <h2 className="text-2xl font-bold mb-4">Still have a question?</h2>
         <p className="text-gray-600 mb-2">
-          Talk to {SITE_NAME}: +86-22-69189950 · lunan@jdradiator.com / kevin@jdradiator.com
+          Talk to {SITE_NAME}: +86-22-69189950 · lunan@jdradiator.com
+          <CopyEmailButton email="lunan@jdradiator.com" src="faq_guide" variant="inline" />
+          {" / "}kevin@jdradiator.com
+          <CopyEmailButton email="kevin@jdradiator.com" src="faq_guide" variant="inline" />
         </p>
         <p className="text-gray-500">https://www.jdradiator.com</p>
       </section>

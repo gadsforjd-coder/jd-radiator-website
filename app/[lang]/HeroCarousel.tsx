@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAssignedSales } from "./useAssignedSales";
+import { useWaHref } from "./ContactContext";
 
 type CTA = {
   label: string;
@@ -65,6 +66,8 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const count = slides.length;
   // Assigned salesperson for any CTA flagged `salesWa` (per-visitor rotation).
   const { sales } = useAssignedSales();
+  // Prefilled-greeting wa.me link for the assigned salesperson.
+  const salesWaHref = useWaHref(sales.wa);
 
   const goTo = useCallback(
     (index: number) => setCurrent(((index % count) + count) % count),
@@ -164,7 +167,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   )}
                   {slide.cta2 && (
                     slide.cta2.external ? (
-                      <a href={slide.cta2.salesWa ? `https://wa.me/${sales.wa}` : slide.cta2.href} target="_blank" rel="noopener" tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} data-umami-event-who={slide.cta2.salesWa ? sales.name : undefined} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</a>
+                      <a href={slide.cta2.salesWa ? salesWaHref : slide.cta2.href} target="_blank" rel="noopener" tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} data-umami-event-who={slide.cta2.salesWa ? sales.name : undefined} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</a>
                     ) : (
                       <Link href={slide.cta2.href} tabIndex={active ? 0 : -1} data-umami-event={slide.cta2.event} data-umami-event-src={slide.cta2.eventSrc} className="inline-flex h-11 lg:h-14 items-center px-5 lg:px-8 text-sm lg:text-base border border-white/60 bg-white/10 backdrop-blur-sm text-white font-extrabold rounded-sm hover:border-white hover:bg-white/20 transition-all">{slide.cta2.label}</Link>
                     )

@@ -1,7 +1,7 @@
 import "../globals.css";
 import { locales, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
-import { categoryLabels } from "@/lib/products";
+import { categoryLabels, products, getLocalizedSubtitle } from "@/lib/products";
 import { BASE_URL, SITE_NAME, CANTON_FAIR_EXPIRY_MS } from "@/lib/constants";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,6 +11,7 @@ import { MobileNav } from "./MobileNav";
 import { ContactWidget } from "./ContactWidget";
 import FooterSalesWhatsApp from "./FooterSalesWhatsApp";
 import BrandProtectionBar from "./BrandProtectionBar";
+import { ContactProvider, type ContactContextValue } from "./ContactContext";
 import CantonFairBar from "./CantonFairBar";
 
 export function generateStaticParams() {
@@ -79,6 +80,16 @@ export default async function LangLayout({
   const { lang } = await params;
   const locale = lang as Locale;
   const d = await getDictionary(locale);
+  // Locale strings + slug -> "MODEL localized subtitle" map for the WhatsApp
+  // prefilled greeting and the email copy buttons (see ContactContext.tsx).
+  const contactCtx: ContactContextValue = {
+    greeting: d.whatsappGreeting,
+    copy: d.contactWidget.copy,
+    copied: d.contactWidget.copied,
+    productNames: Object.fromEntries(
+      products.map((p) => [p.slug, `${p.model} ${getLocalizedSubtitle(p.slug, locale)}`])
+    ),
+  };
 
   // RU/MN nav labels are far longer than EN/ZH and overflow the fixed-height
   // header row all the way through xl (verified: RU still clips at 1280 — the
@@ -113,6 +124,7 @@ export default async function LangLayout({
         />
       </head>
       <body className="text-[var(--jd-dark)] bg-white overflow-x-hidden">
+        <ContactProvider value={contactCtx}>
         {/* Google Tag Manager (noscript) — container GTM-MQHC2PRP. Must sit
             immediately after <body>; the head loader is in app/layout.tsx. */}
         <noscript>
@@ -243,6 +255,7 @@ export default async function LangLayout({
         </footer>
 
         <ContactWidget locale={locale} t={d.contactWidget} />
+        </ContactProvider>
       </body>
     </html>
   );

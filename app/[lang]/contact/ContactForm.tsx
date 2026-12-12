@@ -7,6 +7,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, countryName, type Country } from "@/lib/countries";
 import { dialCodeFor, countriesForDialCode } from "@/lib/dial-codes";
 import { useAssignedSales } from "../useAssignedSales";
+import { CopyEmailButton } from "../ContactContext";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
 // REAL result). That route guarantees capture by pushing the lead to Feishu the
@@ -482,6 +483,7 @@ export function ContactForm({
               <a href={`mailto:${em}`} className="underline font-semibold">
                 {em}
               </a>
+              <CopyEmailButton email={em} src="contact_form_error" variant="inline" />
             </span>
           ))}
         </p>

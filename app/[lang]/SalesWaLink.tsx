@@ -1,6 +1,7 @@
 "use client";
 
 import { useAssignedSales } from "./useAssignedSales";
+import { useWaHref } from "./ContactContext";
 
 // Reusable WhatsApp link that points at the visitor's ASSIGNED salesperson
 // (per-visitor rotation). A tiny client island so it can be dropped into
@@ -22,9 +23,11 @@ export default function SalesWaLink({
   children?: React.ReactNode;
 }) {
   const { sales } = useAssignedSales();
+  // wa.me link with the locale greeting prefilled (product + page URL).
+  const waHref = useWaHref(sales.wa);
   return (
     <a
-      href={`https://wa.me/${sales.wa}`}
+      href={waHref}
       target="_blank"
       rel="noopener"
       data-umami-event="wa_click"

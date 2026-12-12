@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useAssignedSales } from "./useAssignedSales";
+import { CopyEmailButton, useWaHref } from "./ContactContext";
 
 const POPPED_KEY = "jd_contact_popped";
 
@@ -145,6 +146,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
   // wait for `mounted` before rendering the contact card so the visitor never
   // sees Lu Nan (the SSR default) flash to their assigned person.
   const { sales, mounted } = useAssignedSales();
+  // wa.me link with the locale greeting prefilled (product + page URL).
+  const waHref = useWaHref(sales.wa);
 
   // Auto-popup once per browser session, 3s after load — unless the user
   // already toggled the widget manually before the timer fires.
@@ -219,11 +222,11 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                 <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{p.name}</p>
 
                 {p.emails.map((em) => (
+                  <div key={em} className="flex items-center gap-2">
                   <a
-                    key={em}
                     href={`mailto:${em}`}
                     onClick={() => track("email_click", { who: p.name })}
-                    className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors break-all"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)] hover:text-[var(--jd-orange)] transition-colors break-all"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={iconCls}>
                       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -231,6 +234,8 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                     </svg>
                     {em}
                   </a>
+                  <CopyEmailButton email={em} who={p.name} src="widget" />
+                  </div>
                 ))}
 
                 <a
@@ -254,7 +259,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
                     survives the navigation). This is the single highest-value
                     conversion signal, so we track it the robust way. */}
                 <a
-                  href={`https://wa.me/${p.wa}`}
+                  href={waHref}
                   target="_blank"
                   rel="noopener"
                   data-umami-event="wa_click"

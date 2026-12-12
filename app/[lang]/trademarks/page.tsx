@@ -28,6 +28,7 @@ import { pageSeo } from "@/lib/seo";
 import type { Locale } from "@/lib/i18n";
 import { isValidLocale, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
+import { CopyEmailButton } from "../ContactContext";
 
 export async function generateMetadata({
   params,
@@ -388,11 +389,13 @@ export default async function TrademarksPage({
                 <strong className="text-gray-900">{t.labels.email}:</strong>{" "}
                 <a href="mailto:lunan@jdradiator.com" className="underline underline-offset-2">
                   lunan@jdradiator.com
-                </a>{" "}
+                </a>
+                <CopyEmailButton email="lunan@jdradiator.com" src="trademarks" variant="inline" />{" "}
                 /{" "}
                 <a href="mailto:kevin@jdradiator.com" className="underline underline-offset-2">
                   kevin@jdradiator.com
                 </a>
+                <CopyEmailButton email="kevin@jdradiator.com" src="trademarks" variant="inline" />
               </li>
             </ul>
           </article>

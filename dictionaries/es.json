@@ -570,6 +570,10 @@
     "note": "Respondemos en un plazo de 24 horas.",
     "address": "N.º 9, Calle Wuwei, Zona de Desarrollo Económico, Distrito de Ninghe, Tianjín, China"
   },
+  "whatsappGreeting": {
+    "product": "Hola, me interesa este producto: {product} ({url}). ¿Podrían enviarme una lista de precios?",
+    "generic": "Hola, me interesan sus radiadores ({url}). ¿Podrían enviarme una lista de precios?"
+  },
   "vr": {
     "kicker": "TOUR VIRTUAL DE FÁBRICA",
     "title": "Entra en nuestra fábrica",

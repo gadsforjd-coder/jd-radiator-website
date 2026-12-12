@@ -8,6 +8,7 @@ import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
+import { CopyEmailButton } from "../../ContactContext";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -245,6 +246,7 @@ export default function QuickInquiry({
               <a href={`mailto:${em}`} className="underline font-semibold">
                 {em}
               </a>
+              <CopyEmailButton email={em} src="quick_inquiry_error" variant="inline" />
             </span>
           ))}
         </p>
