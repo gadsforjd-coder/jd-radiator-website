@@ -13,6 +13,8 @@ import ProductGallery from "./ProductGallery";
 import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
 import { generatedDescription, getProductExtras } from "@/lib/productCopy";
+import { getBuyerPage } from "@/lib/productBuyerPages";
+import BuyerProductPage from "./BuyerProductPage";
 
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
@@ -40,6 +42,25 @@ export async function generateMetadata({
     ? `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange} (ΔT=50°C, factory data), heights ${heightsWithNote(slug, product.specs.heights, "en")}. New ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
     : `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${heightsWithNote(slug, product.specs.heights, "en")}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
   const images = getProductImages(slug);
+
+  // Buyer-question pages (lib/productBuyerPages.ts): buyer-wording title/description.
+  const bp = getBuyerPage(slug, lang);
+  if (bp) {
+    return {
+      title: { absolute: bp.metaTitle },
+      description: bp.metaDescription,
+      alternates: {
+        canonical: `${BASE_URL}/${lang}/products/${slug}`,
+        languages: languageAlternates(`/products/${slug}`),
+      },
+      openGraph: {
+        title: bp.metaTitle,
+        description: bp.metaDescription,
+        url: `${BASE_URL}/${lang}/products/${slug}`,
+        images: images.length > 0 ? [{ url: `${BASE_URL}${images[0]}`, alt: `${product.model} ${categoryName}` }] : undefined,
+      },
+    };
+  }
 
   return {
     title,
@@ -208,6 +229,25 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     { label: d.products.colors, value: product.specs.colors },
     { label: d.products.finish, value: product.specs.finish },
   ].filter((r): r is { label: string; value: string } => r !== null);
+
+  const buyerPage = getBuyerPage(slug, locale);
+  if (buyerPage) {
+    return (
+      <>
+        <BreadcrumbJsonLd lang={locale} model={product.model} slug={product.slug} homeName={d.nav.home} productsName={d.nav.products} />
+        <BuyerProductPage
+          product={product}
+          locale={locale}
+          d={d}
+          bp={buyerPage}
+          panelSizes={panelSizes}
+          productDocs={productDocs}
+          docTitle={docTitle}
+          categoryLabel={labels[product.category]}
+        />
+      </>
+    );
+  }
 
   return (
     <>
