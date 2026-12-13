@@ -55,7 +55,7 @@ export interface BuyerPage {
 
 const jd22k: Record<"en" | "ru", BuyerPage> = {
   en: {
-    metaTitle: "Type 22 Steel Panel Radiator – China Factory, EN 442 Certification, OEM",
+    metaTitle: "Type 22 Steel Panel Radiator – China Factory, EN 442, OEM",
     metaDescription:
       "JD-22K Type 22 steel panel radiator from a Tianjin factory: 363–5196 W (ΔT50), 300–900 mm high, 100 mm deep, 10 bar. CE, EN 442 certification. Wholesale & OEM.",
     h1: "Type 22 Steel Panel Radiator – China Factory, EN 442 Certification, OEM",
