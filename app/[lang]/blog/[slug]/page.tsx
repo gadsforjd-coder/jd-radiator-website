@@ -16,7 +16,7 @@ import { notFound } from "next/navigation";
  *  - a paragraph that is exactly "![alt](src)" is rendered as a full-width
  *    <figure> image (src under /public, e.g. /assets/blog/...);
  *  - inline markdown-style links "[text](/lang/path)" become <Link>s;
- *  - inline "**bold**" becomes <strong>.
+ *  - inline "**bold**" becomes <strong> (links inside bold are rendered too).
  */
 function InlineText({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g);
@@ -33,7 +33,7 @@ function InlineText({ text }: { text: string }) {
         }
         const bold = part.match(/^\*\*([^*]+)\*\*$/);
         if (bold) {
-          return <strong key={i} className="font-semibold text-gray-900">{bold[1]}</strong>;
+          return <strong key={i} className="font-semibold text-gray-900"><InlineText text={bold[1]} /></strong>;
         }
         return <span key={i}>{part}</span>;
       })}
