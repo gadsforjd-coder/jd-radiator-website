@@ -44,7 +44,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   // guide (post exists in all 5 locales). Anchor = the post's localized title,
   // feeding internal-link equity to the guide from a high-authority page.
   const coldBottomGuide = getPostBySlug("radiator-cold-at-bottom");
-  const coldBottomTitle = coldBottomGuide?.content[locale]?.title ?? coldBottomGuide?.content.en.title;
+  const coldBottomTitle = coldBottomGuide?.content[locale]?.title ?? coldBottomGuide?.content.en?.title;
 
   // Certification badge strip (运营 copy B1 — landing-copy-fixes_2026-11-06_V1).
   // The products listing is the primary paid-traffic landing page yet carried no

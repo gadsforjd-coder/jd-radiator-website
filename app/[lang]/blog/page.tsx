@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { languageAlternates } from "@/lib/i18n";
-import { blogPosts, formatPostDate } from "@/lib/blog";
+import { blogPosts, getPostContent, formatPostDate } from "@/lib/blog";
 import { BASE_URL } from "@/lib/constants";
 import Link from "next/link";
 
@@ -33,7 +33,12 @@ export default async function BlogPage({ params }: { params: Promise<{ lang: str
   const locale = lang as Locale;
   const d = await getDictionary(locale);
 
-  const posts = [...blogPosts].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const posts = blogPosts
+    .flatMap((post) => {
+      const c = getPostContent(post, locale);
+      return c ? [{ post, c }] : [];
+    })
+    .sort((a, b) => (a.post.date < b.post.date ? 1 : -1));
 
   return (
     <div>
@@ -47,8 +52,7 @@ export default async function BlogPage({ params }: { params: Promise<{ lang: str
       {/* Post list */}
       <section className="py-24 px-6 lg:px-14 bg-white">
         <div className="max-w-3xl mx-auto">
-          {posts.map((post) => {
-            const c = post.content[locale] ?? post.content.en;
+          {posts.map(({ post, c }) => {
             return (
               <article key={post.slug} className="border-b border-gray-200 pb-10 mb-10">
                 <time dateTime={post.date} className="text-sm text-gray-400 font-semibold">{formatPostDate(post.date, locale)}</time>
