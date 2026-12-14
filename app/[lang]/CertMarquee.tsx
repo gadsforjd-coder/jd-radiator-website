@@ -33,6 +33,9 @@ export default function CertMarquee({ certs, viewAllLabel, viewAllHref }: {
               fill
               className="object-contain p-1.5"
               sizes="210px"
+              // eager: lazy-load does not trigger reliably for cards moved in by the
+              // transform marquee on older iOS Safari (blank white cards). 6 small images.
+              loading="eager"
             />
             {/* Hover overlay with label + view hint */}
             <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-[#0B1220]/90 to-transparent px-3 py-2.5">

@@ -191,7 +191,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <div key={s.num} className="py-3.5 px-5 lg:py-6 lg:px-9 border-r border-[#F1E7DC] last:border-r-0 flex items-center gap-2.5 lg:gap-3.5">
                 <span className="shrink-0 w-9 h-9 lg:w-11 lg:h-11 rounded-xl bg-[var(--jd-red)]/10 text-[var(--jd-red)] flex items-center justify-center">{s.icon}</span>
                 <div>
-                  <strong className="block text-2xl lg:text-3xl text-[var(--jd-red)] font-black leading-none mb-1">{s.num}</strong>
+                  <strong className={`block text-[var(--jd-red)] font-black mb-1 ${s.num.length > 8 ? "text-base leading-tight lg:text-2xl lg:leading-none" : "text-2xl lg:text-3xl leading-none"}`}>{s.num}</strong>
                   <span className="text-[#64748B] text-xs lg:text-sm">{s.label}</span>
                 </div>
               </div>

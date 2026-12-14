@@ -41,9 +41,13 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
+    // Old browsers without IntersectionObserver: show content instead of leaving it at opacity 0.
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    // threshold 0: this section is very tall on phones, so a ratio-based threshold
+    // could keep everything hidden while the user is already looking at it.
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.15 }
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0 }
     );
     obs.observe(el);
     return () => obs.disconnect();
