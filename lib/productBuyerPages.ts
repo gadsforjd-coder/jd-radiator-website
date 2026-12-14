@@ -9,7 +9,7 @@
  *
  * Sources (no invented numbers):
  *  - JD-22K: lib/products.ts, lib/panelSizes.ts, and the product passport
- *    public/assets/passports/jiuding-passport-jd-22k.pdf (Rev 2.7, values per
+ *    public/assets/passports/jiuding-passport-jd-22k.pdf (Rev 2.8, values per
  *    DoP JD-T22-2026-001: ΔT50/ΔT30 outputs, centre distance H−50, 13 bar
  *    test pressure, DC01 steel, 100–120 µm coating, bracket counts).
  *  - MOQ / container facts: existing blog posts
