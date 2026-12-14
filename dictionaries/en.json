@@ -403,7 +403,7 @@
     "emailPlaceholder": "Enter email address",
     "wechatTitle": "Scan WeChat QR Code",
     "wechatDesc": "Follow Jiuding Radiator on WeChat for product updates and service support.",
-    "copyright": "Copyright © 2025 All Rights Reserved. Tianjin Jiuding Yangguang HVAC Co., Ltd",
+    "copyright": "Copyright © {year} All Rights Reserved. Tianjin Jiuding Yangguang HVAC Co., Ltd",
     "social": "LinkedIn · Instagram · WeChat"
   },
   "certs": {

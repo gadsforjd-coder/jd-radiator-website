@@ -403,7 +403,7 @@
     "emailPlaceholder": "Su email",
     "wechatTitle": "QR de WeChat",
     "wechatDesc": "Siga a Jiuding en WeChat.",
-    "copyright": "Copyright © 2025 Todos los derechos reservados. Tianjin Jiuding Yangguang HVAC Co., Ltd",
+    "copyright": "Copyright © {year} Todos los derechos reservados. Tianjin Jiuding Yangguang HVAC Co., Ltd",
     "social": "LinkedIn · Instagram · WeChat"
   },
   "certs": {

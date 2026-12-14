@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale, type Locale } from "./lib/i18n";
 import { antiBot } from "./lib/anti-bot";
+import { trustedProxyClientIp } from "./lib/client-ip";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -41,9 +42,12 @@ function isBotUA(ua: string): boolean {
   return BOT_UA.some((needle) => lower.includes(needle));
 }
 
-// The visitor's real IP, preferring Cloudflare's header (we sit behind CF),
-// then the standard proxy chain. Empty string when nothing is available.
+// The visitor's real IP: our own Hangzhou proxy's X-JD-Client-IP (only with a
+// valid key), then Cloudflare's header, then the standard proxy chain.
+// Empty string when nothing is available.
 function visitorIp(request: NextRequest): string {
+  const proxied = trustedProxyClientIp(request.headers);
+  if (proxied) return proxied;
   const cf = request.headers.get("cf-connecting-ip");
   if (cf) return cf.trim();
   const xff = request.headers.get("x-forwarded-for");
@@ -161,6 +165,15 @@ export function middleware(request: NextRequest) {
         "cache-control": "public, max-age=86400",
       },
     });
+  }
+
+  // ACME HTTP-01 challenges are forwarded to the Hangzhou server by a
+  // beforeFiles rewrite in next.config.ts. Middleware runs before that
+  // rewrite; the matcher already skips dotted paths like /.well-known/, and
+  // this guard keeps them untouched (no anti-bot, no locale redirect) even if
+  // the matcher changes later.
+  if (pathname.startsWith("/.well-known/")) {
+    return;
   }
 
   if (
