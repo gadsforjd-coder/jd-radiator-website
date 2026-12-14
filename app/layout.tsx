@@ -60,21 +60,34 @@ export default function RootLayout({
           locales. The <body> noscript fallback lives in app/[lang]/layout.tsx.
           Google Ads (AW-18553135774) is now managed inside this GTM container,
           so it is no longer configured in the direct gtag.js block below (that
-          would double-count conversions). GA4 (G-K580G43DWH) still fires
+          would double-count conversions). GA4 (G-KS8QG43DVH) still fires
           directly via gtag.js; migrate it into GTM too if ever desired. */}
       <Script id="gtm-base" strategy="afterInteractive">
         {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MQHC2PRP');`}
       </Script>
-      {/* Google tag (gtag.js) — GA4 (G-K580G43DWH) only, site-wide across all locales. Google Ads moved to the GTM container above. */}
+      {/* Google tag (gtag.js) — GA4 (G-KS8QG43DVH) only, site-wide across all locales. Google Ads moved to the GTM container above. */}
       <Script
-        src="https://www.googletagmanager.com/gtag/js?id=G-K580G43DWH"
+        src="https://www.googletagmanager.com/gtag/js?id=G-KS8QG43DVH"
         strategy="afterInteractive"
       />
       <Script id="ga4-gtag" strategy="afterInteractive">
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-K580G43DWH');`}
+gtag('config', 'G-KS8QG43DVH');
+// Mirror declarative Umami click events (data-umami-event, e.g. wa_click /
+// email_click / tel_click / contact_click) to GA4. Programmatic events
+// (email_copy, generate_lead ...) are sent from lib/ga.ts instead.
+document.addEventListener('click', function (e) {
+  try {
+    var el = e.target && e.target.closest && e.target.closest('[data-umami-event]');
+    if (!el) return;
+    var p = {};
+    var w = el.getAttribute('data-umami-event-who'); if (w) p.who = w;
+    var s = el.getAttribute('data-umami-event-src'); if (s) p.src = s;
+    gtag('event', el.getAttribute('data-umami-event'), p);
+  } catch (_) {}
+}, true);`}
       </Script>
       {/* Yandex.Metrica — site-wide across all locales */}
       <Script id="yandex-metrica" strategy="afterInteractive">

@@ -1,5 +1,6 @@
 "use client";
 
+import { gaEvent } from "@/lib/ga";
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
@@ -304,6 +305,8 @@ export function ContactForm({
       try {
         (window as unknown as { umami?: { track: (n: string) => void } }).umami?.track("inquiry");
       } catch {}
+      // GA4 key event (success-only, same signal as Umami "inquiry").
+      gaEvent("generate_lead", { form_location: "contact_page" });
       try {
         // Mirror the same success-only signal to Yandex Metrica (counter in app/layout.tsx)
         // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.

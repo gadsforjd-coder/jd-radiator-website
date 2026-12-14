@@ -1,5 +1,6 @@
 "use client";
 
+import { gaEvent } from "@/lib/ga";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
@@ -105,6 +106,7 @@ function track(event: string, data?: Record<string, string>) {
       }
     ).umami?.track(event, data);
   } catch {}
+  gaEvent(event, data);
 }
 
 export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetStrings }) {

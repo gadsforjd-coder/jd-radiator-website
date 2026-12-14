@@ -1,5 +1,6 @@
 "use client";
 
+import { gaEvent } from "@/lib/ga";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { SALES } from "./sales";
 import { usePathname } from "next/navigation";
@@ -175,6 +176,7 @@ function track(event: string, data?: Record<string, string>) {
       }
     ).umami?.track(event, data);
   } catch {}
+  gaEvent(event, data);
 }
 
 export async function copyText(text: string): Promise<boolean> {
