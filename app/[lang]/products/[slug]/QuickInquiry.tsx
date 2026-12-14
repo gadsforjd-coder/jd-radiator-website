@@ -1,5 +1,6 @@
 "use client";
 
+import { gaEvent } from "@/lib/ga";
 import { useState } from "react";
 import Link from "next/link";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
@@ -139,6 +140,8 @@ export default function QuickInquiry({
           }
         ).umami?.track("inquiry", { form_location: location });
       } catch {}
+      // GA4 key event (success-only, same signal as Umami "inquiry").
+      gaEvent("generate_lead", { form_location: location });
       try {
         (
           window as unknown as { ym?: (id: number, m: string, g: string) => void }

@@ -74,7 +74,20 @@ export default function RootLayout({
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-KS8QG43DVH');`}
+gtag('config', 'G-KS8QG43DVH');
+// Mirror declarative Umami click events (data-umami-event, e.g. wa_click /
+// email_click / tel_click / contact_click) to GA4. Programmatic events
+// (email_copy, generate_lead ...) are sent from lib/ga.ts instead.
+document.addEventListener('click', function (e) {
+  try {
+    var el = e.target && e.target.closest && e.target.closest('[data-umami-event]');
+    if (!el) return;
+    var p = {};
+    var w = el.getAttribute('data-umami-event-who'); if (w) p.who = w;
+    var s = el.getAttribute('data-umami-event-src'); if (s) p.src = s;
+    gtag('event', el.getAttribute('data-umami-event'), p);
+  } catch (_) {}
+}, true);`}
       </Script>
       {/* Yandex.Metrica — site-wide across all locales */}
       <Script id="yandex-metrica" strategy="afterInteractive">
