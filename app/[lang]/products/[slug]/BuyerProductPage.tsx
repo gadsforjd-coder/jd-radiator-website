@@ -97,7 +97,7 @@ export default function BuyerProductPage({
       <div className="py-24 px-6 lg:px-14">
         <Link href={`/${locale}/products`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.products.backToProducts}</Link>
 
-        <div className="grid lg:grid-cols-2 gap-12 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
           {images.length > 0 ? (
             <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} />
           ) : (
@@ -156,7 +156,7 @@ export default function BuyerProductPage({
               ))}
               {panelSizes.length > 0 && (
                 <>
-                  <div className="max-h-[420px] overflow-y-auto border border-gray-100 rounded">
+                  <div className="max-h-[420px] overflow-auto border border-gray-100 rounded">
                     <table className="w-full text-left text-sm">
                       <thead className="sticky top-0 bg-gray-50">
                         <tr>
