@@ -382,7 +382,7 @@
     "emailPlaceholder": "请输入电子邮箱",
     "wechatTitle": "扫描微信二维码",
     "wechatDesc": "在微信关注九鼎散热器，获取产品资讯与服务支持。",
-    "copyright": "Copyright © 2025 All Rights Reserved. Tianjin Jiuding Yangguang HVAC Co., Ltd",
+    "copyright": "Copyright © {year} All Rights Reserved. Tianjin Jiuding Yangguang HVAC Co., Ltd",
     "social": "LinkedIn · Instagram · WeChat"
   },
   "certs": {

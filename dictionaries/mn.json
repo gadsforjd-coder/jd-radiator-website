@@ -403,7 +403,7 @@
     "emailPlaceholder": "Имэйл оруулах",
     "wechatTitle": "WeChat QR код",
     "wechatDesc": "WeChat-ээр Jiuding-ийг дагаарай.",
-    "copyright": "Copyright © 2025 Бүх эрх хамгаалагдсан. Tianjin Jiuding Yangguang HVAC Co., Ltd",
+    "copyright": "Copyright © {year} Бүх эрх хамгаалагдсан. Tianjin Jiuding Yangguang HVAC Co., Ltd",
     "social": "LinkedIn · Instagram · WeChat"
   },
   "certs": {

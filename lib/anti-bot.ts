@@ -21,6 +21,7 @@
 // Vercel KV / Upstash (paid) — intentionally out of scope for the free tier.
 
 import { NextRequest, NextResponse } from "next/server";
+import { forwardedIp, trustedProxyClientIp } from "./client-ip";
 
 // --- Tunables (overridable via env, with safe defaults) ---------------------
 const RATE_MAX = Number(process.env.ANTIBOT_RATE_MAX ?? 60); // requests...
@@ -165,10 +166,10 @@ export function isBadBot(ua: string): boolean {
 // --- Best-effort per-IP rate limiter (in-memory sliding window) -------------
 const hits = new Map<string, number[]>();
 
+// Our Hangzhou proxy's X-JD-Client-IP (key-verified) first, so mainland
+// visitors are limited per real IP rather than all sharing the proxy's IP.
 function getClientIp(request: NextRequest): string {
-  const xff = request.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
+  return trustedProxyClientIp(request.headers) || forwardedIp(request.headers) || "unknown";
 }
 
 function rateLimited(ip: string): { limited: boolean; retryAfter: number } {

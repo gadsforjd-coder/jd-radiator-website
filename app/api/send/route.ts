@@ -1,3 +1,4 @@
+import { trustedProxyClientIp } from "@/lib/client-ip";
 // Umami collector behind an ephemeral Cloudflare quick-tunnel. The trycloudflare
 // URL rotates every time cloudflared restarts, so it is kept in source (not a
 // Vercel env var) and auto-reconciled by ~/zylos/umami/reconcile-umami-host.sh,
@@ -11,7 +12,10 @@ export async function POST(request: Request) {
   // Real visitor IP: first entry of Vercel's x-forwarded-for. Sent in a custom
   // header because Cloudflare (tunnel) rewrites x-forwarded-for/x-real-ip with
   // Vercel's egress IP; Umami reads it via CLIENT_IP_HEADER=x-umami-client-ip.
+  // Mainland visitors come through our Hangzhou proxy: use its key-verified
+  // X-JD-Client-IP first (see lib/client-ip.ts).
   const clientIp =
+    trustedProxyClientIp(request.headers) ||
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
     request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
     "";

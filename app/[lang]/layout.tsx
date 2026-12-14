@@ -251,7 +251,7 @@ export default async function LangLayout({
             </div>
           </div>
           <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 text-sm flex-col sm:flex-row">
-            <span>{d.footer.copyright}</span>
+            <span>{d.footer.copyright.replace("{year}", String(new Date().getFullYear()))}</span>
             <span>{d.footer.social}</span>
           </div>
           {/* ICP 备案（所有语言照抄不翻译）。公安备案号下来后在此 div 内追加「津公网安备 xxx号」+ 图标 */}

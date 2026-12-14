@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale, type Locale } from "./lib/i18n";
 import { antiBot } from "./lib/anti-bot";
+import { forwardedIp, trustedProxyClientIp } from "./lib/client-ip";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -41,14 +42,12 @@ function isBotUA(ua: string): boolean {
   return BOT_UA.some((needle) => lower.includes(needle));
 }
 
-// The visitor's real IP, preferring Cloudflare's header (we sit behind CF),
-// then the standard proxy chain. Empty string when nothing is available.
+// The visitor's real IP: our own Hangzhou proxy's X-JD-Client-IP (only with a
+// valid key), then Vercel's proxy chain. cf-connecting-ip is NOT read: the site
+// is no longer behind Cloudflare, so anyone could forge it to pick a salesperson.
+// Empty string when nothing is available.
 function visitorIp(request: NextRequest): string {
-  const cf = request.headers.get("cf-connecting-ip");
-  if (cf) return cf.trim();
-  const xff = request.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return request.headers.get("x-real-ip")?.trim() ?? "";
+  return trustedProxyClientIp(request.headers) || forwardedIp(request.headers);
 }
 
 // Small stable string hash (FNV-1a, 32-bit). Deterministic, no crypto needed —
