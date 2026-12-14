@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
-import { blogPosts, getPostBySlug, formatPostDate } from "@/lib/blog";
+import { blogPosts, getPostBySlug, getPostContent, postLocales, formatPostDate } from "@/lib/blog";
 import { BASE_URL, SITE_NAME } from "@/lib/constants";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 /**
  * Body entries are split on blank lines into paragraphs, which support
@@ -17,6 +17,8 @@ import { notFound } from "next/navigation";
  *    <figure> image (src under /public, e.g. /assets/blog/...);
  *  - inline markdown-style links "[text](/lang/path)" become <Link>s;
  *  - inline "**bold**" becomes <strong> (links inside bold are rendered too).
+ *  - a paragraph whose lines all start with "|" is a pipe table
+ *    (first row = header, a "|---|" separator row is skipped).
  */
 function InlineText({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g);
@@ -41,14 +43,61 @@ function InlineText({ text }: { text: string }) {
   );
 }
 
+function tableCells(row: string): string[] {
+  return row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+}
+
+function PipeTable({ block }: { block: string }) {
+  const rows = block
+    .split("\n")
+    .filter((row) => !/^\|[\s|:-]+\|$/.test(row.trim()))
+    .map(tableCells);
+  const [head, ...bodyRows] = rows;
+  return (
+    <div className="my-8 overflow-x-auto">
+      <table className="w-full border-collapse text-left text-base text-gray-600">
+        <thead>
+          <tr>
+            {head.map((cell, i) => (
+              <th key={i} className="border-b-2 border-gray-300 px-3 py-2 font-semibold text-gray-900">
+                <InlineText text={cell} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {bodyRows.map((row, r) => (
+            <tr key={r}>
+              {row.map((cell, i) => (
+                <td key={i} className="border-b border-gray-200 px-3 py-2">
+                  <InlineText text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
   for (const lang of locales) {
     for (const post of blogPosts) {
-      params.push({ lang, slug: post.slug });
+      if (getPostContent(post, lang)) params.push({ lang, slug: post.slug });
     }
   }
   return params;
+}
+
+/** hreflang alternates limited to the locales the post is published in. */
+function postAlternates(slug: string, published: readonly Locale[]): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(languageAlternates(`/blog/${slug}`)).filter(([, url]) =>
+      published.some((l) => url.startsWith(`${BASE_URL}/${l}/`))
+    )
+  );
 }
 
 export async function generateMetadata({
@@ -59,16 +108,17 @@ export async function generateMetadata({
   const { lang, slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) return {};
-  const c = post.content[lang as Locale] ?? post.content.en;
+  const c = getPostContent(post, lang as Locale);
+  if (!c) return {};
   return {
-    title: c.title,
+    title: c.metaTitle ? { absolute: c.metaTitle } : c.title,
     description: c.excerpt,
     alternates: {
       canonical: `${BASE_URL}/${lang}/blog/${slug}`,
-      languages: languageAlternates(`/blog/${slug}`),
+      languages: postAlternates(slug, postLocales(post)),
     },
     openGraph: {
-      title: c.title,
+      title: c.metaTitle ?? c.title,
       description: c.excerpt,
       url: `${BASE_URL}/${lang}/blog/${slug}`,
       type: "article",
@@ -84,7 +134,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const c = post.content[locale] ?? post.content.en;
+  const c = getPostContent(post, locale);
+  // Not published in this locale (e.g. a ru-only post reached via the
+  // language switcher): send the reader to this locale's blog list.
+  if (!c) redirect(`/${locale}/blog`);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -140,6 +193,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
                     />
                   </figure>
                 );
+              }
+              if (paragraph.split("\n").every((line) => line.trim().startsWith("|"))) {
+                return <PipeTable key={i} block={paragraph} />;
               }
               const youtube = paragraph.match(/^@youtube\(([A-Za-z0-9_-]{6,})\)$/);
               if (youtube) {

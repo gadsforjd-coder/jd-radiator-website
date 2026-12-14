@@ -22,11 +22,18 @@ const productsSrc = readFileSync(join(ROOT, "lib/products.ts"), "utf8");
 const productsArr = productsSrc.split("export const products")[1].split("];")[0];
 const productSlugs = [...productsArr.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
 
-// Blog post slugs from lib/blog.ts (if present).
+// Blog post slugs from lib/blog.ts (if present). A post with
+// `locales: ["ru"]` (right after slug/date) is published only in those locales.
 let blogSlugs = [];
+const blogLocales = {};
 try {
   const blogSrc = readFileSync(join(ROOT, "lib/blog.ts"), "utf8");
-  blogSlugs = [...blogSrc.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+  for (const m of blogSrc.matchAll(
+    /slug:\s*"([^"]+)",\s*date:\s*"[^"]*",\s*(?:\/\/[^\n]*\s*)*(?:locales:\s*\[([^\]]*)\])?/g
+  )) {
+    blogSlugs.push(m[1]);
+    if (m[2]) blogLocales[`/blog/${m[1]}`] = [...m[2].matchAll(/"([^"]+)"/g)].map((l) => l[1]);
+  }
 } catch {
   // no blog yet
 }
@@ -51,20 +58,21 @@ const pages = [
 ];
 
 function urlEntry(lang, path, changefreq, priority) {
-  const links = LOCALES.map(
+  const available = blogLocales[path] ?? LOCALES;
+  const links = available.map(
     (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${BASE_URL}/${l}${path}"/>`
   ).join("\n");
   // Region hreflang, mirrors REGION_HREFLANG in lib/i18n.ts (page <head> must match).
   const REGION = { ru: ["ru-RU", "ru-BY", "ru-KZ", "ru-KG", "ru-UZ"], mn: ["mn-MN"], zh: ["zh-CN"] };
-  const regionLinks = Object.entries(REGION).flatMap(([l, codes]) =>
+  const regionLinks = Object.entries(REGION).filter(([l]) => available.includes(l)).flatMap(([l, codes]) =>
     codes.map((c) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${BASE_URL}/${l}${path}"/>`)
   ).join("\n");
-  const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en${path}"/>`;
+  const xDefault = available.includes("en")
+    ? `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en${path}"/>`
+    : "";
   return `  <url>
     <loc>${BASE_URL}/${lang}${path}</loc>
-${links}
-${regionLinks}
-${xDefault}
+${[links, regionLinks, xDefault].filter(Boolean).join("\n")}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -73,14 +81,15 @@ ${xDefault}
 const today = new Date().toISOString().slice(0, 10);
 
 for (const lang of LOCALES) {
-  const body = pages.map(([p, cf, pr]) => urlEntry(lang, p, cf, pr)).join("\n");
+  const langPages = pages.filter(([p]) => (blogLocales[p] ?? LOCALES).includes(lang));
+  const body = langPages.map(([p, cf, pr]) => urlEntry(lang, p, cf, pr)).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${body}
 </urlset>
 `;
   writeFileSync(join(ROOT, `public/sitemap-${lang}.xml`), xml);
-  console.log(`public/sitemap-${lang}.xml: ${pages.length} URLs`);
+  console.log(`public/sitemap-${lang}.xml: ${langPages.length} URLs`);
 }
 
 const index = `<?xml version="1.0" encoding="UTF-8"?>
