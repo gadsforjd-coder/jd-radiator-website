@@ -13,22 +13,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  async rewrites() {
-    return {
-      // Let's Encrypt HTTP-01 for the Hangzhou (mainland) server: the CA
-      // validates from abroad and lands on Vercel, so proxy the challenge
-      // path to that box (port 80 serves only challenge files). beforeFiles
-      // so nothing in public/ or app/ can shadow it; middleware skips it.
-      beforeFiles: [
-        {
-          source: "/.well-known/acme-challenge/:path*",
-          destination: "http://47.110.54.175/.well-known/acme-challenge/:path*",
-        },
-      ],
-      afterFiles: [],
-      fallback: [],
-    };
-  },
   async redirects() {
     return [
       // Consolidate www onto the canonical apex domain

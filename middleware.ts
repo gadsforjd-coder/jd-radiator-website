@@ -167,15 +167,6 @@ export function middleware(request: NextRequest) {
     });
   }
 
-  // ACME HTTP-01 challenges are forwarded to the Hangzhou server by a
-  // beforeFiles rewrite in next.config.ts. Middleware runs before that
-  // rewrite; the matcher already skips dotted paths like /.well-known/, and
-  // this guard keeps them untouched (no anti-bot, no locale redirect) even if
-  // the matcher changes later.
-  if (pathname.startsWith("/.well-known/")) {
-    return;
-  }
-
   if (
     pathname.startsWith("/assets/") ||
     pathname.startsWith("/favicon") ||
