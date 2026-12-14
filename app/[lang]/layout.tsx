@@ -252,6 +252,7 @@ export default async function LangLayout({
           </div>
           <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 text-sm flex-col sm:flex-row">
             <span>{d.footer.copyright}</span>
+            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--jd-orange)] transition-colors">津ICP备11001027号-5</a>
             <span>{d.footer.social}</span>
           </div>
         </footer>
