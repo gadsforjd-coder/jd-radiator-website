@@ -252,8 +252,11 @@ export default async function LangLayout({
           </div>
           <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 text-sm flex-col sm:flex-row">
             <span>{d.footer.copyright}</span>
-            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--jd-orange)] transition-colors">津ICP备11001027号-5</a>
             <span>{d.footer.social}</span>
+          </div>
+          {/* ICP 备案（所有语言照抄不翻译）。公安备案号下来后在此 div 内追加「津公网安备 xxx号」+ 图标 */}
+          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-center text-white/45 text-sm mt-4">
+            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow" className="hover:text-[var(--jd-orange)] transition-colors break-all">津ICP备11001027号-5</a>
           </div>
         </footer>
 
