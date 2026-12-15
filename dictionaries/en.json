@@ -629,5 +629,10 @@
     "message": "Message",
     "copyMsg": "Copy message",
     "close": "Close"
+  },
+  "inquiryHelp": {
+    "title": "Your message has not been sent yet",
+    "lead": "The form could not send your inquiry this time. Please try again shortly, or contact us directly by WhatsApp or email.",
+    "retry": "Back to the contact form"
   }
 }

@@ -197,9 +197,11 @@ export default function QuickInquiry({
 
   return (
     // method="post" + a submit button disabled until hydration: a native
-    // (pre-JS) submit must never put name/contact into the URL.
+    // (pre-JS) submit must never put name/contact into the URL. `action` =
+    // no-JS safety net → localized "contact us directly" page.
     <form
       method="post"
+      action={`/api/inquiry/nojs?lang=${locale}`}
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"

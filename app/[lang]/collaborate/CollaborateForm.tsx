@@ -169,9 +169,12 @@ export function CollaborateForm({
 
   return (
     // method="post": defence in depth — if this form were ever submitted
-    // natively (no JS), the fields must never land in the URL / access logs.
+    // natively (no JS), the fields must never land in the URL / access logs;
+    // `action` sends it to a localized "contact us directly" page instead of
+    // the blank 405 Vercel returns for a POST to a static page.
     <form
       method="post"
+      action={`/api/inquiry/nojs?lang=${locale}`}
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="bg-gray-50 rounded-2xl p-8 lg:p-12"

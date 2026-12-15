@@ -631,5 +631,10 @@
     "message": "消息",
     "copyMsg": "复制消息",
     "close": "关闭"
+  },
+  "inquiryHelp": {
+    "title": "您的留言尚未发送",
+    "lead": "表单这次未能提交您的询盘。请稍后再试，或直接通过 WhatsApp 或邮件联系我们。",
+    "retry": "返回联系表单"
   }
 }

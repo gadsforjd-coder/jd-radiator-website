@@ -421,8 +421,10 @@ export function ContactForm({
 
   return (
     // method="post" + a submit button disabled until hydration: a native
-    // (pre-JS) submit must never put name/email/phone into the URL.
-    <form method="post" onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
+    // (pre-JS) submit must never put name/email/phone into the URL. The
+    // action is a no-JS safety net (static pages answer POST with a blank
+    // 405 on Vercel) that redirects to a localized "contact us directly" page.
+    <form method="post" action={`/api/inquiry/nojs?lang=${locale}`} onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
       <div className="grid grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
         {/* Email is no longer hard-required on its own — email OR phone suffices
