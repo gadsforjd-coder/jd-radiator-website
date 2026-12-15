@@ -9,6 +9,7 @@ import { COUNTRIES, countryName, type Country } from "@/lib/countries";
 import { dialCodeFor, countriesForDialCode } from "@/lib/dial-codes";
 import { useAssignedSales } from "../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../ContactContext";
+import NoJsInquiryHelp from "../NoJsInquiryHelp";
 
 // Inquiries POST to our OWN server route first (same-origin → we can read the
 // REAL result). That route guarantees capture by pushing the lead to Feishu the
@@ -28,6 +29,10 @@ const MAX_DOCS = 3;
 const MAX_TOTAL_BYTES = 9.5 * 1024 * 1024;
 // Per-file cap (one file per request; must match the server route).
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
+// Per-attachment request timeout. A hung upload must not leave the visitor
+// waiting forever: on timeout the file counts as not uploaded (same notice +
+// inquiry_attach_failed event as any other attachment failure).
+const FILE_TIMEOUT_MS = 45_000;
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
 type Status = "idle" | "sending" | "error" | "toolarge" | "nocontact" | "success";
@@ -91,6 +96,11 @@ export function ContactForm({
   // was captured but one or more files did not reach us, the visitor is told
   // so (with the inquiry id to quote) instead of seeing a plain success.
   const [attachFailed, setAttachFailed] = useState(0);
+  // The success screen shows as soon as the text inquiry is captured; while
+  // its attachments are still uploading it says so (attachPending), then
+  // reports how many of attachTotal did not arrive.
+  const [attachPending, setAttachPending] = useState(false);
+  const [attachTotal, setAttachTotal] = useState(0);
   const [doneId, setDoneId] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
@@ -304,13 +314,48 @@ export function ContactForm({
       } catch {}
     }
 
+    if (!captured) {
+      setStatus("error");
+      return;
+    }
+
+    // Track a custom "inquiry" event in Umami — now fires ONLY on real capture,
+    // so the daily report count reflects genuinely-received leads.
+    try {
+      (window as unknown as { umami?: { track: (n: string) => void } }).umami?.track("inquiry");
+    } catch {}
+    // GA4 key event (success-only, same signal as Umami "inquiry").
+    gaEvent("generate_lead", { form_location: "contact_page" });
+    try {
+      // Mirror the same success-only signal to Yandex Metrica (counter in app/layout.tsx)
+      // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.
+      (window as unknown as { ym?: (id: number, m: string, g: string) => void }).ym?.(110104115, "reachGoal", "inquiry");
+    } catch {}
+
+    // The message itself is captured: show success NOW, attachments or not.
+    // Files upload afterwards and the success screen reports their outcome.
+    const uploadFiles = !!inquiryId && files.length > 0;
+    setAttachFailed(inquiryId ? 0 : files.length);
+    setAttachTotal(files.length);
+    setAttachPending(uploadFiles);
+    setDoneId(inquiryId);
+    setStatus("success");
+    form.reset();
+    setImages([]);
+    setDocs([]);
+    setCountry(null);
+    setDialCode("");
+    setDialError(false);
+    setCountryError(false);
+
     // Attachments → Feishu: only once the inquiry is captured and has an id.
-    // Sent sequentially, one file per request. A failed file never undoes the
-    // captured inquiry, but it is no longer silent: the success screen tells
-    // the visitor which part did not arrive and asks them to email the files.
-    let failedFiles = 0;
-    if (captured && !inquiryId && files.length) failedFiles = files.length;
-    if (captured && inquiryId && files.length) {
+    // Sent sequentially, one file per request, each with a timeout. A failed
+    // file never undoes the captured inquiry, but it is no longer silent: the
+    // success screen tells the visitor how many did not arrive and asks them
+    // to email the files.
+    let failedFiles = inquiryId ? 0 : files.length;
+    let timedOut = 0;
+    if (uploadFiles) {
       for (let i = 0; i < files.length; i++) {
         const fd = new FormData();
         fd.append("id", inquiryId);
@@ -320,52 +365,34 @@ export function ContactForm({
         fd.append("email", text.email);
         fd.append("file", files[i], files[i].name);
         let fileOk = false;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), FILE_TIMEOUT_MS);
         try {
-          const r = await fetch(FILES_ENDPOINT, { method: "POST", body: fd });
+          const r = await fetch(FILES_ENDPOINT, { method: "POST", body: fd, signal: ctrl.signal });
           fileOk = r.ok && ((await r.json()) as { ok?: boolean }).ok === true;
-        } catch {}
+        } catch {
+          if (ctrl.signal.aborted) timedOut++;
+        } finally {
+          clearTimeout(timer);
+        }
         if (!fileOk) failedFiles++;
       }
-      if (failedFiles) {
-        try {
-          (
-            window as unknown as {
-              umami?: { track: (n: string, d?: Record<string, unknown>) => void };
-            }
-          ).umami?.track("inquiry_attach_failed", {
-            failed: failedFiles,
-            total: files.length,
-            form_location: "contact",
-          });
-        } catch {}
-      }
-    }
-
-    if (captured) {
-      // Track a custom "inquiry" event in Umami — now fires ONLY on real capture,
-      // so the daily report count reflects genuinely-received leads.
-      try {
-        (window as unknown as { umami?: { track: (n: string) => void } }).umami?.track("inquiry");
-      } catch {}
-      // GA4 key event (success-only, same signal as Umami "inquiry").
-      gaEvent("generate_lead", { form_location: "contact_page" });
-      try {
-        // Mirror the same success-only signal to Yandex Metrica (counter in app/layout.tsx)
-        // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.
-        (window as unknown as { ym?: (id: number, m: string, g: string) => void }).ym?.(110104115, "reachGoal", "inquiry");
-      } catch {}
       setAttachFailed(failedFiles);
-      setDoneId(inquiryId);
-      setStatus("success");
-      form.reset();
-      setImages([]);
-      setDocs([]);
-      setCountry(null);
-      setDialCode("");
-      setDialError(false);
-      setCountryError(false);
-    } else {
-      setStatus("error");
+      setAttachPending(false);
+    }
+    if (failedFiles) {
+      try {
+        (
+          window as unknown as {
+            umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+          }
+        ).umami?.track("inquiry_attach_failed", {
+          failed: failedFiles,
+          total: files.length,
+          timed_out: timedOut,
+          form_location: "contact",
+        });
+      } catch {}
     }
   }
 
@@ -375,12 +402,21 @@ export function ContactForm({
         <div className="text-center">
           <p className="text-lg font-semibold text-[var(--jd-dark)]">{t.formSuccess}</p>
           {hint && <p className="text-sm text-gray-600 mt-3">{hint}</p>}
+          {attachPending && (
+            <p role="status" className="text-sm text-gray-600 mt-3">
+              {t.formAttachUploading}
+            </p>
+          )}
           {attachFailed > 0 && (
             <p
               role="alert"
               className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-4 py-3 mt-5 text-left"
             >
-              {t.formAttachFailed}{" "}
+              {attachFailed < attachTotal
+                ? t.formAttachPartial
+                    .replace("{failed}", String(attachFailed))
+                    .replace("{total}", String(attachTotal))
+                : t.formAttachFailed}{" "}
               {sales.emails.map((em, i) => (
                 <span key={em}>
                   {i > 0 && " / "}
@@ -424,7 +460,7 @@ export function ContactForm({
     // (pre-JS) submit must never put name/email/phone into the URL. The
     // action is a no-JS safety net (static pages answer POST with a blank
     // 405 on Vercel) that redirects to a localized "contact us directly" page.
-    <form method="post" action={`/api/inquiry/nojs?lang=${locale}`} onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
+    <form method="post" action={`/api/inquiry/nojs?lang=${locale}&from=contact`} onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
       <div className="grid grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
         {/* Email is no longer hard-required on its own — email OR phone suffices
@@ -546,6 +582,7 @@ export function ContactForm({
       >
         {status === "sending" ? t.formSending : t.formSubmit}
       </button>
+      <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
           {t.formError}{" "}

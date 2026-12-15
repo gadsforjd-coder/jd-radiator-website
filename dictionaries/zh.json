@@ -340,6 +340,9 @@
     "formError": "提交失败，请直接邮件联系我们。",
     "formSuccess": "感谢您！我们将在 24 小时内回复。",
     "formAttachFailed": "您的询盘已成功提交，但附件未能上传。请改为通过邮件发送附件至：",
+    "formAttachPartial": "询盘已收到。共 {total} 个附件，其中 {failed} 个未能上传。请将未上传的文件通过邮件发送至：",
+    "formAttachUploading": "询盘已收到，附件仍在上传中…",
+    "formNoJsHelp": "无法提交表单？点此直接联系我们 →",
     "quickInquiry": {
       "title": "快速询价 — 24 小时内回复",
       "lead": "告诉我们您的需求，一句话即可，我们会尽快回复报价与细节。",
@@ -351,7 +354,8 @@
       "success": "感谢您！我们将在 24 小时内回复。",
       "error": "提交失败，请直接邮件联系我们。",
       "full": "需要附上图纸或文件？完整询盘表单 →",
-      "countryRequired": "请选择您所在的国家/地区。"
+      "countryRequired": "请选择您所在的国家/地区。",
+      "noJsHelp": "无法提交表单？点此直接联系我们 →"
     },
     "formRegion": "省/州（选填）",
     "formPostal": "邮政编码（选填）",
@@ -635,6 +639,6 @@
   "inquiryHelp": {
     "title": "您的留言尚未发送",
     "lead": "表单这次未能提交您的询盘。请稍后再试，或直接通过 WhatsApp 或邮件联系我们。",
-    "retry": "返回联系表单"
+    "retry": "返回表单"
   }
 }

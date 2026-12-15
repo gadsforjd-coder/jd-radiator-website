@@ -9,15 +9,19 @@
 // client's validation); we just send the visitor, via 303 (POST → GET), to a
 // localized page that asks them to retry or to contact sales directly.
 import { isValidLocale, defaultLocale } from "@/lib/i18n";
+import { parseInquiryFrom } from "@/lib/inquiry-from";
 
 function redirectToHelp(request: Request): Response {
   const url = new URL(request.url);
   const lang = url.searchParams.get("lang") || "";
   const locale = isValidLocale(lang) ? lang : defaultLocale;
+  // Whitelisted form id only (contact|collaborate|product|home), so the help
+  // page can link back to the right form.
+  const from = parseInquiryFrom(url.searchParams.get("from"));
   return new Response(null, {
     status: 303,
     headers: {
-      Location: `/${locale}/inquiry-help`,
+      Location: `/${locale}/inquiry-help?from=${from}`,
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex",
     },

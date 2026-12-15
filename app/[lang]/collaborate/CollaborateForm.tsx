@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../useAssignedSales";
+import NoJsInquiryHelp from "../NoJsInquiryHelp";
 
 // Partner / collaboration recruitment form. Until 2026-12 this was a bare
 // <form> with no submit logic, so a submit just appended every field to the
@@ -54,7 +55,7 @@ export function CollaborateForm({
   // Shared form status strings (sending / success / error / country required).
   t: Pick<
     Dictionary["contact"],
-    "formSending" | "formSuccess" | "formError" | "formCountryRequired"
+    "formSending" | "formSuccess" | "formError" | "formCountryRequired" | "formNoJsHelp"
   >;
   locale: string;
   countryDict: { countrySearchPlaceholder: string; countryOther: string };
@@ -85,7 +86,10 @@ export function CollaborateForm({
     const form = e.currentTarget;
     const raw = new FormData(form);
 
+    // Honeypot: bots fill hidden fields, humans never do. Silently "succeed",
+    // but count it so a real visitor wrongly caught here would show in Umami.
     if (raw.get("_gotcha")) {
+      track("honeypot_hit", { form_location: FORM_LOCATION });
       setStatus("success");
       return;
     }
@@ -176,7 +180,7 @@ export function CollaborateForm({
     // the blank 405 Vercel returns for a POST to a static page.
     <form
       method="post"
-      action={`/api/inquiry/nojs?lang=${locale}`}
+      action={`/api/inquiry/nojs?lang=${locale}&from=${FORM_LOCATION}`}
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="bg-gray-50 rounded-2xl p-8 lg:p-12"
@@ -222,6 +226,7 @@ export function CollaborateForm({
       >
         {status === "sending" ? t.formSending : c.formSubmit}
       </button>
+      <NoJsInquiryHelp mounted={mounted} locale={locale} from={FORM_LOCATION} label={t.formNoJsHelp} />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
           {t.formError}{" "}

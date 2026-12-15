@@ -10,6 +10,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../../ContactContext";
+import NoJsInquiryHelp from "../../NoJsInquiryHelp";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -99,8 +100,10 @@ export default function QuickInquiry({
     const form = e.currentTarget;
     const raw = new FormData(form);
 
-    // Honeypot: bots fill hidden fields, humans never do. Silently "succeed".
+    // Honeypot: bots fill hidden fields, humans never do. Silently "succeed",
+    // but count it so a real visitor wrongly caught here would show in Umami.
     if (raw.get("_gotcha")) {
+      track("honeypot_hit", { form_location: location });
       setStatus("success");
       return;
     }
@@ -201,7 +204,7 @@ export default function QuickInquiry({
     // no-JS safety net → localized "contact us directly" page.
     <form
       method="post"
-      action={`/api/inquiry/nojs?lang=${locale}`}
+      action={`/api/inquiry/nojs?lang=${locale}&from=${location === "home" ? "home" : "product"}`}
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
@@ -275,6 +278,12 @@ export default function QuickInquiry({
       >
         {status === "sending" ? t.sending : t.submit}
       </button>
+      <NoJsInquiryHelp
+        mounted={mounted}
+        locale={locale}
+        from={location === "home" ? "home" : "product"}
+        label={t.noJsHelp}
+      />
 
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3">

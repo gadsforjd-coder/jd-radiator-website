@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import HelpContacts from "./HelpContacts";
+import { parseInquiryFrom, inquiryReturnPath } from "@/lib/inquiry-from";
 
 // Landing page for a native (no-JS) inquiry-form submit — see
 // app/api/inquiry/nojs/route.ts. Not a content page: kept out of the index.
@@ -19,8 +20,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function InquiryHelpPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function InquiryHelpPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ from?: string | string[] }>;
+}) {
   const { lang } = await params;
+  // ?from= names the originating form (whitelisted → fixed same-site path).
+  const from = parseInquiryFrom((await searchParams).from);
   const locale = lang as Locale;
   const d = await getDictionary(locale);
   const t = d.inquiryHelp;
@@ -41,7 +50,7 @@ export default async function InquiryHelpPage({ params }: { params: Promise<{ la
       </div>
 
       <Link
-        href={`/${locale}/contact`}
+        href={inquiryReturnPath(locale, from)}
         className="inline-block mt-8 text-[var(--jd-red)] font-semibold hover:underline"
       >
         {t.retry}
