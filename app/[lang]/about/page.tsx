@@ -117,11 +117,11 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       </section>
 
       {/* Capabilities */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-b border-gray-200">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-b border-gray-200">
         {capabilities.map((c) => (
-          <div key={c.label} className="py-10 px-9 border-r border-gray-200 last:border-r-0">
-            <strong className="block text-3xl text-[var(--jd-red)] mb-2">{c.value}</strong>
-            <span className="text-gray-500">{c.label}</span>
+          <div key={c.label} className="min-w-0 py-8 px-6 sm:py-10 sm:px-9 border-b sm:border-b-0 sm:border-r border-gray-200 last:border-b-0 sm:last:border-r-0">
+            <strong className="block text-2xl sm:text-3xl text-[var(--jd-red)] mb-2 break-words hyphens-auto">{c.value}</strong>
+            <span className="text-gray-500 break-words hyphens-auto">{c.label}</span>
           </div>
         ))}
       </section>
@@ -160,11 +160,11 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       {/* Factory placeholder */}
       <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED] text-[#1E293B]">
         <h2 className="text-3xl lg:text-5xl font-bold tracking-tight mb-8">{d.about.capTitle}</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {capabilities.map((c) => (
-            <div key={c.label} className="bg-white p-8 border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)]">
-              <strong className="block text-4xl text-[var(--jd-orange)] mb-3">{c.value}</strong>
-              <span className="text-[#64748B]">{c.label}</span>
+            <div key={c.label} className="min-w-0 bg-white p-6 sm:p-8 border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)]">
+              <strong className="block text-2xl sm:text-3xl lg:text-4xl text-[var(--jd-orange)] mb-3 break-words hyphens-auto">{c.value}</strong>
+              <span className="text-[#64748B] break-words hyphens-auto">{c.label}</span>
             </div>
           ))}
         </div>

@@ -165,7 +165,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
           </div>
         </div>
         <div className="rounded-2xl bg-[#FFF7ED] border border-[#F1E7DC] py-10 overflow-hidden">
-          <CertMarquee certs={CE_CERTS} viewAllLabel={c.kicker} viewAllHref={`/${locale}/downloads`} />
+          <CertMarquee certs={CE_CERTS} viewAllLabel={c.kicker} viewAllHref={`/${locale}/documents`} />
         </div>
       </section>
 

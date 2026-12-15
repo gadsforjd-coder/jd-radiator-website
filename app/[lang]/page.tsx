@@ -188,11 +188,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               { num: d.stats.oem, label: d.stats.oemLabel, icon: STAT_ICONS.oem },
               { num: d.stats.quality, label: d.stats.qualityLabel, icon: STAT_ICONS.quality },
             ].map((s) => (
-              <div key={s.num} className="py-3.5 px-5 lg:py-6 lg:px-9 border-r border-[#F1E7DC] last:border-r-0 flex items-center gap-2.5 lg:gap-3.5">
+              <div key={s.num} className="py-3.5 px-3 sm:px-5 lg:py-6 lg:px-9 border-r border-[#F1E7DC] last:border-r-0 flex items-center gap-2 sm:gap-2.5 lg:gap-3.5">
                 <span className="shrink-0 w-9 h-9 lg:w-11 lg:h-11 rounded-xl bg-[var(--jd-red)]/10 text-[var(--jd-red)] flex items-center justify-center">{s.icon}</span>
-                <div>
-                  <strong className={`block text-[var(--jd-red)] font-black mb-1 ${s.num.length > 8 ? "text-base leading-tight lg:text-2xl lg:leading-none" : "text-2xl lg:text-3xl leading-none"}`}>{s.num}</strong>
-                  <span className="text-[#64748B] text-xs lg:text-sm">{s.label}</span>
+                <div className="min-w-0">
+                  {/* Long text values (e.g. ru "Европа / Россия / Центральная Азия") must wrap
+                      inside the half-width mobile cell instead of being clipped. */}
+                  <strong className={`block text-[var(--jd-red)] font-black mb-1 break-words ${s.num.length > 8 ? `${s.num.length > 20 ? "text-sm" : "text-base"} leading-tight lg:text-2xl lg:leading-none` : `${s.num.length > 5 ? "text-xl" : "text-2xl"} sm:text-2xl lg:text-3xl leading-none`}`}>{s.num}</strong>
+                  <span className="block text-[#64748B] text-xs lg:text-sm break-words">{s.label}</span>
                 </div>
               </div>
             ))}
@@ -258,6 +260,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         kicker={d.tech.kicker}
         title={d.tech.title}
         subtitle={d.tech.subtitle}
+        cutawayAlt={d.tech.cutawayAlt}
+        cutawayCaption={d.tech.cutawayCaption}
         features={[
           { title: d.tech.feature1, desc: d.tech.feature1Desc, num: "01" },
           { title: d.tech.feature2, desc: d.tech.feature2Desc, num: "02" },
@@ -291,7 +295,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
                 <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="text-white text-sm font-medium bg-[var(--jd-red)]/90 px-3 py-1 rounded-full">View Gallery →</span>
+                  <span className="text-white text-sm font-medium bg-[var(--jd-red)]/90 px-3 py-1 rounded-full">{d.applications.viewGallery} →</span>
                 </div>
               </div>
               <div className="p-6 flex-1">
@@ -444,6 +448,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         title={d.customerMap.title}
         subtitle={d.customerMap.subtitle}
         countries={d.customerMap.countries}
+        exportMarkets={d.customerMap.exportMarkets}
+        regions={d.customerMap.regions}
       />
 
       {/* Quick inquiry — low-friction in-place short form. The hero primary CTA

@@ -120,7 +120,9 @@
     "feature3": "Drop-Shaped Top Grille",
     "feature3Desc": "A drop-shaped top grille gives smooth airflow and a clean look while reducing dust build-up.",
     "feature4": "Pickling & Phosphating",
-    "feature4Desc": "Steel bodies are acid-pickled and phosphated before coating for strong adhesion and deep anti-corrosion — no peeling, no rust."
+    "feature4Desc": "Steel bodies are acid-pickled and phosphated before coating for strong adhesion and deep anti-corrosion — no peeling, no rust.",
+    "cutawayAlt": "Cutaway view of a steel panel radiator's internal structure",
+    "cutawayCaption": "Steel panel radiator · Cutaway view"
   },
   "manufacturing": {
     "kicker": "Manufacturing",
@@ -309,7 +311,8 @@
     "commercial": "Commercial Buildings",
     "commercialDesc": "Reliable heating for offices, retail spaces, schools and public facilities.",
     "construction": "Construction Projects",
-    "constructionDesc": "Bulk supply and project-based heating solutions for developers and contractors."
+    "constructionDesc": "Bulk supply and project-based heating solutions for developers and contractors.",
+    "viewGallery": "View Gallery"
   },
   "oemSupport": {
     "kicker": "OEM/ODM Support",
@@ -615,6 +618,14 @@
       "AU": "Australia",
       "MN": "Mongolia",
       "SY": "Syria"
+    },
+    "exportMarkets": "Export\nMarkets",
+    "regions": {
+      "europe": "Europe",
+      "cis": "CIS / Central Asia",
+      "mideast": "Caucasus & Middle East",
+      "africa": "Africa",
+      "other": "Americas, Asia & Oceania"
     }
   },
   "waModal": {
