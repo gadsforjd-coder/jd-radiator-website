@@ -105,6 +105,8 @@
     "recUnitsByHeight": "Se sugieren {n} unidades a {h} mm (~{q} W cada una, ~{total} W en total)",
     "recDesigner": "Recomendado: {cfg}, {h} × {w} mm ({pipes} tubos), ≈{q} W por unidad",
     "recDesignerUnits": "Sugerimos {n}× {cfg} {h} × {w} mm ({pipes} tubos) (≈{q} W c/u, ≈{total} W total)",
+    "recTowel": "Recomendado: {h} × {w} mm (fondo {d} mm, {bars} travesaños), ≈{q} W por unidad",
+    "recTowelUnits": "Sugerimos {n}× {h} × {w} mm ({bars} travesaños) (≈{q} W c/u, ≈{total} W total)",
     "designerSD": "Una fila (SD)",
     "designerDD": "Doble fila (DD)"
   },

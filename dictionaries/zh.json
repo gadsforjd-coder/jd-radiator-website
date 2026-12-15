@@ -84,6 +84,8 @@
     "recUnitsByHeight": "建议 {n} 组 高 {h} mm（单组约 {q} W，合计约 {total} W）",
     "recDesigner": "推荐规格:{cfg} 高{h} × 宽{w} mm({pipes}柱),单台散热约{q} W",
     "recDesignerUnits": "建议 {n} 台 {cfg} 高{h} × 宽{w} mm({pipes}柱)(单台约{q} W,合计约{total} W)",
+    "recTowel": "推荐规格:高{h} × 宽{w} mm(厚{d} mm,{bars}根横杆),单台散热约{q} W",
+    "recTowelUnits": "建议 {n} 台 高{h} × 宽{w} mm({bars}根横杆)(单台约{q} W,合计约{total} W)",
     "designerSD": "单排(SD)",
     "designerDD": "双排(DD)"
   },

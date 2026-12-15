@@ -12,14 +12,16 @@ import {
   parseRange,
   parseHeights,
   designerRec,
+  towelRec,
   clamp,
   type RoomType,
   type Insulation,
   type Heating,
   type SizingResult,
   type DesignerPick,
+  type TowelPick,
 } from "@/lib/sizing";
-import { HEAT_TABLE } from "@/lib/heatTable";
+import { HEAT_TABLE, TOWEL_TABLE } from "@/lib/heatTable";
 import type { PanelSize } from "@/lib/panelSizes";
 import type { Product } from "@/lib/products";
 import type { Dictionary } from "@/lib/dictionary";
@@ -30,6 +32,7 @@ type Rec =
   | { kind: "size"; size: PanelSize; groups: number } // panel: concrete size (+ N groups if one is not enough)
   | { kind: "sectionsAtHeight"; sections: number; per: number; height: number } // column / bimetal: N sections at chosen height
   | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
+  | { kind: "towel"; pick: TowelPick } // towel rail with passport data: real height × width size
   | { kind: "unitByHeight"; height: number; q: number } // towel: single unit at best-fit height
   | { kind: "unitsByHeight"; units: number; height: number; q: number; total: number } // towel: N units at tallest height
   | { kind: "noFit" }; // nothing fits the install slot → ask the buyer to contact sales
@@ -178,6 +181,11 @@ export default function ProductSizer({
     if (category === "designer" && HEAT_TABLE[slug]?.length) {
       const pick = designerRec(HEAT_TABLE[slug], qNeed, installHmm, installWmm);
       return pick ? { kind: "designer", pick } : { kind: "noFit" };
+    }
+    // Towel rail with per-size passport data: pick a real height × width size.
+    if (category === "towel" && TOWEL_TABLE[slug]?.length) {
+      const pick = towelRec(TOWEL_TABLE[slug], qNeed, installHmm, installWmm);
+      return pick ? { kind: "towel", pick } : { kind: "noFit" };
     }
     // Towel (and any designer without a catalog table): whole-unit output scales
     // ~linearly with height. Restrict to heights that fit the install slot.
@@ -445,6 +453,22 @@ export default function ProductSizer({
                           n: rec.pick.units,
                           total: rec.pick.total.toLocaleString(),
                           need: result.qRatedNeed.toLocaleString(),
+                        })}
+                      </p>
+                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                    </>
+                  )}
+                  {rec.kind === "towel" && (
+                    <>
+                      <p className="text-lg font-black leading-snug">
+                        {fmt(rec.pick.units > 1 ? p.recTowelUnits : p.recTowel, {
+                          h: rec.pick.h,
+                          w: rec.pick.w,
+                          d: rec.pick.d,
+                          bars: rec.pick.bars,
+                          q: rec.pick.watt.toLocaleString(),
+                          n: rec.pick.units,
+                          total: rec.pick.total.toLocaleString(),
                         })}
                       </p>
                       <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>

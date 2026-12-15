@@ -105,6 +105,8 @@
     "recUnitsByHeight": "Suggest {n} units at {h} mm (~{q} W each, ~{total} W total)",
     "recDesigner": "Recommended: {cfg}, {h} × {w} mm ({pipes} tubes), ≈{q} W per unit",
     "recDesignerUnits": "Suggest {n}× {cfg} {h} × {w} mm ({pipes} tubes) (≈{q} W each, ≈{total} W total)",
+    "recTowel": "Recommended: {h} × {w} mm (depth {d} mm, {bars} bars), ≈{q} W per unit",
+    "recTowelUnits": "Suggest {n}× {h} × {w} mm ({bars} bars) (≈{q} W each, ≈{total} W total)",
     "designerSD": "Single-row (SD)",
     "designerDD": "Double-row (DD)"
   },

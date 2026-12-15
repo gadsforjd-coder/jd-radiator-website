@@ -124,6 +124,32 @@ export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: nu
   return { ...best, units, total: best.watt * units };
 }
 
+// ── Towel rails with per-size passport data (lib/heatTable TOWEL_TABLE) ──────
+export interface TowelSizeRow {
+  h: number; // height, mm
+  w: number; // width, mm
+  d: number; // depth, mm
+  bars: number; // crossbars
+  watt: number; // rated output @ ΔT50, W
+}
+export interface TowelPick extends TowelSizeRow {
+  units: number;
+  total: number;
+}
+
+// Same rule as designerRec: smallest single size inside the slot that covers
+// demand (narrower wins ties); otherwise N× the highest-output fitting size;
+// null when nothing fits the slot.
+export function towelRec(rows: TowelSizeRow[], qNeed: number, installH: number, installW: number): TowelPick | null {
+  const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
+  if (pool.length === 0) return null;
+  const singles = pool.filter((r) => r.watt >= qNeed).sort((a, b) => a.watt - b.watt || a.w - b.w);
+  if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
+  const best = pool.slice().sort((a, b) => b.watt - a.watt || a.w - b.w)[0];
+  const units = Math.max(2, Math.ceil(qNeed / best.watt));
+  return { ...best, units, total: best.watt * units };
+}
+
 // A unit of height h × width w (mm) fits the install slot. A slot dimension
 // ≤ 0 means "no constraint given"; an unknown unit width (undefined) passes.
 export function fitsInstall(h: number, w: number | undefined, installH: number, installW: number): boolean {
