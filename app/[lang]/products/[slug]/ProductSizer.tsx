@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import { OTHER_FACTOR, countryName, type Country } from "@/lib/countries";
 import {
   INSULATION_COEFF,
@@ -30,7 +31,8 @@ type Rec =
   | { kind: "sectionsAtHeight"; sections: number; per: number; height: number } // column / bimetal: N sections at chosen height
   | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
   | { kind: "unitByHeight"; height: number; q: number } // towel: single unit at best-fit height
-  | { kind: "unitsByHeight"; units: number; height: number; q: number; total: number }; // towel: N units at tallest height
+  | { kind: "unitsByHeight"; units: number; height: number; q: number; total: number } // towel: N units at tallest height
+  | { kind: "noFit" }; // nothing fits the install slot → ask the buyer to contact sales
 
 // Per-product room-sizing widget. Replaces the "download spec sheet" button:
 // the buyer describes their room and gets a concrete spec for THIS product.
@@ -150,8 +152,8 @@ export default function ProductSizer({
     if (category === "panel" && panelSizes.length > 0) {
       // Respect the install slot: height ≤ clearance H, length ≤ clearance W.
       const inSlot = panelSizes.filter((s) => (installHmm <= 0 || s.h <= installHmm) && (installWmm <= 0 || s.l <= installWmm));
-      const pool = inSlot.length > 0 ? inSlot : panelSizes;
-      const sorted = [...pool].sort((a, b) => a.q - b.q);
+      if (inSlot.length === 0) return { kind: "noFit" };
+      const sorted = [...inSlot].sort((a, b) => a.q - b.q);
       const fit = sorted.find((s) => s.q >= qNeed);
       if (fit) return { kind: "size", size: fit, groups: 1 };
       // Nothing single reaches Q → largest fitting size, N groups.
@@ -160,7 +162,8 @@ export default function ProductSizer({
     }
     if (category === "column" || category === "bimetal") {
       // Clamp the chosen section height to what fits the install slot.
-      const h = availHeights.includes(sectionHeight) ? sectionHeight : availHeights[availHeights.length - 1] ?? sectionHeight;
+      if (availHeights.length === 0) return { kind: "noFit" };
+      const h = availHeights.includes(sectionHeight) ? sectionHeight : availHeights[availHeights.length - 1];
       const per = outputAtHeight(h);
       if (per > 0)
         return {
@@ -174,11 +177,12 @@ export default function ProductSizer({
     // Welded designer: pick a real SD/DD SKU from the catalog heat table.
     if (category === "designer" && HEAT_TABLE[slug]?.length) {
       const pick = designerRec(HEAT_TABLE[slug], qNeed, installHmm, installWmm);
-      if (pick) return { kind: "designer", pick };
+      return pick ? { kind: "designer", pick } : { kind: "noFit" };
     }
     // Towel (and any designer without a catalog table): whole-unit output scales
     // ~linearly with height. Restrict to heights that fit the install slot.
-    const hs = availHeights.length > 0 ? availHeights : heightList;
+    if (heightList.length > 0 && availHeights.length === 0) return { kind: "noFit" };
+    const hs = availHeights;
     if (hs.length > 0) {
       const fitH = hs.find((h) => outputAtHeight(h) >= qNeed);
       if (fitH !== undefined) {
@@ -383,7 +387,21 @@ export default function ProductSizer({
 
           {result && (
             <div className="mt-6 animate-in">
-              {rec && (
+              {rec?.kind === "noFit" && (
+                <div className="border-2 border-[var(--jd-orange)] bg-[#FFF7ED] p-6 rounded-lg mb-6">
+                  <p className="text-base font-bold text-[#1E293B] leading-snug">⚠️ {t.noFit}</p>
+                  <p className="text-sm text-gray-600 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                  <Link
+                    href={`/${locale}/contact`}
+                    data-umami-event="contact_click"
+                    data-umami-event-src="sizer_nofit"
+                    className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
+                  >
+                    {t.noFitCta} →
+                  </Link>
+                </div>
+              )}
+              {rec && rec.kind !== "noFit" && (
                 <div className="bg-gradient-to-br from-[#F97316] to-[var(--jd-orange-dark)] text-white p-6 rounded-lg mb-6">
                   {rec.kind === "size" && (
                     <>
@@ -417,7 +435,6 @@ export default function ProductSizer({
                   )}
                   {rec.kind === "designer" && (
                     <>
-                      {!rec.pick.fits && <p className="text-sm text-white/90 mb-2">⚠️ {p.recNoFit}</p>}
                       <p className="text-lg font-black leading-snug">
                         {fmt(rec.pick.units > 1 ? p.recDesignerUnits : p.recDesigner, {
                           cfg: rec.pick.cfg === "SD" ? p.designerSD : p.designerDD,

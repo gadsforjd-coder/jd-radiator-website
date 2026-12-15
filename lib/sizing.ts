@@ -104,30 +104,36 @@ export interface DesignerHeatRow {
 export interface DesignerPick extends DesignerHeatRow {
   units: number; // how many units in parallel
   total: number; // combined output, W
-  fits: boolean; // false → nothing in the install slot; showing tallest as fallback
 }
 
 // Pick the best concrete designer SKU for a required output, honouring the
 // install-slot clearance (mm; ≤0 = no limit). Best-fit = the single unit with
 // the smallest rated output that still covers demand (least oversizing); SD wins
 // ties over DD (slimmer / cheaper). If no single unit reaches demand, parallel N
-// of the highest-output fitting SKU. If nothing fits the slot, flag it and fall
-// back to the physically smallest unit so the caller can warn the buyer.
+// of the highest-output fitting SKU. If nothing fits the slot, return null —
+// the caller must tell the buyer no size fits (never ignore the slot).
 export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: number, installW: number): DesignerPick | null {
-  if (rows.length === 0) return null;
-  const fits = (r: DesignerHeatRow) => (installH <= 0 || r.h <= installH) && (installW <= 0 || r.w <= installW);
-  const pool = rows.filter(fits);
-  if (pool.length === 0) {
-    const smallest = rows.slice().sort((a, b) => a.h - b.h || a.w - b.w)[0];
-    return { ...smallest, units: 1, total: smallest.watt, fits: false };
-  }
+  const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
+  if (pool.length === 0) return null;
   const singles = pool
     .filter((r) => r.watt >= qNeed)
     .sort((a, b) => a.watt - b.watt || (a.cfg === b.cfg ? a.w - b.w : a.cfg === "SD" ? -1 : 1));
-  if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt, fits: true };
+  if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
   const best = pool.slice().sort((a, b) => b.watt - a.watt || a.w - b.w)[0];
   const units = Math.max(2, Math.ceil(qNeed / best.watt));
-  return { ...best, units, total: best.watt * units, fits: true };
+  return { ...best, units, total: best.watt * units };
+}
+
+// A unit of height h × width w (mm) fits the install slot. A slot dimension
+// ≤ 0 means "no constraint given"; an unknown unit width (undefined) passes.
+export function fitsInstall(h: number, w: number | undefined, installH: number, installW: number): boolean {
+  return (installH <= 0 || h <= installH) && (installW <= 0 || w === undefined || w <= installW);
+}
+
+// Tallest listed height that fits the slot (mm), or undefined if none does.
+export function tallestFittingHeight(heightList: number[], installH: number): number | undefined {
+  const fit = heightList.filter((h) => installH <= 0 || h <= installH);
+  return fit.length ? fit[fit.length - 1] : undefined;
 }
 
 // Primary radiator family to push, per heating method + room. Central heating

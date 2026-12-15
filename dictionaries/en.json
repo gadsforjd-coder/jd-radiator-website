@@ -106,8 +106,7 @@
     "recDesigner": "Recommended: {cfg}, {h} × {w} mm ({pipes} tubes), ≈{q} W per unit",
     "recDesignerUnits": "Suggest {n}× {cfg} {h} × {w} mm ({pipes} tubes) (≈{q} W each, ≈{total} W total)",
     "designerSD": "Single-row (SD)",
-    "designerDD": "Double-row (DD)",
-    "recNoFit": "Your install space is small — every size exceeds it. Showing the smallest unit for reference; consider a taller slot or another model."
+    "designerDD": "Double-row (DD)"
   },
   "tech": {
     "kicker": "Core Technology",
@@ -293,7 +292,9 @@
     "heatingSelectHint": "Choose your heating method (required) — we recommend a different radiator type for each.",
     "whyCentral": "Why this type: central heating runs at high pressure — steel column or welded designer radiators handle the pressure, resist corrosion and last longer.",
     "whyIndependent": "Why this type: independent heating suits steel panel radiators — better heat output, fast warm-up and great value.",
-    "whyBathroom": "Why this type: bathrooms use towel-rail radiators — they heat the room and dry towels, moisture-resistant and ideal for wet areas."
+    "whyBathroom": "Why this type: bathrooms use towel-rail radiators — they heat the room and dry towels, moisture-resistant and ideal for wet areas.",
+    "noFit": "No suitable size is available for this install space. Please contact our sales team — we can check made-to-order sizes for you.",
+    "noFitCta": "Contact sales"
   },
   "applications": {
     "kicker": "Applications",
