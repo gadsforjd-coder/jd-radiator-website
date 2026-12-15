@@ -22,7 +22,7 @@ import {
   type Category,
 } from "@/lib/sizing";
 import { panelSizes } from "@/lib/panelSizes";
-import { HEAT_TABLE } from "@/lib/heatTable";
+import { HEAT_TABLE, TOWEL_TABLE } from "@/lib/heatTable";
 import CountryPicker from "@/components/CountryPicker";
 
 const dicts: Record<string, Promise<Record<string, Record<string, string>>>> = {
@@ -44,7 +44,7 @@ const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heat
 // What a model can actually deliver inside the install slot (installH × installW,
 // mm; ≤0 = no constraint). Uses real per-size data where the data files have it:
 // panels → lib/panelSizes (height × length), welded designer → lib/heatTable
-// (height × unit width). Otherwise output is interpolated at the tallest listed
+// (height × unit width), towel rails with passport data → TOWEL_TABLE (h × w). Otherwise output is interpolated at the tallest listed
 // height that fits (per section for column / bimetal — their section width is
 // not in the data, so width cannot filter them). null = nothing fits the slot.
 type SlotFit = { min: number; max: number; perSection: boolean; height?: number };
@@ -54,8 +54,8 @@ function slotFit(p: Ranked, installH: number, installW: number): SlotFit | null 
     const qs = sizes.filter((s) => fitsInstall(s.h, s.l, installH, installW)).map((s) => s.q);
     return qs.length ? { min: Math.min(...qs), max: Math.max(...qs), perSection: false } : null;
   }
-  const rows = HEAT_TABLE[p.slug];
-  if (p.category === "designer" && rows?.length) {
+  const rows = p.category === "designer" ? HEAT_TABLE[p.slug] : p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
+  if (rows?.length) {
     const ws = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW)).map((r) => r.watt);
     return ws.length ? { min: Math.min(...ws), max: Math.max(...ws), perSection: false } : null;
   }
@@ -441,8 +441,10 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               {rec.primary && (
                 <>
                   <h3 className="text-xl font-bold mb-4">{t.primaryTitle}</h3>
-                  <a href={`/${locale}/products/${rec.primary.slug}`} className="block p-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED] hover:shadow-[0_0_24px_rgba(234,88,12,0.18)] transition-all">
-                    <div className="flex justify-between items-center gap-4">
+                  <a href={`/${locale}/products/${rec.primary.slug}`} className="block p-5 pr-12 lg:pr-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED] hover:shadow-[0_0_24px_rgba(234,88,12,0.18)] transition-all">
+                    {/* Mobile: name and output stack, and pr-12 keeps text clear of the
+                        floating contact button (ContactWidget: 48px at right-4 bottom-4). */}
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4">
                       <span className="font-extrabold text-lg text-[#1E293B]">{displayName(rec.primary)}</span>
                       <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(rec.primary)}</span>
                     </div>
@@ -460,7 +462,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                   <h3 className="text-xl font-bold mb-4">{t.otherTitle}</h3>
                   <div className="grid gap-3">
                     {rec.alts.map((p) => (
-                      <a key={p.slug} href={`/${locale}/products/${p.slug}`} className="flex justify-between items-center gap-4 p-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
+                      <a key={p.slug} href={`/${locale}/products/${p.slug}`} className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4 p-4 pr-12 lg:pr-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
                         <span className="font-semibold">{displayName(p)}</span>
                         <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(p)}</span>
                       </a>
