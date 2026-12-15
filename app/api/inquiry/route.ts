@@ -366,7 +366,13 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
           contact_type: phoneOnly ? "仅电话·无邮箱 (phone only, no email)" : "",
           // 展示销售 (shown sales): which salesperson this visitor actually saw.
           shown_sales: b.shown_sales || "",
-          _subject: `${flagged ? "⚠️合规 " : ""}官网询盘 / Website inquiry — ${
+          // Which form produced the lead (e.g. "collaborate", "product_quick:…").
+          source: b.source || "",
+          _subject: `${flagged ? "⚠️合规 " : ""}${
+            isCollaborate(b)
+              ? "官网合作伙伴询盘 / Partnership inquiry [collaborate]"
+              : "官网询盘 / Website inquiry"
+          } — ${
             b.name || b.email || b.phone || ""
           }`,
           _template: "table",
@@ -401,6 +407,14 @@ function makeInquiryId(d: Date): string {
   return `INQ-${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}-${rnd}`;
 }
 
+// Partner / collaboration recruitment leads (the /collaborate page form) carry
+// source "collaborate". Flag them in the alert headline + email subject so the
+// sales team can tell them apart from product inquiries at a glance (the 台账
+// 来源页 cell already carries "[collaborate]" via `source`).
+function isCollaborate(b: InquiryBody): boolean {
+  return b.source === "collaborate";
+}
+
 function fmtAlert(b: InquiryBody, iso: string, id: string): string {
   const phoneOnly = !b.email && !!b.phone;
   const phoneLine = fmtPhone(b);
@@ -413,7 +427,9 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
         }`
       : null;
   const lines = [
-    "📨 官网新询盘 / New website inquiry",
+    isCollaborate(b)
+      ? "🤝 官网合作伙伴询盘 / New partnership inquiry [collaborate]"
+      : "📨 官网新询盘 / New website inquiry",
     `询盘ID: ${id}`,
     phoneOnly ? "【仅电话·无邮箱】" : null,
     `时间: ${iso}`,

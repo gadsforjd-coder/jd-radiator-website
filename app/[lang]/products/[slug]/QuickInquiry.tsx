@@ -65,7 +65,8 @@ export default function QuickInquiry({
   const [hint, setHint] = useState("");
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
-  const { sales } = useAssignedSales();
+  // `mounted` doubles as the hydration gate for the submit button (see below).
+  const { sales, mounted } = useAssignedSales();
   const [country, setCountry] = useState<Country | null>(
     initialCountryCode
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
@@ -195,7 +196,10 @@ export default function QuickInquiry({
   }
 
   return (
+    // method="post" + a submit button disabled until hydration: a native
+    // (pre-JS) submit must never put name/contact into the URL.
     <form
+      method="post"
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
@@ -256,7 +260,7 @@ export default function QuickInquiry({
 
       <button
         type="submit"
-        disabled={status === "sending"}
+        disabled={!mounted || status === "sending"}
         data-umami-event="quick_inquiry_submit"
         data-umami-event-src={
           location === "list"

@@ -85,7 +85,13 @@ export function ContactForm({
   const mailto = useMailtoBuilder();
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
-  const { sales } = useAssignedSales();
+  // `mounted` doubles as the hydration gate for the submit button (see below).
+  const { sales, mounted } = useAssignedSales();
+  // Attachment upload outcome for the success screen: when the text inquiry
+  // was captured but one or more files did not reach us, the visitor is told
+  // so (with the inquiry id to quote) instead of seeing a plain success.
+  const [attachFailed, setAttachFailed] = useState(0);
+  const [doneId, setDoneId] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
   const [hint, setHint] = useState("");
@@ -298,10 +304,12 @@ export function ContactForm({
       } catch {}
     }
 
-    // Attachments → Feishu (best-effort): only once the inquiry is captured and
-    // has an id. Sent sequentially, one file per request. Failures are ignored
-    // here — the inquiry itself already succeeded, so the visitor still sees
-    // success (the team can ask for files again by reply).
+    // Attachments → Feishu: only once the inquiry is captured and has an id.
+    // Sent sequentially, one file per request. A failed file never undoes the
+    // captured inquiry, but it is no longer silent: the success screen tells
+    // the visitor which part did not arrive and asks them to email the files.
+    let failedFiles = 0;
+    if (captured && !inquiryId && files.length) failedFiles = files.length;
     if (captured && inquiryId && files.length) {
       for (let i = 0; i < files.length; i++) {
         const fd = new FormData();
@@ -311,8 +319,24 @@ export function ContactForm({
         fd.append("name", text.name);
         fd.append("email", text.email);
         fd.append("file", files[i], files[i].name);
+        let fileOk = false;
         try {
-          await fetch(FILES_ENDPOINT, { method: "POST", body: fd });
+          const r = await fetch(FILES_ENDPOINT, { method: "POST", body: fd });
+          fileOk = r.ok && ((await r.json()) as { ok?: boolean }).ok === true;
+        } catch {}
+        if (!fileOk) failedFiles++;
+      }
+      if (failedFiles) {
+        try {
+          (
+            window as unknown as {
+              umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+            }
+          ).umami?.track("inquiry_attach_failed", {
+            failed: failedFiles,
+            total: files.length,
+            form_location: "contact",
+          });
         } catch {}
       }
     }
@@ -330,6 +354,8 @@ export function ContactForm({
         // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.
         (window as unknown as { ym?: (id: number, m: string, g: string) => void }).ym?.(110104115, "reachGoal", "inquiry");
       } catch {}
+      setAttachFailed(failedFiles);
+      setDoneId(inquiryId);
       setStatus("success");
       form.reset();
       setImages([]);
@@ -349,6 +375,26 @@ export function ContactForm({
         <div className="text-center">
           <p className="text-lg font-semibold text-[var(--jd-dark)]">{t.formSuccess}</p>
           {hint && <p className="text-sm text-gray-600 mt-3">{hint}</p>}
+          {attachFailed > 0 && (
+            <p
+              role="alert"
+              className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-4 py-3 mt-5 text-left"
+            >
+              {t.formAttachFailed}{" "}
+              {sales.emails.map((em, i) => (
+                <span key={em}>
+                  {i > 0 && " / "}
+                  <a
+                    href={`mailto:${em}${doneId ? `?subject=${encodeURIComponent(doneId)}` : ""}`}
+                    className="underline font-semibold break-all"
+                  >
+                    {em}
+                  </a>
+                </span>
+              ))}
+              {doneId && <span className="block text-xs text-red-600/80 mt-1">{doneId}</span>}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -374,7 +420,9 @@ export function ContactForm({
   );
 
   return (
-    <form onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
+    // method="post" + a submit button disabled until hydration: a native
+    // (pre-JS) submit must never put name/email/phone into the URL.
+    <form method="post" onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
       <div className="grid grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
         {/* Email is no longer hard-required on its own — email OR phone suffices
@@ -491,7 +539,7 @@ export function ContactForm({
 
       <button
         type="submit"
-        disabled={status === "sending"}
+        disabled={!mounted || status === "sending"}
         className="w-full h-12 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
       >
         {status === "sending" ? t.formSending : t.formSubmit}

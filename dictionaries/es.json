@@ -360,6 +360,7 @@
     "formSending": "Enviando…",
     "formError": "Algo salió mal: escríbanos directamente.",
     "formSuccess": "¡Gracias! Responderemos en 24 horas.",
+    "formAttachFailed": "Hemos recibido su consulta, pero no se pudieron subir los archivos adjuntos. Envíenoslos por correo electrónico:",
     "quickInquiry": {
       "title": "Cotización rápida — respuesta en 24 h",
       "lead": "Cuéntenos qué necesita. Con una línea basta; le enviaremos precio y detalles.",
@@ -399,8 +400,6 @@
     "electricTowel": "Toalleros Eléctricos",
     "bathroomRad": "Radiadores de Baño",
     "follow": "Siga a Jiuding",
-    "subscribe": "Suscríbase a novedades",
-    "emailPlaceholder": "Su email",
     "wechatTitle": "QR de WeChat",
     "wechatDesc": "Siga a Jiuding en WeChat.",
     "copyright": "Copyright © {year} Todos los derechos reservados. Tianjin Jiuding Yangguang HVAC Co., Ltd",
