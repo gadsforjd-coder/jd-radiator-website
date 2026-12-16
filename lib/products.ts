@@ -597,9 +597,9 @@ const specPhrases: Record<string, Record<string, string>> = {
     "Powder coated": "静电粉末喷涂",
   },
   ru: {
-    "2-Column": "2-трубчатый",
-    "3-Column": "3-трубчатый",
-    "4-Column": "4-трубчатый",
+    "2-Column": "2-колонный",
+    "3-Column": "3-колонный",
+    "4-Column": "4-колонный",
     "Curved tube": "Изогнутая труба",
     "Straight tube": "Прямая труба",
     "Φ35 + special": "Φ35 + фигурная труба",

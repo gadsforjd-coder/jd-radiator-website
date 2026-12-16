@@ -3,16 +3,21 @@
 import { SITE_NAME } from "./constants";
 import { localizeSpecValue, heightsWithNote, type Product } from "./products";
 
+// "Per section:" prefix sits mid-sentence after a verb: lowercase its first letter.
+function midSentence(v: string): string {
+  return v.charAt(0).toLowerCase() + v.slice(1);
+}
+
 export function productMetaDescription(p: Product, lang: string, category: string, subtitle: string): string {
   const fd = !!p.factoryData;
-  const heat = localizeSpecValue(p.specs.heatRange, lang);
+  const heat = midSentence(localizeSpecValue(p.specs.heatRange, lang));
   const heights = localizeSpecValue(heightsWithNote(p.slug, p.specs.heights, lang), lang);
   const head = `${p.model} ${subtitle}`;
   switch (lang) {
     case "zh":
       return fd
-        ? `${head}。散热量 ${heat}（ΔT=50°C，工厂数据），高度 ${heights}。${SITE_NAME}新款${category}，颜色可定制，支持OEM。`
-        : `${head}。散热量 ${heat}，高度 ${heights}。${SITE_NAME}${category}，持有CE/EN442认证，颜色可定制，支持OEM。`;
+        ? `${head}。散热量 ${heat}（ΔT=50°C，工厂数据），高度 ${heights}。九鼎散热器新款${category}，颜色可定制，支持OEM。`
+        : `${head}。散热量 ${heat}，高度 ${heights}。九鼎散热器${category}，持有CE/EN442认证，颜色可定制，支持OEM。`;
     case "ru":
       return fd
         ? `${head}. Теплоотдача ${heat} (ΔT=50°C, заводские данные), высота ${heights}. Новинка: ${category.toLowerCase()} ${SITE_NAME}. Любой цвет RAL, OEM.`
@@ -33,12 +38,12 @@ export function productMetaDescription(p: Product, lang: string, category: strin
 }
 
 export function productLdDescription(p: Product, lang: string, category: string): string {
-  const heat = localizeSpecValue(p.specs.heatRange, lang);
+  const heat = midSentence(localizeSpecValue(p.specs.heatRange, lang));
   const pressure = localizeSpecValue(p.specs.pressure, lang);
   const colors = localizeSpecValue(p.specs.colors, lang);
   switch (lang) {
     case "zh":
-      return `${SITE_NAME}${category}。散热量 ${heat}，工作压力 ${pressure}。可选颜色：${colors}。`;
+      return `九鼎散热器${category}。散热量 ${heat}，工作压力 ${pressure}。可选颜色：${colors}。`;
     case "ru":
       return `${category} ${SITE_NAME}. Теплоотдача ${heat}, рабочее давление ${pressure}. Цвета: ${colors}.`;
     case "es":

@@ -34,7 +34,7 @@ export async function generateMetadata({
   const { lang } = await params;
   const t = await loadBrandProtection(lang);
   return {
-    title: t.metaTitle,
+    title: { absolute: t.metaTitle },
     description: t.metaDesc,
     alternates: {
       canonical: `${BASE_URL}/${lang}/brand-protection`,
