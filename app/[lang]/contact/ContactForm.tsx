@@ -103,6 +103,11 @@ export function ContactForm({
   const [doneId, setDoneId] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
+  // Images being compressed: submit stays disabled until they land in state,
+  // otherwise a submit during compression silently drops them.
+  const [processing, setProcessing] = useState(0);
+  // Files dropped because the per-kind limit was hit — named, never silent.
+  const [rejected, setRejected] = useState<string[]>([]);
   const [hint, setHint] = useState("");
   // 目标国 / destination country: where the products will be used. OPTIONAL
   // (珊 2026-12-16): may be left empty, the 台账 column then stays empty.
@@ -156,21 +161,37 @@ export function ContactForm({
     const picked = Array.from(e.target.files ?? []);
     e.target.value = "";
     if (!picked.length) return;
-    const compressed = await Promise.all(picked.map(compressImage));
-    setImages((prev) => [...prev, ...compressed].slice(0, MAX_IMAGES));
+    // The image input is disabled while processing, so `images` is current.
+    const room = Math.max(0, MAX_IMAGES - images.length);
+    const accepted = picked.slice(0, room);
+    setRejected(picked.slice(room).map((f) => f.name));
+    if (!accepted.length) return;
+    setProcessing((n) => n + accepted.length);
+    try {
+      const compressed = await Promise.all(accepted.map(compressImage));
+      setImages((prev) => [...prev, ...compressed].slice(0, MAX_IMAGES));
+    } finally {
+      setProcessing((n) => n - accepted.length);
+    }
   }
 
   function onAddDocs(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = "";
     if (!picked.length) return;
-    setDocs((prev) => [...prev, ...picked].slice(0, MAX_DOCS));
+    const room = Math.max(0, MAX_DOCS - docs.length);
+    setRejected(picked.slice(room).map((f) => f.name));
+    setDocs((prev) => [...prev, ...picked.slice(0, room)].slice(0, MAX_DOCS));
   }
 
   const removeImage = (i: number) => setImages((p) => p.filter((_, idx) => idx !== i));
   const removeDoc = (i: number) => setDocs((p) => p.filter((_, idx) => idx !== i));
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    if (processing > 0) {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     const form = e.currentTarget;
     const raw = new FormData(form);
@@ -416,6 +437,8 @@ export function ContactForm({
     // action is a no-JS safety net (static pages answer POST with a blank
     // 405 on Vercel) that redirects to a localized "contact us directly" page.
     <form method="post" action={`/api/inquiry/nojs?lang=${locale}&from=contact`} onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
+      {/* Whole form locked while sending (inputs, pickers, upload/remove). */}
+      <fieldset disabled={status === "sending"} className="contents">
       <div className="grid grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
         {/* Email is no longer hard-required on its own — email OR phone suffices
@@ -479,9 +502,11 @@ export function ContactForm({
             accept="image/*"
             multiple
             onChange={onAddImages}
+            disabled={processing > 0}
             className="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--jd-red)]/10 file:text-[var(--jd-red)] hover:file:bg-[var(--jd-red)]/20 cursor-pointer"
           />
         )}
+        {processing > 0 && <p role="status" className="text-sm text-gray-500 mt-2">{t.formImageProcessing}</p>}
       </div>
 
       {/* Documents */}
@@ -499,13 +524,20 @@ export function ContactForm({
         )}
       </div>
 
+      {rejected.length > 0 && (
+        <p role="alert" className="text-sm text-red-600 -mt-2 mb-5">
+          {t.formAttachLimit.replace("{images}", String(MAX_IMAGES)).replace("{docs}", String(MAX_DOCS))} {rejected.join(", ")}
+        </p>
+      )}
+
       <button
         type="submit"
-        disabled={!mounted || status === "sending"}
+        disabled={!mounted || status === "sending" || processing > 0}
         className="w-full h-12 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
       >
         {status === "sending" ? t.formSending : t.formSubmit}
       </button>
+      </fieldset>
       <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">

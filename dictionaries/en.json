@@ -369,6 +369,8 @@
     "formImage": "Attach images — up to 5 (optional)",
     "formDocs": "Attach documents — PDF / Word / Excel, up to 3, max 4 MB each (optional)",
     "formTooLarge": "Each file must be under 4 MB and the total under 10 MB — please remove or compress some files.",
+    "formImageProcessing": "Processing images, please wait…",
+    "formAttachLimit": "Up to {images} images / {docs} documents. These files were not added:",
     "formSending": "Sending…",
     "formError": "Something went wrong — please email us directly.",
     "formSuccess": "Thank you! We will reply within 24 hours.",
