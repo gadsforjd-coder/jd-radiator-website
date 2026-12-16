@@ -159,9 +159,16 @@ export default function ProductSizer({
       const sorted = [...inSlot].sort((a, b) => a.q - b.q);
       const fit = sorted.find((s) => s.q >= qNeed);
       if (fit) return { kind: "size", size: fit, groups: 1 };
-      // Nothing single reaches Q → largest fitting size, N groups.
-      const largest = sorted[sorted.length - 1];
-      return { kind: "size", size: largest, groups: Math.max(1, Math.ceil(qNeed / largest.q)) };
+      // Nothing single reaches Q → N groups side by side. N groups of length l
+      // need N × l mm of the slot width, so drop sizes whose N × l overflows it
+      // (same rule as designer / towel parallelRec). Fewest groups, then the
+      // highest output, shorter on ties; noFit when no combination fits.
+      const combos = inSlot
+        .map((s) => ({ size: s, groups: Math.max(2, Math.ceil(qNeed / s.q)) }))
+        .filter((c) => installWmm <= 0 || c.groups * c.size.l <= installWmm)
+        .sort((a, b) => a.groups - b.groups || b.size.q - a.size.q || a.size.l - b.size.l);
+      if (combos.length === 0) return { kind: "noFit" };
+      return { kind: "size", size: combos[0].size, groups: combos[0].groups };
     }
     if (category === "column" || category === "bimetal") {
       // Clamp the chosen section height to what fits the install slot.
