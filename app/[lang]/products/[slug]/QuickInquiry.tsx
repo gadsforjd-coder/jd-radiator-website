@@ -63,6 +63,8 @@ export default function QuickInquiry({
   location?: "list" | "detail" | "home";
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Server-provided localized text for 429 (rate limit); else the generic error.
+  const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
   const [hint, setHint] = useState("");
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
@@ -146,7 +148,8 @@ export default function QuickInquiry({
         body: JSON.stringify(payload),
       });
       httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; phoneOnly?: boolean };
+      const j = (await res.json()) as { ok?: boolean; message?: string; phoneOnly?: boolean };
+      setErrMsg(res.status === 429 && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
     } catch {
@@ -279,7 +282,7 @@ export default function QuickInquiry({
 
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3">
-          {t.error}{" "}
+          {errMsg || t.error}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}

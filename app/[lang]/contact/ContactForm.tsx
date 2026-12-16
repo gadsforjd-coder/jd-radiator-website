@@ -87,6 +87,8 @@ export function ContactForm({
   initialPostal?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Server-provided localized text for 429 (rate limit); else the generic error.
+  const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
@@ -286,7 +288,8 @@ export function ContactForm({
         body: JSON.stringify(text),
       });
       httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; id?: string; phoneOnly?: boolean };
+      const j = (await res.json()) as { ok?: boolean; message?: string; id?: string; phoneOnly?: boolean };
+      setErrMsg(res.status === 429 && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       inquiryId = j.id || "";
       setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
@@ -562,7 +565,7 @@ export function ContactForm({
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
-          {t.formError}{" "}
+          {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}

@@ -22,9 +22,14 @@ import {
   MAX_INQUIRY_FILES,
   bitableEnv,
   feishuToken,
+  fetchT,
+  UPLOAD_TIMEOUT_MS,
 } from "@/lib/feishu-inquiry";
+import { FILES_RATE_MAX, allowHit, clientIp, retryAfterSec } from "@/lib/rate-limit";
 
-export const maxDuration = 30;
+// Worst case with every upstream timing out: 4 JSON calls × 8 s + image
+// upload retried as file (2 × 20 s) + 2 chat sends.
+export const maxDuration = 90;
 
 // Accept files only for inquiries created recently — the id encodes its UTC
 // creation time, so a stale or forged id is rejected without any lookup.
@@ -88,7 +93,7 @@ async function inquiryRecord(
   const [appToken, tableId] = bitableEnv();
   if (!appToken || !tableId) return null;
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/search?page_size=1`,
       {
         method: "POST",
@@ -139,7 +144,7 @@ async function claimIndex(
   if (!appToken || !tableId) return false;
   const list = [...rec.received, index].sort((a, b) => a - b).join(",");
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${rec.recordId}`,
       {
         method: "PUT",
@@ -170,11 +175,11 @@ async function uploadToFeishu(
       const fd = new FormData();
       fd.append("image_type", "message");
       fd.append("image", file, name);
-      const res = await fetch(`${FEISHU_BASE}/open-apis/im/v1/images`, {
+      const res = await fetchT(`${FEISHU_BASE}/open-apis/im/v1/images`, {
         method: "POST",
         headers: auth,
         body: fd,
-      });
+      }, UPLOAD_TIMEOUT_MS);
       const data = (await res.json()) as {
         code?: number;
         msg?: string;
@@ -201,11 +206,11 @@ async function uploadToFeishu(
     fd.append("file_type", DOC_TYPES[ext] || "stream");
     fd.append("file_name", name);
     fd.append("file", file, name);
-    const res = await fetch(`${FEISHU_BASE}/open-apis/im/v1/files`, {
+    const res = await fetchT(`${FEISHU_BASE}/open-apis/im/v1/files`, {
       method: "POST",
       headers: auth,
       body: fd,
-    });
+    }, UPLOAD_TIMEOUT_MS);
     const data = (await res.json()) as {
       code?: number;
       msg?: string;
@@ -244,7 +249,7 @@ async function sendToChat(
   content: string,
 ): Promise<boolean> {
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=chat_id`,
       {
         method: "POST",
@@ -309,6 +314,15 @@ export async function POST(request: Request) {
   const ext = (name.split(".").pop() || "").toLowerCase();
   if (!IMAGE_EXTS.has(ext) && !(ext in DOC_TYPES)) {
     return Response.json({ ok: false, error: "bad_type" }, { status: 415 });
+  }
+
+  // Per-IP limit, separate bucket from the inquiry route (audit #5).
+  const rlKey = `files:${clientIp(request.headers)}`;
+  if (!allowHit(rlKey, FILES_RATE_MAX)) {
+    return Response.json(
+      { ok: false, error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(retryAfterSec(rlKey)) } },
+    );
   }
 
   const chatId = filesChatId();

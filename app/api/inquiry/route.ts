@@ -17,7 +17,19 @@ import {
   MAX_INQUIRY_FILES,
   dmOpenIds,
   feishuToken,
+  fetchT,
 } from "@/lib/feishu-inquiry";
+import {
+  INQUIRY_RATE_MAX,
+  allowHit,
+  clientIp,
+  rateLimitMessage,
+  retryAfterSec,
+} from "@/lib/rate-limit";
+
+// Worst case with every upstream timing out: token + 台账 create + parallel
+// channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS.
+export const maxDuration = 45;
 
 // Best-effort email second channel. Dual outward inboxes (Lu 2026-09-30):
 // kevin@ is the primary recipient (7×24 monitored), lunan@ gets a CC so both
@@ -127,7 +139,7 @@ async function bitableCreate(
     return null;
   }
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records`,
       {
         method: "POST",
@@ -168,7 +180,7 @@ async function bitableUpdateDelivery(
   const [appToken, tableId] = bitableEnv();
   if (!appToken || !tableId) return;
   try {
-    await fetch(
+    await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${recordId}`,
       {
         method: "PUT",
@@ -198,7 +210,7 @@ async function sendFeishu(
     prefetchedToken !== undefined ? prefetchedToken : await feishuToken();
   if (!token) return false;
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=chat_id`,
       {
         method: "POST",
@@ -246,7 +258,7 @@ async function sendFeishuDMs(
   const results = await Promise.all(
     ids.map(async (id) => {
       try {
-        const res = await fetch(
+        const res = await fetchT(
           `${FEISHU_BASE}/open-apis/im/v1/messages?receive_id_type=open_id`,
           {
             method: "POST",
@@ -285,7 +297,7 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
   const url = process.env.FEISHU_INQUIRY_WEBHOOK;
   if (!url) return false;
   try {
-    const res = await fetch(url, {
+    const res = await fetchT(url, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ msg_type: "text", content: { text } }),
@@ -304,7 +316,7 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
 async function sendEmail(b: InquiryBody): Promise<boolean> {
   const phoneOnly = !b.email && !!b.phone;
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_INBOX)}`,
       {
         method: "POST",
@@ -434,6 +446,16 @@ export async function POST(request: Request) {
   // Reject empty/spam: need at least one contact channel.
   if (!b.email && !b.phone) {
     return Response.json({ ok: false, error: "no_contact" }, { status: 422 });
+  }
+
+  // Per-IP limit (audit #5): counted only once the submission is valid, so a
+  // visitor fixing a validation error is never charged for the retry.
+  const rlKey = `inq:${clientIp(request.headers)}`;
+  if (!allowHit(rlKey, INQUIRY_RATE_MAX)) {
+    return Response.json(
+      { ok: false, error: "rate_limited", message: rateLimitMessage(b.locale) },
+      { status: 429, headers: { "Retry-After": String(retryAfterSec(rlKey)) } },
+    );
   }
 
   // 展示销售: the salesperson this visitor saw (per-visitor rotation). Prefer the
