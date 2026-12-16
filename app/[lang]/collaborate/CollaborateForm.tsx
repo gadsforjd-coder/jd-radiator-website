@@ -6,6 +6,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../useAssignedSales";
 import NoJsInquiryHelp from "../NoJsInquiryHelp";
+import PrivacyConsent from "@/components/PrivacyConsent";
 
 // Partner / collaboration recruitment form. Until 2026-12 this was a bare
 // <form> with no submit logic, so a submit just appended every field to the
@@ -43,7 +44,7 @@ function track(name: string, data?: Record<string, unknown>) {
 }
 
 const inputCls =
-  "p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors";
+  "ym-disable-keys p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors";
 
 export function CollaborateForm({
   c,
@@ -220,6 +221,7 @@ export function CollaborateForm({
         {status === "sending" ? t.formSending : c.formSubmit}
       </button>
       <NoJsInquiryHelp mounted={mounted} locale={locale} from={FORM_LOCATION} label={t.formNoJsHelp} />
+      <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
           {t.formError}{" "}

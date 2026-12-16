@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/dictionary";
 import { categoryLabels, products, getLocalizedSubtitle } from "@/lib/products";
 import { BASE_URL, SITE_NAME, CANTON_FAIR_EXPIRY_MS } from "@/lib/constants";
 import Link from "next/link";
+import { privacyText } from "@/components/PrivacyConsent";
 import Image from "next/image";
 import Script from "next/script";
 import { LangSwitcher } from "./LangSwitcher";
@@ -218,6 +219,7 @@ export default async function LangLayout({
               <Link href={`/${locale}/cases`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.projects}</Link>
               <Link href={`/${locale}/credentials`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.nav.credentials}</Link>
               <Link href={`/${locale}/trademarks`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.trademarks}</Link>
+              <Link href={`/${locale}/privacy`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{privacyText(locale).label}</Link>
               <Link href={`/${locale}/contact`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.contactUs}</Link>
               <Link href={`/${locale}/products`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.oemOrders}</Link>
             </div>

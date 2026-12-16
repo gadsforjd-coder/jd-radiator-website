@@ -1,5 +1,6 @@
 "use client";
 
+import PrivacyConsent from "@/components/PrivacyConsent";
 import { gaEvent } from "@/lib/ga";
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
@@ -459,10 +460,10 @@ export function ContactForm({
       {/* Whole form locked while sending (inputs, pickers, upload/remove). */}
       <fieldset disabled={status === "sending"} className="contents">
       <div className="grid grid-cols-2 gap-5 mb-5">
-        <input name="name" placeholder={t.formName} required className="p-3 border border-gray-300 rounded w-full" />
+        <input name="name" placeholder={t.formName} required className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
         {/* Email is no longer hard-required on its own — email OR phone suffices
             (validated in onSubmit). */}
-        <input name="email" type="email" placeholder={t.formEmail} className="p-3 border border-gray-300 rounded w-full" />
+        <input name="email" type="email" placeholder={t.formEmail} className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
       </div>
 
       {/* 目标国 / destination country (optional, searchable) + region (optional) */}
@@ -477,7 +478,7 @@ export function ContactForm({
             className="w-full p-3 border rounded bg-white border-gray-300"
           />
         </div>
-        <input name="region" placeholder={t.formRegion} defaultValue="" className="p-3 border border-gray-300 rounded w-full h-[50px]" />
+        <input name="region" placeholder={t.formRegion} defaultValue="" className="ym-disable-keys p-3 border border-gray-300 rounded w-full h-[50px]" />
       </div>
 
       {/* Phone: searchable "country +code" picker + number, then company.
@@ -496,9 +497,9 @@ export function ContactForm({
             />
           </div>
           {/* flex-1 min-w-0 so the number input takes the remaining width. */}
-          <input name="phone" type="tel" placeholder={t.formPhone} className="flex-1 min-w-0 p-3 border border-gray-300 rounded" />
+          <input name="phone" type="tel" placeholder={t.formPhone} className="ym-disable-keys flex-1 min-w-0 p-3 border border-gray-300 rounded" />
         </div>
-        <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
+        <input name="company" placeholder={t.formCompany} className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
       </div>
       {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
 
@@ -507,9 +508,9 @@ export function ContactForm({
         name="postal_code"
         placeholder={t.formPostal}
         defaultValue={initialPostal}
-        className="p-3 border border-gray-300 rounded w-full mb-5"
+        className="ym-disable-keys p-3 border border-gray-300 rounded w-full mb-5"
       />
-      <textarea ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="w-full p-3 border border-gray-300 rounded mb-5" />
+      <textarea ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="ym-disable-keys w-full p-3 border border-gray-300 rounded mb-5" />
 
       {/* Images */}
       <div className="mb-5">
@@ -522,7 +523,7 @@ export function ContactForm({
             multiple
             onChange={onAddImages}
             disabled={processing > 0}
-            className="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--jd-red)]/10 file:text-[var(--jd-red)] hover:file:bg-[var(--jd-red)]/20 cursor-pointer"
+            className="ym-disable-keys block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--jd-red)]/10 file:text-[var(--jd-red)] hover:file:bg-[var(--jd-red)]/20 cursor-pointer"
           />
         )}
         {processing > 0 && <p role="status" className="text-sm text-gray-500 mt-2">{t.formImageProcessing}</p>}
@@ -538,7 +539,7 @@ export function ContactForm({
             accept={DOC_ACCEPT}
             multiple
             onChange={onAddDocs}
-            className="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--jd-red)]/10 file:text-[var(--jd-red)] hover:file:bg-[var(--jd-red)]/20 cursor-pointer"
+            className="ym-disable-keys block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--jd-red)]/10 file:text-[var(--jd-red)] hover:file:bg-[var(--jd-red)]/20 cursor-pointer"
           />
         )}
       </div>
@@ -558,6 +559,7 @@ export function ContactForm({
       </button>
       </fieldset>
       <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
+      <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
           {t.formError}{" "}

@@ -3,6 +3,7 @@
 import { gaEvent } from "@/lib/ga";
 import { useRef, useState } from "react";
 import Link from "next/link";
+import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
@@ -211,13 +212,13 @@ export default function QuickInquiry({
           name="name"
           placeholder={t.name}
           required
-          className="p-3 border border-gray-300 rounded w-full bg-white"
+          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
         />
         <input
           name="contact"
           placeholder={t.contact}
           required
-          className="p-3 border border-gray-300 rounded w-full bg-white"
+          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
         />
       </div>
 
@@ -240,7 +241,7 @@ export default function QuickInquiry({
       <input
         name="requirement"
         placeholder={t.requirement}
-        className="p-3 border border-gray-300 rounded w-full bg-white mb-3"
+        className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white mb-3"
       />
 
       {/* Honeypot — hidden from humans, catches bots. */}
@@ -250,7 +251,7 @@ export default function QuickInquiry({
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        className="hidden"
+        className="ym-disable-keys hidden"
       />
 
       <button
@@ -274,6 +275,7 @@ export default function QuickInquiry({
         from={location === "home" ? "home" : "product"}
         label={t.noJsHelp}
       />
+      <PrivacyConsent locale={locale} />
 
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3">

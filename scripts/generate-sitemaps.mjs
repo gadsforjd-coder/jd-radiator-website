@@ -52,6 +52,7 @@ const pages = [
   ["/trademarks", "monthly", "0.7"],
   ["/faq", "monthly", "0.8"],
   ["/faq-guide", "monthly", "0.8"],
+  ["/privacy", "yearly", "0.3"],
   ...(blogSlugs.length > 0 ? [["/blog", "weekly", "0.8"]] : []),
   ...productSlugs.map((slug) => [`/products/${slug}`, "monthly", "0.7"]),
   ...blogSlugs.map((slug) => [`/blog/${slug}`, "monthly", "0.6"]),
