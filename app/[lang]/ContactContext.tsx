@@ -34,6 +34,9 @@ export type WaModalStrings = {
   message: string;
   copyMsg: string;
   close: string;
+  qrFailed: string;
+  qrRetry: string;
+  qrLoading: string;
 };
 
 export type ContactContextValue = {
@@ -311,7 +314,9 @@ export function CopyEmailButton({
 // Phones and tablets keep the direct wa.me link (opens the app). The original
 // anchors keep their data-umami-event (wa_click etc.), which Umami still
 // records on the click; the popup adds wa_qr_shown / wa_desktop_app /
-// wa_desktop_web so the desktop path can be measured separately.
+// wa_desktop_web so the desktop path can be measured separately
+// (wa_qr_shown only once the QR has actually painted; wa_qr_failed with
+// reason=timeout|error when it could not be generated).
 
 function isDesktop(): boolean {
   try {
@@ -330,12 +335,19 @@ function formatWa(digits: string): string {
   return `+${digits}`;
 }
 
+const QR_TIMEOUT_MS = 8000;
+
 type ModalState = { number: string; text: string; href: string; who?: string; src?: string };
 
 function WaDesktopModal() {
   const ctx = useContext(Ctx);
   const [st, setSt] = useState<ModalState | null>(null);
   const [qr, setQr] = useState<string>("");
+  // QR generation status; `attempt` bumps on "Retry" to re-run the effect.
+  const [qrStatus, setQrStatus] = useState<"loading" | "ok" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
+  // wa_qr_shown fires once per popup, only after the QR image has painted.
+  const shownRef = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -355,33 +367,56 @@ function WaDesktopModal() {
       const who = a.getAttribute("data-umami-event-who") ?? undefined;
       const src = a.getAttribute("data-umami-event-src") ?? undefined;
       setQr("");
+      setQrStatus("loading");
+      shownRef.current = false;
       setSt({ number, text: url.searchParams.get("text") ?? "", href: a.href, who, src });
-      const data: Record<string, string> = {};
-      if (who) data.who = who;
-      if (src) data.src = src;
-      track("wa_qr_shown", data);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
 
   // Render the QR lazily (the qrcode lib is only fetched on desktop, on click).
+  // A chunk-load error or a hang past QR_TIMEOUT_MS shows a retry instead of
+  // an endless spinner; the other buttons in the popup work regardless.
   useEffect(() => {
     if (!st) return;
     let alive = true;
+    const fail = (reason: string) => {
+      if (!alive) return;
+      alive = false;
+      setQrStatus("failed");
+      const data: Record<string, string> = { reason };
+      if (st.who) data.who = st.who;
+      if (st.src) data.src = st.src;
+      track("wa_qr_failed", data);
+    };
+    const timer = window.setTimeout(() => fail("timeout"), QR_TIMEOUT_MS);
     import("qrcode")
       .then((QR) => QR.toDataURL(st.href, { margin: 1, width: 440, errorCorrectionLevel: "L" }))
       .then((url) => {
-        if (alive) setQr(url);
+        if (!alive) return;
+        window.clearTimeout(timer);
+        setQr(url);
+        setQrStatus("ok");
       })
-      .catch(() => {});
+      .catch(() => {
+        window.clearTimeout(timer);
+        fail("error");
+      });
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [st, attempt]);
+
+  useEffect(() => {
+    if (!st) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSt(null);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      alive = false;
       window.removeEventListener("keydown", onKey);
     };
   }, [st]);
@@ -393,8 +428,8 @@ function WaDesktopModal() {
   const enc = encodeURIComponent(st.text);
   const appHref = `whatsapp://send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
   const webHref = `https://web.whatsapp.com/send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
-  const ev = (name: string) => {
-    const data: Record<string, string> = {};
+  const ev = (name: string, extra?: Record<string, string>) => {
+    const data: Record<string, string> = { ...extra };
     if (st.who) data.who = st.who;
     if (st.src) data.src = st.src;
     track(name, data);
@@ -430,11 +465,45 @@ function WaDesktopModal() {
         <div className="p-5">
           <p className="text-center text-sm font-bold text-[var(--jd-dark)]">{t.scan}</p>
           <div className="mx-auto mt-3 grid h-[190px] w-[190px] place-items-center rounded-lg border border-[#E5E7EB] bg-white">
-            {qr ? (
+            {qrStatus === "ok" && qr ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={qr} alt="WhatsApp QR" width={180} height={180} className="h-[180px] w-[180px]" />
+              <img
+                src={qr}
+                alt="WhatsApp QR"
+                width={180}
+                height={180}
+                className="h-[180px] w-[180px]"
+                onLoad={() => {
+                  if (shownRef.current) return;
+                  shownRef.current = true;
+                  ev("wa_qr_shown");
+                }}
+                onError={() => {
+                  setQrStatus("failed");
+                  ev("wa_qr_failed", { reason: "error" });
+                }}
+              />
+            ) : qrStatus === "failed" ? (
+              <div role="alert" className="flex flex-col items-center gap-2 px-3 text-center">
+                <p className="text-xs text-[var(--jd-muted)]">{t.qrFailed}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQr("");
+                    setQrStatus("loading");
+                    setAttempt((n) => n + 1);
+                  }}
+                  className="rounded-lg border border-[#25D366] px-3 py-1.5 text-[13px] font-bold text-[#128C7E] transition-colors hover:bg-[#F0FFF5]"
+                >
+                  {t.qrRetry}
+                </button>
+              </div>
             ) : (
-              <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#25D366] border-t-transparent" />
+              <span
+                role="status"
+                aria-label={t.qrLoading}
+                className="h-6 w-6 animate-spin rounded-full border-2 border-[#25D366] border-t-transparent"
+              />
             )}
           </div>
           <p className="mt-3 text-center text-xs text-[var(--jd-muted)]">{t.scanHint}</p>

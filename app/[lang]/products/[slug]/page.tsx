@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatedAreaFrom, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
+import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -186,10 +186,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   ].filter((r): r is { label: string; value: string } => r !== null);
 
   // Low-temperature ΔT=30 output alongside ΔT=50 (EN 442 convention), all
-  // locales; panel models use the tested n / DoP values. MN market (see Aqua Therm): heated area at
-  // the local 150 W/m² design basis — the buyer's decision language.
+  // locales; panel models use the tested n / DoP values.
   const heatOutputDt30 = !fd ? heatOutputAtDt30(product.specs.heatRange, slug) : null;
-  const heatedArea = locale === "mn" ? heatedAreaFrom(product.specs.heatRange) : null;
 
   const productDocs = getDocumentsForProduct(slug, locale);
   const docTitle = (doc: SiteDocument) =>
@@ -209,8 +207,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const u = locale === "ru" || locale === "mn"
     ? { mm: "мм", w: "Вт", kg: "кг", l: "л" }
     : { mm: "mm", w: "W", kg: "kg", l: "L" };
-  // Chinese residential heating design index (采暖热指标, W/m²): heated area ≈ q / index.
-  const HEAT_INDEX_CN = 60;
 
   const specRows = [
     { label: d.products.profile, value: product.specs.profile },
@@ -219,7 +215,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     depthMm ? { label: d.products.depth, value: `${depthMm} mm` } : fd ? { label: d.products.depth, value: fd.depth } : null,
     { label: heatLabel, value: product.specs.heatRange },
     heatOutputDt30 ? { label: d.products.heatOutput + " (EN442 ΔT=30°)", value: heatOutputDt30 } : null,
-    heatedArea ? { label: d.products.heatedArea, value: heatedArea } : null,
     { label: d.products.pressure, value: product.specs.pressure },
     testPressure ? { label: d.products.testPressure, value: testPressure } : null,
     product.category === "panel" ? { label: d.products.wallThickness, value: PANEL_WALL_THICKNESS } : null,
@@ -345,7 +340,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatOutput} ({u.w})</th>
                       <th className="py-2 px-3 font-semibold text-gray-700">{d.products.weight} ({u.kg})</th>
                       <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})*</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatedAreaCn}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -357,7 +351,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <td className="py-2 px-3 text-gray-600">{s.q}</td>
                         <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
                         <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
-                        <td className="py-2 px-3 text-gray-600">≈ {Math.round(s.q / HEAT_INDEX_CN)}</td>
                       </tr>
                     ))}
                   </tbody>

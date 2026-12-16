@@ -16,7 +16,7 @@
  * Central Asia; OEM/ODM). No capacity, export-volume, price, patent or
  * plating claims; chrome finishes are deliberately not mentioned here.
  */
-import { products, testPressureFrom, heatedAreaFrom, getLocalizedSubtitle, type Product } from "./products";
+import { products, testPressureFrom, getLocalizedSubtitle, type Product } from "./products";
 
 type L = "ru" | "mn" | "es" | "zh";
 const LOCALES: L[] = ["ru", "mn", "es", "zh"];
@@ -241,8 +241,6 @@ export function generatedDescription(p: Product, locale: string): string {
   const pr = pressureText(p.specs.pressure, l);
   const tp = testPressureFrom(p.specs.pressure);
   const tpText = tp ? pressureText(tp, l) : "";
-  const area = l === "mn" ? heatedAreaFrom(p.specs.heatRange) : null;
-  const areaText = area ? area.replace("Per section: ", "").replace("≈ ", "").replace("m²", "м²").replace(/(\d)\.(\d)/g, "$1,$2") : "";
   const bimetalLead = {
     ru: "Медная труба проходит сквозь алюминиевое оребрение: медь быстро передаёт тепло и устойчива к коррозии, а алюминиевые рёбра увеличивают площадь теплообмена.",
     mn: "Зэс хоолой хөнгөн цагаан сэрвээгээр дамжин өнгөрнө: зэс дулааныг хурдан дамжуулж зэврэлтэд тэсвэртэй, хөнгөн цагаан сэрвээ нь дулаан солилцооны талбайг нэмэгдүүлнэ.",
@@ -255,7 +253,7 @@ export function generatedDescription(p: Product, locale: string): string {
     return `${p.model} — ${catNoun.ru[p.category]} JIUDING. ${lead} ${out}; высоты ${heightsText(p, l)}. Рабочее давление ${pr}${tpText ? `, испытательное — ${tpText}` : ""}. Материал — ${materialText(p, l)}; ${colorsText(p, l)}; ${finishText(p, l)}.`;
   }
   if (l === "mn") {
-    const out = h.perSection ? `Нэг секцийн дулааны гарц ${hr} (ΔT = 50 °C)${areaText ? `, нэг секц ойролцоогоор ${areaText} талбай халаана (150 Вт/м²)` : ""}` : `Дулааны гарц өндөр, уртаасаа хамаарч ${hr} (ΔT = 50 °C)${areaText ? `, ойролцоогоор ${areaText} талбай халаана (150 Вт/м²)` : ""}`;
+    const out = h.perSection ? `Нэг секцийн дулааны гарц ${hr} (ΔT = 50 °C)` : `Дулааны гарц өндөр, уртаасаа хамаарч ${hr} (ΔT = 50 °C)`;
     return `${p.model} нь JIUDING-ийн ${catNoun.mn[p.category]}. ${lead} ${out}; өндөр ${heightsText(p, l)}. Ажлын даралт ${pr}${tpText ? `, туршилтын даралт ${tpText}` : ""}. Материал: ${materialText(p, l)}; ${colorsText(p, l)}; ${finishText(p, l)}.`;
   }
   const out = h.perSection ? `Potencia por elemento de ${hr} a ΔT = 50 °C` : `Potencia térmica de ${hr} a ΔT = 50 °C según altura y longitud`;

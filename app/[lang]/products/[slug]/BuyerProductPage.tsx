@@ -59,7 +59,6 @@ export default function BuyerProductPage({
   const images = getProductImages(product.slug);
   const url = `${BASE_URL}/${locale}/products/${product.slug}`;
   const u = locale === "ru" ? { mm: "мм", w: "Вт", kg: "кг", l: "л" } : { mm: "mm", w: "W", kg: "kg", l: "L" };
-  const HEAT_INDEX_CN = 60;
   const related = relatedProducts(product);
 
   const productLd = {
@@ -166,7 +165,6 @@ export default function BuyerProductPage({
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatOutput} ({u.w})</th>
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.weight} ({u.kg})</th>
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})*</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatedAreaCn}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -178,7 +176,6 @@ export default function BuyerProductPage({
                             <td className="py-2 px-3 text-gray-600">{s.q}</td>
                             <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
                             <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
-                            <td className="py-2 px-3 text-gray-600">≈ {Math.round(s.q / HEAT_INDEX_CN)}</td>
                           </tr>
                         ))}
                       </tbody>

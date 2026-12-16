@@ -157,15 +157,26 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         </div>
       </section>
 
-      {/* Factory placeholder */}
+      {/* Workshop photos — real production steps (welding → coating) */}
       <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED] text-[#1E293B]">
-        <h2 className="text-3xl lg:text-5xl font-bold tracking-tight mb-8">{d.about.capTitle}</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {capabilities.map((c) => (
-            <div key={c.label} className="min-w-0 bg-white p-6 sm:p-8 border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)]">
-              <strong className="block text-2xl sm:text-3xl lg:text-4xl text-[var(--jd-orange)] mb-3 break-words hyphens-auto">{c.value}</strong>
-              <span className="text-[#64748B] break-words hyphens-auto">{c.label}</span>
-            </div>
+        <h2 className="text-3xl lg:text-5xl font-bold tracking-tight mb-4">{d.about.processTitle}</h2>
+        <p className="text-[#64748B] text-lg max-w-3xl mb-10">{d.about.processIntro}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            { img: "/assets/factory/process-01-seam-welder.jpg", caption: d.about.process1 },
+            { img: "/assets/factory/process-02-seam-welding.jpg", caption: d.about.process2 },
+            { img: "/assets/factory/process-03-multi-point-welding.jpg", caption: d.about.process3 },
+            { img: "/assets/factory/process-04-coating-line.jpg", caption: d.about.process4 },
+          ].map((p, i) => (
+            <figure key={p.img} className="min-w-0 bg-white border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)] overflow-hidden">
+              <div className="relative aspect-[4/3]">
+                <Image src={p.img} alt={p.caption} fill className="object-cover" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+              </div>
+              <figcaption className="p-5 text-sm text-[#475569] leading-relaxed">
+                <span className="block text-[var(--jd-orange)] font-extrabold text-xs mb-1.5">0{i + 1}</span>
+                {p.caption}
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>

@@ -178,6 +178,8 @@ export function CollaborateForm({
       onInvalidCapture={onInvalid}
       className="bg-gray-50 rounded-2xl p-8 lg:p-12"
     >
+      {/* Whole form locked while sending. */}
+      <fieldset disabled={status === "sending"} className="contents">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <input name="name" placeholder={c.formName} required className={inputCls} />
         <input name="email" type="email" placeholder={c.formEmail} required className={inputCls} />
@@ -231,6 +233,7 @@ export function CollaborateForm({
           ))}
         </p>
       )}
+      </fieldset>
     </form>
   );
 }

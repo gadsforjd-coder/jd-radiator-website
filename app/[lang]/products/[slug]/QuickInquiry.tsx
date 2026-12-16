@@ -201,6 +201,8 @@ export default function QuickInquiry({
       onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
     >
+      {/* Whole form locked while sending. */}
+      <fieldset disabled={status === "sending"} className="contents">
       <p className="font-bold text-[var(--jd-dark)] mb-1">{t.title}</p>
       <p className="text-sm text-gray-600 mb-4 leading-relaxed">{t.lead}</p>
 
@@ -296,6 +298,7 @@ export default function QuickInquiry({
       >
         {t.full}
       </Link>
+      </fieldset>
     </form>
   );
 }
