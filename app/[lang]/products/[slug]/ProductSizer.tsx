@@ -13,6 +13,9 @@ import {
   parseHeights,
   designerRec,
   towelRec,
+  pickPanel,
+  surplusPct,
+  HEAT_PUMP_SUPPLY,
   clamp,
   type RoomType,
   type Insulation,
@@ -29,12 +32,11 @@ import CountryPicker from "@/components/CountryPicker";
 
 // Recommendation shapes per product family.
 type Rec =
-  | { kind: "size"; size: PanelSize; groups: number } // panel: concrete size (+ N groups if one is not enough)
+  | { kind: "size"; size: PanelSize; enough: boolean } // panel: one concrete size (largest in slot if not enough)
   | { kind: "sectionsAtHeight"; sections: number; per: number; height: number } // column / bimetal: N sections at chosen height
   | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
   | { kind: "towel"; pick: TowelPick } // towel rail with passport data: real height × width size
-  | { kind: "unitByHeight"; height: number; q: number } // towel: single unit at best-fit height
-  | { kind: "unitsByHeight"; units: number; height: number; q: number; total: number } // towel: N units at tallest height
+  | { kind: "unitByHeight"; height: number; q: number; enough: boolean } // towel: one unit at best-fit (else tallest) height
   | { kind: "noFit" }; // nothing fits the install slot → ask the buyer to contact sales
 
 // Per-product room-sizing widget. Replaces the "download spec sheet" button:
@@ -84,8 +86,6 @@ export default function ProductSizer({
   const [country, setCountry] = useState<Country | null>(null);
   const [supplyPreset, setSupplyPreset] = useState<string>(String(SUPPLY_DEFAULT.central));
   const [supplyCustom, setSupplyCustom] = useState("");
-  const [result, setResult] = useState<SizingResult | null>(null);
-  const [rec, setRec] = useState<Rec | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const lengthRef = useRef<HTMLInputElement>(null);
   const widthRef = useRef<HTMLInputElement>(null);
@@ -93,6 +93,7 @@ export default function ProductSizer({
   const installHRef = useRef<HTMLInputElement>(null);
   const installWRef = useRef<HTMLInputElement>(null);
   const heatingRef = useRef<HTMLSelectElement>(null);
+  const supplyCustomRef = useRef<HTMLInputElement>(null);
 
   const climateFactor = country ? country.factor : OTHER_FACTOR;
   const isCustomSupply = supplyPreset === "custom";
@@ -131,8 +132,6 @@ export default function ProductSizer({
     setSupplyPreset(String(SUPPLY_DEFAULT.central));
     setSupplyCustom("");
     setSectionHeight(defaultHeight);
-    setResult(null);
-    setRec(null);
     setSubmitted(false);
   }
 
@@ -153,22 +152,11 @@ export default function ProductSizer({
   // Given required rated output, recommend a concrete spec for THIS product.
   function buildRec(qNeed: number): Rec | null {
     if (category === "panel" && panelSizes.length > 0) {
-      // Respect the install slot: height ≤ clearance H, length ≤ clearance W.
-      const inSlot = panelSizes.filter((s) => (installHmm <= 0 || s.h <= installHmm) && (installWmm <= 0 || s.l <= installWmm));
-      if (inSlot.length === 0) return { kind: "noFit" };
-      const sorted = [...inSlot].sort((a, b) => a.q - b.q);
-      const fit = sorted.find((s) => s.q >= qNeed);
-      if (fit) return { kind: "size", size: fit, groups: 1 };
-      // Nothing single reaches Q → N groups side by side. N groups of length l
-      // need N × l mm of the slot width, so drop sizes whose N × l overflows it
-      // (same rule as designer / towel parallelRec). Fewest groups, then the
-      // highest output, shorter on ties; noFit when no combination fits.
-      const combos = inSlot
-        .map((s) => ({ size: s, groups: Math.max(2, Math.ceil(qNeed / s.q)) }))
-        .filter((c) => installWmm <= 0 || c.groups * c.size.l <= installWmm)
-        .sort((a, b) => a.groups - b.groups || b.size.q - a.size.q || a.size.l - b.size.l);
-      if (combos.length === 0) return { kind: "noFit" };
-      return { kind: "size", size: combos[0].size, groups: combos[0].groups };
+      // v1.3 (owner 12-16): ONE size only. If no single size in the slot
+      // covers the need → the largest one + how far short; how many units and
+      // where is the installer's call — we never give a count or a total.
+      const pick = pickPanel(panelSizes, qNeed, installHmm, installWmm);
+      return pick ? { kind: "size", size: pick.size, enough: pick.enough } : { kind: "noFit" };
     }
     if (category === "column" || category === "bimetal") {
       // Clamp the chosen section height to what fits the install slot.
@@ -201,52 +189,70 @@ export default function ProductSizer({
     if (hs.length > 0) {
       const fitH = hs.find((h) => outputAtHeight(h) >= qNeed);
       if (fitH !== undefined) {
-        return { kind: "unitByHeight", height: fitH, q: Math.round(outputAtHeight(fitH)) };
+        return { kind: "unitByHeight", height: fitH, q: Math.round(outputAtHeight(fitH)), enough: true };
       }
-      // Even the tallest fitting unit is not enough → N units at that height.
+      // Even the tallest fitting unit is not enough → show that one + the gap.
       const hMax = hs[hs.length - 1];
       const per = outputAtHeight(hMax);
-      if (per > 0) {
-        const units = Math.max(1, Math.ceil(qNeed / per));
-        return {
-          kind: "unitsByHeight",
-          units,
-          height: hMax,
-          q: Math.round(per),
-          total: Math.round(per * units),
-        };
-      }
+      if (per > 0) return { kind: "unitByHeight", height: hMax, q: Math.round(per), enough: false };
     }
     return null;
   }
 
+  const supplyCustomNum = parseFloat(supplyCustom);
+  const badSupply = isCustomSupply && !(Number.isFinite(supplyCustomNum) && supplyCustomNum >= 45 && supplyCustomNum <= 95);
+  const errSupply = submitted && badSupply;
+  const requiredChecks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
+    [!posNum(length), lengthRef],
+    [!posNum(width), widthRef],
+    [!posNum(height), heightRef],
+    [!posNum(installH), installHRef],
+    [!posNum(installW), installWRef],
+    [heating === "", heatingRef],
+    [badSupply, supplyCustomRef],
+  ];
+  const complete = requiredChecks.every(([bad]) => !bad);
+
+  // v1.2 (owner 12-16): after the first Calculate, the result is derived from
+  // the CURRENT inputs on every render (load, rated need, how-list and spec all
+  // from one snapshot); incomplete inputs hide the result.
   function calculate() {
     setSubmitted(true);
-    // Guide the buyer to the first empty required field.
-    const checks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
-      [!posNum(length), lengthRef],
-      [!posNum(width), widthRef],
-      [!posNum(height), heightRef],
-      [!posNum(installH), installHRef],
-      [!posNum(installW), installWRef],
-      [heating === "", heatingRef],
-    ];
-    const firstBad = checks.find(([bad]) => bad);
+    const firstBad = requiredChecks.find(([bad]) => bad);
     if (firstBad) {
       const el = firstBad[1].current;
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus();
-      return;
     }
-    const method = heating as Heating;
-
-    const supplyRaw = isCustomSupply ? parseFloat(supplyCustom) : parseFloat(supplyPreset);
-    const supplyTemp = Number.isFinite(supplyRaw) ? supplyRaw : SUPPLY_DEFAULT[method];
-
-    const s = computeSizing({ length: parseFloat(length), width: parseFloat(width), height: parseFloat(height), room, insulation, climateFactor, supplyTemp });
-    setResult(s);
-    setRec(buildRec(s.qRatedNeed));
   }
+
+  const result: SizingResult | null =
+    submitted && complete
+      ? computeSizing({
+          length: parseFloat(length),
+          width: parseFloat(width),
+          height: parseFloat(height),
+          room,
+          insulation,
+          climateFactor,
+          supplyTemp: isCustomSupply ? supplyCustomNum : parseFloat(supplyPreset),
+        })
+      : null;
+  const rec: Rec | null = result ? buildRec(result.qRatedNeed) : null;
+  // v1.3: when one unit is not enough — largest size in the slot, how far
+  // short, and "how many / where is the installer's call". No count, no total.
+  const need = result?.qRatedNeed ?? 0;
+  const shortLine = (q: number) => fmt(t.planShort, { q: q.toLocaleString(), need: need.toLocaleString(), gap: (need - q).toLocaleString() });
+  const singleLine = (q: number) => fmt(t.planSingle, { unit: q.toLocaleString(), need: need.toLocaleString(), pct: surplusPct(q, need) });
+  const enough =
+    rec?.kind === "size" || rec?.kind === "unitByHeight" ? rec.enough
+    : rec?.kind === "designer" || rec?.kind === "towel" ? rec.pick.enough
+    : true;
+  const unitQ =
+    rec?.kind === "size" ? rec.size.q
+    : rec?.kind === "unitByHeight" ? rec.q
+    : rec?.kind === "designer" || rec?.kind === "towel" ? rec.pick.watt
+    : 0;
 
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
@@ -364,7 +370,7 @@ export default function ProductSizer({
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.waterTemp}</span>
             <select value={supplyPreset} onChange={(e) => setSupplyPreset(e.target.value)} className={selectCls}>
               {SUPPLY_PRESETS.map((s) => (
-                <option key={s} value={String(s)}>{s} °C</option>
+                <option key={s} value={String(s)}>{s} / {s - 10} °C{s === HEAT_PUMP_SUPPLY ? ` ${t.heatPump}` : ""}</option>
               ))}
               <option value="custom">{t.waterTempCustom}</option>
             </select>
@@ -375,10 +381,11 @@ export default function ProductSizer({
               min="45"
               max="95"
               step="1"
+              ref={supplyCustomRef}
               value={supplyCustom}
               onChange={(e) => setSupplyCustom(e.target.value)}
               placeholder="45–95 °C"
-              className={`${inputCls} mb-2`}
+              className={`${reqCls(errSupply)} mb-2`}
             />
           )}
           <p className="text-xs text-gray-500 leading-relaxed mb-6">{t.waterTempHint}</p>
@@ -400,6 +407,9 @@ export default function ProductSizer({
             </button>
           </div>
 
+          {submitted && !complete && (
+            <div className="mt-6 p-5 rounded-lg border border-gray-200 bg-white text-gray-600 font-semibold">{t.incomplete}</div>
+          )}
           {result && (
             <div className="mt-6 animate-in">
               {rec?.kind === "noFit" && (
@@ -417,7 +427,7 @@ export default function ProductSizer({
                 </div>
               )}
               {rec && rec.kind !== "noFit" && (
-                <div className="bg-gradient-to-br from-[#F97316] to-[var(--jd-orange-dark)] text-white p-6 rounded-lg mb-6">
+                <div className={enough ? "bg-gradient-to-br from-[#F97316] to-[var(--jd-orange-dark)] text-white p-6 rounded-lg mb-6" : "border-2 border-[var(--jd-orange)] bg-[#FFF7ED] text-[#1E293B] p-6 rounded-lg mb-6"}>
                   {rec.kind === "size" && (
                     <>
                       <p className="text-lg font-black leading-snug">
@@ -429,10 +439,7 @@ export default function ProductSizer({
                           w: rec.size.w ?? "",
                         })}
                       </p>
-                      {rec.groups > 1 && (
-                        <p className="text-sm text-white/90 mt-2">{fmt(p.recGroups, { n: rec.groups })}</p>
-                      )}
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
                   {rec.kind === "sectionsAtHeight" && (
@@ -445,67 +452,65 @@ export default function ProductSizer({
                           need: result.qRatedNeed.toLocaleString(),
                         })}
                       </p>
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{t.sectionsNote}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
                   {rec.kind === "designer" && (
                     <>
                       <p className="text-lg font-black leading-snug">
-                        {fmt(rec.pick.units > 1 ? p.recDesignerUnits : p.recDesigner, {
+                        {fmt(p.recDesigner, {
                           cfg: rec.pick.cfg === "SD" ? p.designerSD : p.designerDD,
                           h: rec.pick.h,
                           w: rec.pick.w,
                           pipes: rec.pick.pipes,
                           q: rec.pick.watt.toLocaleString(),
-                          n: rec.pick.units,
-                          total: rec.pick.total.toLocaleString(),
                           need: result.qRatedNeed.toLocaleString(),
                         })}
                       </p>
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
                   {rec.kind === "towel" && (
                     <>
                       <p className="text-lg font-black leading-snug">
-                        {fmt(rec.pick.units > 1 ? p.recTowelUnits : p.recTowel, {
+                        {fmt(p.recTowel, {
                           h: rec.pick.h,
                           w: rec.pick.w,
                           d: rec.pick.d,
                           bars: rec.pick.bars,
                           q: rec.pick.watt.toLocaleString(),
-                          n: rec.pick.units,
-                          total: rec.pick.total.toLocaleString(),
                         })}
                       </p>
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
                   {rec.kind === "unitByHeight" && (
                     <>
                       <p className="text-lg font-black leading-snug">
-                        {fmt(p.recSizeByHeight, {
-                          h: rec.height,
-                          q: rec.q.toLocaleString(),
-                          need: result.qRatedNeed.toLocaleString(),
-                        })}
+                        {rec.enough
+                          ? fmt(p.recSizeByHeight, { h: rec.height, q: rec.q.toLocaleString(), need: result.qRatedNeed.toLocaleString() })
+                          : fmt(p.recHeight, { h: rec.height })}
                       </p>
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
-                  {rec.kind === "unitsByHeight" && (
-                    <>
-                      <p className="text-lg font-black leading-snug">
-                        {fmt(p.recUnitsByHeight, {
-                          n: rec.units,
-                          h: rec.height,
-                          q: rec.q.toLocaleString(),
-                          total: rec.total.toLocaleString(),
-                        })}
-                      </p>
-                      <p className="text-sm text-white/90 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
-                    </>
-                  )}
+                  {rec.kind !== "sectionsAtHeight" && !(rec.kind === "unitByHeight" && rec.enough) &&
+                    (enough ? (
+                      <p className="text-sm text-white font-semibold mt-2">✓ {singleLine(unitQ)}</p>
+                    ) : (
+                      <>
+                        <p className="text-sm text-[var(--jd-orange-dark)] font-semibold mt-2">{shortLine(unitQ)}</p>
+                        <Link
+                          href={`/${locale}/contact`}
+                          data-umami-event="contact_click"
+                          data-umami-event-src="sizer_short"
+                          className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
+                        >
+                          {t.noFitCta} →
+                        </Link>
+                      </>
+                    ))}
                 </div>
               )}
 

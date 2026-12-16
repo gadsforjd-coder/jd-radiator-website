@@ -14,8 +14,13 @@ import {
   parseHeights,
   primaryCategory,
   outputAtHeight,
-  fitsInstall,
   tallestFittingHeight,
+  pickPanel,
+  recommendPanels,
+  designerRec,
+  towelRec,
+  surplusPct,
+  HEAT_PUMP_SUPPLY,
   type RoomType,
   type Insulation,
   type Heating,
@@ -41,95 +46,91 @@ const dicts: Record<string, Promise<Record<string, Record<string, string>>>> = {
 type Ranked = Product & { min: number; max: number; perSection: boolean; heightList: number[] };
 const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heatRange), heightList: parseHeights(p.specs.heights) }));
 
-// What a model can actually deliver inside the install slot (installH × installW,
-// mm; ≤0 = no constraint). Uses real per-size data where the data files have it:
-// panels → lib/panelSizes (height × length), welded designer → lib/heatTable
-// (height × unit width), towel rails with passport data → TOWEL_TABLE (h × w). Otherwise output is interpolated at the tallest listed
-// height that fits (per section for column / bimetal — their section width is
-// not in the data, so width cannot filter them). null = nothing fits the slot.
-type SlotFit = { min: number; max: number; perSection: boolean; height?: number };
-function slotFit(p: Ranked, installH: number, installW: number): SlotFit | null {
+// One recommendation card per model (calculator v1.1, owner 2026-12-16).
+// The install height × width only filters which SINGLE sizes fit; when one unit
+// is not enough we give the unit count by heat load — placement is the
+// installer's call, never checked or claimed here.
+//  plan     → a concrete size × N units (panels via lib/panelSizes, welded
+//             designer via HEAT_TABLE, towel rails via TOWEL_TABLE)
+//  sections → column / bimetal sold per section: ≈ N sections at the tallest
+//             listed height that fits (section width not in the data)
+//  range    → no per-size data: the series range up to the tallest fitting height
+type Card =
+  | { kind: "plan"; h: number; l: number; d: number; unit: number; enough: boolean }
+  | { kind: "sections"; n: number; h?: number; perSection: number }
+  | { kind: "range"; min: number; max: number };
+type Rec = { p: Ranked; card: Card };
+type Slot = { installH: number; installW: number };
+
+function cardFor(p: Ranked, q: number, slot: Slot): Card | null {
+  const { installH, installW } = slot;
   const sizes = panelSizes[p.slug];
   if (p.category === "panel" && sizes?.length) {
-    const qs = sizes.filter((s) => fitsInstall(s.h, s.l, installH, installW)).map((s) => s.q);
-    return qs.length ? { min: Math.min(...qs), max: Math.max(...qs), perSection: false } : null;
+    const pk = pickPanel(sizes, q, installH, installW);
+    return pk ? { kind: "plan", h: pk.size.h, l: pk.size.l, d: pk.size.d, unit: pk.size.q, enough: pk.enough } : null;
   }
-  const rows = p.category === "designer" ? HEAT_TABLE[p.slug] : p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
-  if (rows?.length) {
-    const ws = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW)).map((r) => r.watt);
-    return ws.length ? { min: Math.min(...ws), max: Math.max(...ws), perSection: false } : null;
+  const designer = p.category === "designer" ? HEAT_TABLE[p.slug] : undefined;
+  if (designer?.length) {
+    const r = designerRec(designer, q, installH, installW);
+    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, enough: r.enough } : null;
   }
-  if (p.heightList.length === 0) return { min: p.min, max: p.max, perSection: p.perSection };
+  const towel = p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
+  if (towel?.length) {
+    const r = towelRec(towel, q, installH, installW);
+    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, enough: r.enough } : null;
+  }
+  if (p.heightList.length === 0) {
+    return p.perSection ? { kind: "sections", n: Math.max(1, Math.ceil(q / p.max)), perSection: p.max } : { kind: "range", min: p.min, max: p.max };
+  }
   const h = tallestFittingHeight(p.heightList, installH);
   if (h === undefined) return null;
   const atH = Math.round(outputAtHeight(h, p.heightList, p.min, p.max));
-  // Per section: one fixed value at that height. Whole unit: smallest listed
-  // output up to what the tallest fitting height delivers.
-  return p.perSection ? { min: atH, max: atH, perSection: true, height: h } : { min: p.min, max: atH, perSection: false, height: h };
+  return p.perSection ? { kind: "sections", n: Math.max(1, Math.ceil(q / atH)), h, perSection: atH } : { kind: "range", min: p.min, max: atH };
 }
 
-type Slot = { installH: number; installW: number };
-type Fitted = Ranked & { fit: SlotFit };
-const fittedIn = (slot: Slot) =>
-  RANKED.flatMap((p) => {
-    const fit = slotFit(p, slot.installH, slot.installW);
-    return fit ? [{ ...p, fit }] : [];
+// Rank key inside one family (v1.3): a single unit that covers the need first,
+// least oversizing; otherwise the biggest single output first.
+const rankKey = (c: Card, q: number): [number, number] =>
+  c.kind === "plan" ? (c.enough ? [0, c.unit] : [1, -c.unit])
+  : c.kind === "sections" ? [0, c.n * c.perSection]
+  : c.max >= q ? [0, c.max] : [1, -c.max];
+
+function bestOf(cat: Category, q: number, slot: Slot): Rec | undefined {
+  const recs = RANKED.filter((p) => p.category === cat).flatMap((p) => {
+    const card = cardFor(p, q, slot);
+    return card ? [{ p, card }] : [];
   });
-
-// Pick the smallest-capacity model in a category whose single unit still covers
-// Q inside the slot (best fit, avoids oversizing); fall back to the largest if
-// none reaches Q. Only considers models that fit the install slot.
-function bestFit(pool: Fitted[], category: Category, q: number): Fitted | undefined {
-  const c = pool.filter((p) => p.category === category && !p.fit.perSection).sort((a, b) => a.fit.max - b.fit.max);
-  return c.find((p) => p.fit.max >= q) ?? c[c.length - 1];
+  return recs.sort((a, b) => {
+    const [ua, ta] = rankKey(a.card, q), [ub, tb] = rankKey(b.card, q);
+    return ua - ub || ta - tb;
+  })[0];
 }
-
-// Panel-type preference for independent heating, per owner (2026-07-11):
-// 22K (double-panel double-convector workhorse — the default) → 21K (slimmer /
-// lighter output) → 33K (triple — highest output). 11K is intentionally
-// EXCLUDED from the auto-recommendation. Which type leads follows the required
-// output (散热量 — which already folds in the region/climate factor): default
-// 22K, but step up to 33K when demand exceeds the largest 22K that fits the slot.
-function panelByPref(pool: Fitted[], q: number): { primary?: Fitted; ordered: Fitted[] } {
-  const bySlug = (s: string) => pool.find((p) => p.slug === s);
-  const k22 = bySlug("jd-22k"), k21 = bySlug("jd-21k"), k33 = bySlug("jd-33k");
-  const ordered = [k22, k21, k33].filter(Boolean) as Fitted[]; // 22K → 21K → 33K
-  const primary = k22 && q <= k22.fit.max ? k22 : (k33 ?? k22 ?? k21 ?? ordered[0]);
-  return { primary, ordered };
-}
-
-// Highest per-section output at the slot height (fewest sections) in a family.
-const topSectioned = (pool: Fitted[], category: Category) =>
-  pool.filter((p) => p.category === category).sort((a, b) => b.fit.max - a.fit.max)[0];
 
 function recommend(q: number, room: RoomType, heating: Heating, slot: Slot) {
-  const pool = fittedIn(slot);
-  // Primary family follows heating method + room (see lib/sizing primaryCategory):
-  // central → column, independent → panel, bathroom → towel.
+  // Panels: 22K / 21K / 33K each with its best single size; enough-first in
+  // owner priority 22K > 21K > 33K, then short ones largest first
+  // (lib/sizing recommendPanels). 11K never auto.
+  const panels: Rec[] = recommendPanels(panelSizes, q, slot.installH, slot.installW).flatMap(({ slug }) => {
+    const p = RANKED.find((r) => r.slug === slug);
+    const card = p && cardFor(p, q, slot);
+    return p && card ? [{ p, card }] : [];
+  });
   const primaryCat = primaryCategory(heating, room);
-  const sectioned = primaryCat === "column" || primaryCat === "bimetal";
-  const panel = panelByPref(pool, q); // preferred panel (22K default) + 22K/21K/33K order
-  const primary = sectioned
-    ? topSectioned(pool, primaryCat)
-    : primaryCat === "panel"
-      ? panel.primary
-      : bestFit(pool, primaryCat, q); // bathroom → towel
-
-  const alts: Fitted[] = [];
-  const columnAlt = topSectioned(pool, "column");
-  const bimetalAlt = topSectioned(pool, "bimetal");
-  const designer = bestFit(pool, "designer", q); // 搭接焊 welded designer, whole unit
-  // Alternatives by context:
-  // independent → the other panel types in owner priority (22K/21K/33K, primary
-  //   filtered out below) then a welded designer option;
-  // central → welded designer (搭接焊) then the preferred panel (22K) then bimetal;
-  // bathroom → preferred panel (22K) then column then designer.
+  const designer = bestOf("designer", q, slot);
+  const column = bestOf("column", q, slot);
+  const bimetal = bestOf("bimetal", q, slot);
+  const towel = bestOf("towel", q, slot);
+  const primary = primaryCat === "panel" ? panels[0] : primaryCat === "column" ? column : primaryCat === "towel" ? towel : bestOf(primaryCat, q, slot);
+  // Alternatives by context: independent → the other panel types then a welded
+  // designer; central → designer, preferred panel, bimetal; bathroom → preferred
+  // panel, column, designer.
   const order =
-    room === "bathroom" ? [panel.primary, columnAlt, designer]
-    : heating === "central" ? [designer, panel.primary, bimetalAlt]
-    : [...panel.ordered, designer];
+    room === "bathroom" ? [panels[0], column, designer]
+    : heating === "central" ? [designer, panels[0], bimetal]
+    : [...panels, designer];
+  const alts: Rec[] = [];
   for (const c of order) {
-    if (c && c.slug !== primary?.slug && !alts.some((a) => a.slug === c.slug)) alts.push(c);
+    if (c && c.p.slug !== primary?.p.slug && !alts.some((a) => a.p.slug === c.p.slug)) alts.push(c);
   }
   return { primary, primaryCat, alts: alts.slice(0, 3) };
 }
@@ -162,7 +163,6 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   const [country, setCountry] = useState<Country | null>(null);
   const [supplyPreset, setSupplyPreset] = useState<string>(String(SUPPLY_DEFAULT.central));
   const [supplyCustom, setSupplyCustom] = useState("");
-  const [result, setResult] = useState<CalcResult | null>(null);
   // Set true once the user presses Calculate → reveals red highlights on any
   // still-empty required field (we don't disable the button, we guide instead).
   const [submitted, setSubmitted] = useState(false);
@@ -172,6 +172,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   const installHRef = useRef<HTMLInputElement>(null);
   const installWRef = useRef<HTMLInputElement>(null);
   const heatingRef = useRef<HTMLSelectElement>(null);
+  const supplyCustomRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     params.then(({ lang }) => {
@@ -204,7 +205,6 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
     setCountry(null);
     setSupplyPreset(String(SUPPLY_DEFAULT.central));
     setSupplyCustom("");
-    setResult(null);
     setSubmitted(false);
   }
 
@@ -224,48 +224,98 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   const errInstallW = submitted && !posNum(installW);
   const errHeating = submitted && heating === "";
 
+  // Custom flow temperature must be a number in 45–95 °C when "custom" is chosen.
+  const supplyCustomNum = parseFloat(supplyCustom);
+  const badSupply = isCustomSupply && !(Number.isFinite(supplyCustomNum) && supplyCustomNum >= 45 && supplyCustomNum <= 95);
+  const errSupply = submitted && badSupply;
+  const requiredChecks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
+    [!posNum(length), lengthRef],
+    [!posNum(width), widthRef],
+    [!posNum(height), heightRef],
+    [!posNum(installH), installHRef],
+    [!posNum(installW), installWRef],
+    [heating === "", heatingRef],
+    [badSupply, supplyCustomRef],
+  ];
+  const complete = requiredChecks.every(([bad]) => !bad);
+
+  // v1.2 (owner 12-16): once Calculate has been pressed, the whole result area
+  // is DERIVED from the current inputs on every render — load, rated need, the
+  // "how it's calculated" list and the recommendation all read one snapshot, so
+  // they can never mix old and new parameters. Incomplete inputs → no result.
   function calculate() {
     setSubmitted(true);
     // Guide the buyer to the first empty required field instead of failing silently.
-    const checks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
-      [!posNum(length), lengthRef],
-      [!posNum(width), widthRef],
-      [!posNum(height), heightRef],
-      [!posNum(installH), installHRef],
-      [!posNum(installW), installWRef],
-      [heating === "", heatingRef],
-    ];
-    const firstBad = checks.find(([bad]) => bad);
+    const firstBad = requiredChecks.find(([bad]) => bad);
     if (firstBad) {
       const el = firstBad[1].current;
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus();
-      return;
     }
-
-    const method = heating as Heating;
-    const supplyRaw = isCustomSupply ? parseFloat(supplyCustom) : parseFloat(supplyPreset);
-    const supplyTemp = Number.isFinite(supplyRaw) ? supplyRaw : SUPPLY_DEFAULT[method];
-
-    const s = computeSizing({ length: parseFloat(length), width: parseFloat(width), height: parseFloat(height), room, insulation, climateFactor, supplyTemp });
-    setResult({ volume: s.volume, roomLoad: s.qRoom, ratedNeed: s.qRatedNeed, supply: s.supply, deltaT: s.deltaT, factor: s.F });
   }
 
-  const rec =
-    result !== null && heating !== ""
-      ? recommend(result.ratedNeed, room, heating as Heating, { installH: parseFloat(installH) || 0, installW: parseFloat(installW) || 0 })
+  const snap =
+    submitted && complete
+      ? {
+          room,
+          insulation,
+          heating: heating as Heating,
+          climateFactor,
+          slot: { installH: parseFloat(installH), installW: parseFloat(installW) },
+          supplyTemp: isCustomSupply ? supplyCustomNum : parseFloat(supplyPreset),
+        }
       : null;
+  const result: CalcResult | null = snap
+    ? (() => {
+        const s = computeSizing({ length: parseFloat(length), width: parseFloat(width), height: parseFloat(height), room: snap.room, insulation: snap.insulation, climateFactor: snap.climateFactor, supplyTemp: snap.supplyTemp });
+        return { volume: s.volume, roomLoad: s.qRoom, ratedNeed: s.qRatedNeed, supply: s.supply, deltaT: s.deltaT, factor: s.F };
+      })()
+    : null;
+  const rec = snap && result ? recommend(result.ratedNeed, snap.room, snap.heating, snap.slot) : null;
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
-  const displayName = (p: Fitted) => `${p.model} · ${cat[p.category]}`;
-  // Section count uses the per-section output at the height that fits the slot
-  // (not the series' tallest-section maximum).
-  const outputText = (p: Fitted) =>
-    p.fit.perSection && result
-      ? p.fit.height !== undefined
-        ? fmt(t.sectionsEstAtHeight, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)), h: p.fit.height })
-        : fmt(t.sectionsEst, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)) })
-      : `${p.fit.min.toLocaleString()}–${p.fit.max.toLocaleString()} ${t.watts}`;
+  const displayName = (p: Ranked) => `${p.model} · ${cat[p.category]}`;
+  const W = (n: number) => `${n.toLocaleString()} ${t.watts}`;
+  // Headline figure on the right of each card.
+  const outputText = (c: Card) =>
+    c.kind === "plan" ? W(c.unit)
+    : c.kind === "sections" ? (c.h !== undefined ? fmt(t.sectionsEstAtHeight, { n: c.n, h: c.h }) : fmt(t.sectionsEst, { n: c.n }))
+    : `${c.min.toLocaleString()}–${W(c.max)}`;
+  // Plain-text plan for the inquiry message: lead model + size only (v1.3: no count).
+  const planText = (r: Rec) =>
+    r.card.kind === "plan"
+      ? `${r.p.model} ${r.card.h}×${r.card.l}×${r.card.d} mm`
+      : r.card.kind === "sections"
+        ? (r.card.h !== undefined ? `${r.p.model} ${d.products.sectionHeight} ${r.card.h} mm` : r.p.model)
+        : r.p.model;
+  const isShort = (c: Card) => (c.kind === "plan" && !c.enough) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
+  const quoteHref = (r: Rec) => `/${locale}/contact?msg=${encodeURIComponent(fmt(t.quoteMsg, { plan: planText(r), watts: result?.ratedNeed.toLocaleString() ?? "" }))}`;
+  // Detail lines under the headline. "✓ covers" only when total ≥ rated need.
+  function cardDetail(c: Card, primary = false) {
+    const need = result?.ratedNeed ?? 0;
+    if (c.kind === "plan") {
+      return (
+        <div className="text-sm text-gray-600 mt-2 space-y-1">
+          <p>{fmt(t.planSize, { h: c.h, l: c.l, d: c.d })}</p>
+          {c.enough ? (
+            <p className="text-green-700 font-semibold">✓ {fmt(t.planSingle, { unit: c.unit.toLocaleString(), need: need.toLocaleString(), pct: surplusPct(c.unit, need) })}</p>
+          ) : primary ? (
+            <p className="text-[var(--jd-orange-dark)] font-semibold">{fmt(t.planShort, { q: c.unit.toLocaleString(), need: need.toLocaleString(), gap: (need - c.unit).toLocaleString() })}</p>
+          ) : (
+            <p className="text-gray-500">{t.planMaxInSlot}</p>
+          )}
+        </div>
+      );
+    }
+    if (c.kind === "sections") {
+      return <p className="text-sm text-gray-600 mt-2">{t.sectionsNote}</p>;
+    }
+    return c.max >= need ? (
+      <p className="text-sm text-gray-600 mt-2">{t.rangeNote}</p>
+    ) : (
+      <p className="text-sm text-[var(--jd-orange-dark)] font-semibold mt-2">{fmt(t.planShort, { q: c.max.toLocaleString(), need: need.toLocaleString(), gap: (need - c.max).toLocaleString() })}</p>
+    );
+  }
 
   const roomLabel: Record<RoomType, string> = {
     living: t.roomTypeLiving,
@@ -366,7 +416,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.waterTemp}</span>
             <select value={supplyPreset} onChange={(e) => setSupplyPreset(e.target.value)} className={selectCls}>
               {SUPPLY_PRESETS.map((s) => (
-                <option key={s} value={String(s)}>{s} °C</option>
+                <option key={s} value={String(s)}>{s} / {s - 10} °C{s === HEAT_PUMP_SUPPLY ? ` ${t.heatPump}` : ""}</option>
               ))}
               <option value="custom">{t.waterTempCustom}</option>
             </select>
@@ -377,10 +427,11 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               min="45"
               max="95"
               step="1"
+              ref={supplyCustomRef}
               value={supplyCustom}
               onChange={(e) => setSupplyCustom(e.target.value)}
               placeholder="45–95 °C"
-              className={`${inputCls} mb-2`}
+              className={`${reqCls(errSupply)} mb-2`}
             />
           )}
           <p className="text-xs text-gray-500 leading-relaxed mb-8">{t.waterTempHint}</p>
@@ -402,7 +453,10 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
         </div>
 
         <div>
-          {result !== null && rec && (
+          {submitted && !complete && (
+            <div className="p-5 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 font-semibold">{t.incomplete}</div>
+          )}
+          {result !== null && rec && snap && (
             <div className="animate-in">
               <div className="bg-gradient-to-br from-[#F97316] to-[var(--jd-orange-dark)] text-white p-8 mb-8 rounded-lg">
                 <p className="text-sm text-white/80 mb-2">{t.resultRoomLoad}</p>
@@ -443,19 +497,29 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               {rec.primary && (
                 <>
                   <h3 className="text-xl font-bold mb-4">{t.primaryTitle}</h3>
-                  <a href={`/${locale}/products/${rec.primary.slug}`} className="block p-5 pr-12 lg:pr-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED] hover:shadow-[0_0_24px_rgba(234,88,12,0.18)] transition-all">
+                  <div className="p-5 pr-12 lg:pr-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED]">
                     {/* Mobile: name and output stack, and pr-12 keeps text clear of the
                         floating contact button (ContactWidget: 48px at right-4 bottom-4). */}
-                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4">
-                      <span className="font-extrabold text-lg text-[#1E293B]">{displayName(rec.primary)}</span>
-                      <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(rec.primary)}</span>
-                    </div>
-                    <p className="text-sm text-gray-600 mt-2">{fmt(t.primaryReason, { watts: result.ratedNeed.toLocaleString() })}</p>
+                    <a href={`/${locale}/products/${rec.primary.p.slug}`} className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4 hover:underline">
+                      <span className="font-extrabold text-lg text-[#1E293B]">{displayName(rec.primary.p)}</span>
+                      <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(rec.primary.card)}</span>
+                    </a>
+                    {cardDetail(rec.primary.card, true)}
                     <p className="text-sm text-gray-500 mt-2 leading-relaxed border-t border-gray-100 pt-2">
                       💡 {room === "bathroom" ? t.whyBathroom : heating === "central" ? t.whyCentral : t.whyIndependent}
                     </p>
-                    <span className="inline-block mt-3 text-[var(--jd-red)] font-bold text-sm">{t.viewProduct} →</span>
-                  </a>
+                    <div className="flex flex-wrap gap-3 mt-4">
+                      <a
+                        href={quoteHref(rec.primary)}
+                        data-umami-event="contact_click"
+                        data-umami-event-src={isShort(rec.primary.card) ? "calculator_short" : "calculator_quote"}
+                        className="inline-flex h-11 items-center px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
+                      >
+                        {isShort(rec.primary.card) ? t.noFitCta : t.quoteCta} →
+                      </a>
+                      <a href={`/${locale}/products/${rec.primary.p.slug}`} className="inline-flex h-11 items-center text-[var(--jd-red)] font-bold text-sm">{t.viewProduct} →</a>
+                    </div>
+                  </div>
                 </>
               )}
 
@@ -463,11 +527,14 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                 <>
                   <h3 className="text-xl font-bold mb-4">{t.otherTitle}</h3>
                   <div className="grid gap-3">
-                    {rec.alts.map((p) => (
-                      <a key={p.slug} href={`/${locale}/products/${p.slug}`} className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4 p-4 pr-12 lg:pr-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
-                        <span className="font-semibold">{displayName(p)}</span>
-                        <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(p)}</span>
-                      </a>
+                    {rec.alts.map((r) => (
+                      <div key={r.p.slug} className="p-4 pr-12 lg:pr-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
+                        <a href={`/${locale}/products/${r.p.slug}`} className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4 hover:underline">
+                          <span className="font-semibold">{displayName(r.p)}</span>
+                          <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(r.card)}</span>
+                        </a>
+                        {cardDetail(r.card)}
+                      </div>
                     ))}
                   </div>
                 </>

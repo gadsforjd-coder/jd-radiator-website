@@ -17,7 +17,10 @@ export const DELTA_RATED = 50;
 export const EMITTER_EXPONENT = 1.3;
 
 // Preset flow temperatures (°C); "custom" reveals a clamped numeric input.
-export const SUPPLY_PRESETS = [95, 80, 75, 70, 60, 55] as const;
+// Shown as supply / return (return = supply − 10, same as the ΔT model below);
+// 45 / 35 is the heat-pump preset.
+export const SUPPLY_PRESETS = [95, 80, 75, 70, 60, 55, 45] as const;
+export const HEAT_PUMP_SUPPLY = 45;
 // Default flow temperature when the user leaves it blank: supply 75 / return 60
 // (the standard 75/60 design condition). The ΔT correction below models return
 // as supply−10, so at 75 °C this lands on the EN442 rating basis (ΔT50, F≈1.0).
@@ -102,25 +105,23 @@ export interface DesignerHeatRow {
   watt: number; // rated output @ EN442 ΔT50, W
 }
 export interface DesignerPick extends DesignerHeatRow {
-  units: number; // how many units in parallel
-  total: number; // combined output, W
+  enough: boolean; // one unit covers the need
 }
 
-// Pick the best concrete designer SKU for a required output, honouring the
-// install-slot clearance (mm; ≤0 = no limit). Best-fit = the single unit with
-// the smallest rated output that still covers demand (least oversizing); SD wins
-// ties over DD (slimmer / cheaper). If no single unit reaches demand, parallel N
-// of the highest-output fitting SKU whose N × width still fits the slot width.
-// If nothing fits the slot, return null —
-// the caller must tell the buyer no size fits (never ignore the slot).
+// Calculator v1.3 (owner 2026-12-16): we only ever recommend ONE unit. If a
+// single size inside the install slot covers the need → the one with the
+// smallest output that does (SD before DD on ties, then narrower). Otherwise →
+// the largest single size in the slot, flagged enough:false; how many units and
+// where they go is the installer's call — we never give a count or a total.
+// null only when nothing fits the slot.
 export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: number, installW: number): DesignerPick | null {
   const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
   if (pool.length === 0) return null;
   const singles = pool
     .filter((r) => r.watt >= qNeed)
     .sort((a, b) => a.watt - b.watt || (a.cfg === b.cfg ? a.w - b.w : a.cfg === "SD" ? -1 : 1));
-  if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
-  return parallelRec(pool, qNeed, installW);
+  if (singles.length) return { ...singles[0], enough: true };
+  return { ...largest(pool), enough: false };
 }
 
 // ── Towel rails with per-size passport data (lib/heatTable TOWEL_TABLE) ──────
@@ -132,34 +133,22 @@ export interface TowelSizeRow {
   watt: number; // rated output @ ΔT50, W
 }
 export interface TowelPick extends TowelSizeRow {
-  units: number;
-  total: number;
+  enough: boolean;
 }
 
-// Same rule as designerRec: smallest single size inside the slot that covers
-// demand (narrower wins ties); otherwise N× the highest-output fitting size
-// whose N × width fits the slot; null when nothing fits the slot.
+// Same rule as designerRec (v1.3): smallest single size covering demand
+// (narrower wins ties), else the largest single size in the slot.
 export function towelRec(rows: TowelSizeRow[], qNeed: number, installH: number, installW: number): TowelPick | null {
   const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
   if (pool.length === 0) return null;
   const singles = pool.filter((r) => r.watt >= qNeed).sort((a, b) => a.watt - b.watt || a.w - b.w);
-  if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
-  return parallelRec(pool, qNeed, installW);
+  if (singles.length) return { ...singles[0], enough: true };
+  return { ...largest(pool), enough: false };
 }
 
-// No single size covers demand → N units side by side. N units of width w need
-// N × w mm of the slot, so a row whose N × w exceeds the slot width (when one is
-// given) is excluded. Among the rest: fewest units, then the highest-output row
-// (with no width limit this is the highest-output fitting row, as before),
-// narrower on ties. null when no multi-unit combo fits the slot either.
-function parallelRec<T extends { w: number; watt: number }>(pool: T[], qNeed: number, installW: number): (T & { units: number; total: number }) | null {
-  const combos = pool
-    .map((r) => ({ ...r, units: Math.max(2, Math.ceil(qNeed / r.watt)) }))
-    .filter((r) => installW <= 0 || r.units * r.w <= installW)
-    .sort((a, b) => a.units - b.units || b.watt - a.watt || a.w - b.w);
-  if (combos.length === 0) return null;
-  const best = combos[0];
-  return { ...best, total: best.watt * best.units };
+// Highest-output row (narrower on ties).
+function largest<T extends { w: number; watt: number }>(pool: T[]): T {
+  return [...pool].sort((a, b) => b.watt - a.watt || a.w - b.w)[0];
 }
 
 // A unit of height h × width w (mm) fits the install slot. A slot dimension
@@ -182,4 +171,52 @@ export type Category = "designer" | "column" | "towel" | "bimetal" | "panel";
 export function primaryCategory(heating: Heating, room: RoomType): Category {
   if (room === "bathroom") return "towel";
   return heating === "central" ? "column" : "panel";
+}
+
+// Surplus of a total over the need, as a whole percent (2796 vs 2670 → 5).
+export const surplusPct = (total: number, need: number) => (need > 0 ? Math.round(((total - need) / need) * 100) : 0);
+
+// ── Panel pick: ONE concrete size (calculator v1.3, owner 2026-12-16) ───────
+// The install height × width the buyer enters filters which single sizes fit.
+// If one size covers the need we recommend it; if not, we show the largest size
+// that fits and how far short it is — no unit count, no total: how many and
+// where is the installer's call on site.
+export interface PanelSizeRow { h: number; l: number; d: number; w?: number; q: number }
+export interface PanelPick<S extends PanelSizeRow = PanelSizeRow> {
+  size: S;
+  enough: boolean; // size.q ≥ need
+}
+
+// Best single size for ONE panel model (h ≤ maxH, l ≤ maxL; ≤0 = no limit).
+// Enough: smallest surplus → shorter length. Not enough: largest output →
+// shorter length. null only when no size fits the slot.
+export function pickPanel<S extends PanelSizeRow>(sizes: S[], qNeed: number, maxH: number, maxL: number): PanelPick<S> | null {
+  const pool = sizes.filter((s) => fitsInstall(s.h, s.l, maxH, maxL) && s.q > 0);
+  if (pool.length === 0) return null;
+  const ok = pool.filter((s) => s.q >= qNeed).sort((a, b) => a.q - b.q || a.l - b.l);
+  if (ok.length) return { size: ok[0], enough: true };
+  const best = [...pool].sort((a, b) => b.q - a.q || a.l - b.l)[0];
+  return { size: best, enough: false };
+}
+
+// Owner priority for independent heating (2026-07-11): 22K → 21K → 33K;
+// 11K is never auto-recommended.
+export const PANEL_PREF = ["jd-22k", "jd-21k", "jd-33k"] as const;
+
+// Rank the preferred panel models: models whose single size covers the need
+// come first, in owner priority 22K > 21K > 33K (surplus NOT compared across
+// models); then models that fall short, largest single output first (so when
+// nothing is enough the lead card is the biggest size that fits, e.g. 33K).
+// Empty when no size of any model fits the slot.
+export function recommendPanels<S extends PanelSizeRow>(sizesBySlug: Record<string, S[]>, qNeed: number, maxH: number, maxL: number): { slug: string; pick: PanelPick<S> }[] {
+  return PANEL_PREF.flatMap((slug, rank) => {
+    const pick = pickPanel(sizesBySlug[slug] ?? [], qNeed, maxH, maxL);
+    return pick ? [{ slug, pick, rank }] : [];
+  })
+    .sort((a, b) =>
+      a.pick.enough !== b.pick.enough ? (a.pick.enough ? -1 : 1)
+      : a.pick.enough ? a.rank - b.rank
+      : b.pick.size.q - a.pick.size.q || a.rank - b.rank,
+    )
+    .map(({ slug, pick }) => ({ slug, pick }));
 }
