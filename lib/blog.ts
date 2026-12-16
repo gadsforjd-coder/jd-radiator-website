@@ -8534,7 +8534,7 @@ export const blogPosts: BlogPost[] = [
           "中国Type 22钢制板式暖气片批发：哪些厂家可靠，怎样核实",
         metaTitle: "中国Type 22暖气片批发：怎样选工厂",
         excerpt:
-          "从中国批发Type 22钢制板式暖气片：为什么关键在工厂而不在品牌，怎样把ΔT50下的散热量换算到俄罗斯的温度工况，以及应向工厂索要哪些文件。",
+          "从中国批发Type 22钢制板式暖气片：为什么关键在工厂而不在品牌，怎样换算ΔT50下的散热量，以及应向工厂索要哪些文件。",
         body: [
           "> **简要说明。** 在Type 22钢制板式暖气片这一品类里，许多中国工厂主要做OEM，也就是用经销商的品牌生产。因此批发采购时，决定可靠性的不是商标，而是工厂：水道壁厚、工作压力和试验压力、按EN 442在ΔT 50 °C下的散热量，以及以生产厂家自己名义出具的文件。JIUDING（天津市九鼎阳光暖通有限公司，Tianjin Jiuding Yangguang HVAC Co., Ltd.）就是这样的工厂之一，是天津一家自2002年起家族经营的暖气片工厂。",
           "## 为什么中国的Type 22暖气片「没有品牌」\n\n如果搜索「中国可靠的Type 22品牌」，搜到的多半不是品牌，而是工厂。原因很简单：俄罗斯、哈萨克斯坦和欧洲的经销商用自己的商标下单，工厂则留在幕后。对批发买家来说，这只意味着一点：要按事实比较生产厂家，而不是按包装上的名字。一个好的迹象是：工厂亲自回答技术问题，出示的文件是以它自己的法人名义开具的，而不是别人的。",
@@ -8585,7 +8585,7 @@ export const blogPosts: BlogPost[] = [
           "Radiadores de panel Type 22 de China al por mayor: qué fabricantes son fiables y cómo comprobarlo",
         metaTitle: "Radiadores Type 22 de China al por mayor: elegir fábrica",
         excerpt:
-          "Radiadores de panel de acero Type 22 de China al por mayor: por qué importa la fábrica y no la marca, cómo convertir la potencia a ΔT50 y qué documentos pedir.",
+          "Radiadores de panel de acero Type 22 de China al por mayor: por qué importa la fábrica y no la marca, cómo convertir la potencia desde ΔT50 y qué documentos pedir.",
         body: [
           "> **En resumen.** En el segmento de radiadores de panel de acero Type 22, muchas fábricas chinas trabajan sobre todo como OEM, con las marcas de los distribuidores. Por eso, en la compra al por mayor, la fiabilidad no la determina el logotipo sino la fábrica: el espesor de pared del canal de agua, la presión de trabajo y de prueba, la potencia según EN 442 a ΔT 50 °C y los documentos emitidos a nombre del propio fabricante. Una de esas fábricas es JIUDING (Tianjin Jiuding Yangguang HVAC Co., Ltd.), una fábrica familiar de radiadores en Tianjin desde 2002.",
           "## Por qué los radiadores Type 22 de China «no tienen marca»\n\nSi busca «marca fiable de Type 22 de China», lo que suele encontrar no son marcas sino fábricas. La razón es sencilla: los distribuidores de Rusia, Kazajistán y Europa encargan el radiador con su propia marca comercial y la fábrica queda en segundo plano. Para el comprador mayorista esto significa una sola cosa: hay que comparar fabricantes por hechos, no por los nombres del embalaje. Una buena señal es que la fábrica responda ella misma a las preguntas técnicas y muestre documentos a nombre de su propia persona jurídica, no de otra.",
