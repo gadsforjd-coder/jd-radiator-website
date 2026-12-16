@@ -49,7 +49,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div>
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <h1 className="jd-title max-w-3xl text-balance">{t.title}</h1>
         <p className="text-sm text-gray-500 mt-5">{t.updated}</p>
       </section>

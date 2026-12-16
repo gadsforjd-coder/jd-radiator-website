@@ -40,7 +40,7 @@ export default async function CollaboratePage({ params }: { params: Promise<{ la
   const c = d.collaborate;
 
   return (
-    <div className="py-24 px-6 lg:px-14">
+    <div className="jd-sec px-6 lg:px-14">
       <div className="relative h-[280px] lg:h-[360px] rounded-2xl overflow-hidden mb-16">
         <Image src="/assets/ai-images/collaborate-handshake.png" alt="Partnership" fill className="object-cover" sizes="100vw" />
         <div className="absolute inset-0 bg-black/40" />

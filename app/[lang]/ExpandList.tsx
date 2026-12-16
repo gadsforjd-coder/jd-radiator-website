@@ -21,7 +21,7 @@ export function OemSteps({ items }: { items: (Item & { num: string })[] }) {
         const panelId = `${baseId}-oem-${o.num}`;
         return (
           <div key={o.num} data-open={isOpen} className="group flex flex-col items-center text-center">
-            <h3 className="mb-2">
+            <h3>
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -42,7 +42,7 @@ export function OemSteps({ items }: { items: (Item & { num: string })[] }) {
             </h3>
             <p
               id={panelId}
-              className="text-[#64748B] jd-small max-w-[160px] opacity-0 h-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-100 group-hover:h-auto group-data-[open=true]:opacity-100 group-data-[open=true]:h-auto"
+              className="text-[#64748B] jd-small max-w-[160px] opacity-0 h-0 overflow-hidden transition-opacity duration-300 group-hover:mt-2 group-hover:opacity-100 group-hover:h-auto group-data-[open=true]:mt-2 group-data-[open=true]:opacity-100 group-data-[open=true]:h-auto"
             >
               {o.desc}
             </p>

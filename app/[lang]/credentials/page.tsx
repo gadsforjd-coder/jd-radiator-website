@@ -116,10 +116,10 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
     <div>
 
       {/* Hero — text + image */}
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <p className="uppercase mb-5 jd-kicker jd-light">{c.kicker}</p>
+            <p className="uppercase jd-kicker-gap jd-kicker jd-light">{c.kicker}</p>
             <h1 className="jd-title text-balance">{c.title}</h1>
             <p className="mt-7 jd-lead jd-light">{c.intro}</p>
             <div className="flex flex-wrap gap-2.5 mt-8">
@@ -154,7 +154,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* CE Certifications + real certificate marquee */}
-      <section id="ce" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-white">
+      <section id="ce" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-white">
         <SectionHead icon={<ShieldIcon />} title={c.ceTitle} />
         <p className="max-w-3xl mb-12 jd-lead jd-light">{c.ceIntro}</p>
         <div className="grid md:grid-cols-2 gap-8 mb-16">
@@ -185,7 +185,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* UKCA — UK market (BSRIA BS EN 442-2 test reports) */}
-      <section id="ukca" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-white">
+      <section id="ukca" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-white">
         <SectionHead icon={<ShieldIcon />} title={c.ukcaHeldTitle} />
         <p className="max-w-3xl mb-12 jd-lead jd-light">{c.ukcaHeldIntro}</p>
         <div className="grid md:grid-cols-2 gap-8">
@@ -203,7 +203,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Regional supply — Russia & Central Asia / EN 442 */}
-      <section id="regional" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section id="regional" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-gray-50">
         <SectionHead icon={<BeakerIcon />} title={c.ukcaTitle} />
         <p className="max-w-3xl mb-12 jd-lead jd-light">{c.ukcaIntro}</p>
         <div className="grid md:grid-cols-2 gap-8">
@@ -219,7 +219,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Patents */}
-      <section id="patents" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-white">
+      <section id="patents" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-white">
         <SectionHead icon={<MedalIcon />} title={c.patentTitle} />
         <p className="max-w-3xl mb-12 jd-lead jd-light">{c.patentIntro}</p>
         <div className="grid sm:grid-cols-3 gap-6 mb-10">
@@ -257,7 +257,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Trademarks — real trademark image gallery + full list */}
-      <section id="trademarks" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section id="trademarks" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-gray-50">
         <SectionHead icon={<TrademarkIcon />} title={c.tmTitle} />
         <p className="max-w-3xl mb-12 jd-lead jd-light">{c.tmIntro}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
@@ -307,7 +307,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Compliance highlights — ISO / REACH / Fire as icon cards */}
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-white">
+      <section className="jd-sec px-6 lg:px-14 bg-white">
         <div className="grid md:grid-cols-3 gap-8">
           <div className="border border-gray-200 rounded-xl p-8 hover:shadow-[0_12px_36px_rgba(30,41,59,0.08)] transition-shadow">
             <span className="w-12 h-12 rounded-xl bg-[var(--jd-red)]/10 text-[var(--jd-red)] flex items-center justify-center mb-5"><LeafIcon /></span>
@@ -328,7 +328,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Testing Standards */}
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <SectionHead icon={<DocIcon />} title={c.standardsTitle} />
         <div className="grid md:grid-cols-2 gap-4 max-w-5xl">
           {standards.map((std, i) => (
@@ -341,7 +341,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       </section>
 
       {/* Detailed background — legal narrative as reference panel */}
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-white">
+      <section className="jd-sec px-6 lg:px-14 bg-white">
         <div className="max-w-4xl border-l-4 border-[var(--jd-red)]/30 pl-6 lg:pl-10 space-y-10">
           <div>
             <h2 className="mb-4 jd-subhead">{c.narrativeTitle}</h2>

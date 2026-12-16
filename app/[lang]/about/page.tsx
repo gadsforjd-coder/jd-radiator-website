@@ -57,16 +57,16 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   return (
     <div>
       {/* Hero */}
-      <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
-        <p className="uppercase mb-5 jd-kicker jd-light">{d.about.kicker}</p>
+      <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
+        <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.about.kicker}</p>
         <h1 className="jd-title max-w-3xl text-balance">{d.about.title}</h1>
         <p className="mt-7 max-w-3xl jd-lead jd-light">{d.about.intro}</p>
       </section>
 
       {/* Brand Story · 九鼎由来 */}
-      <section className="py-20 lg:py-28 px-6 lg:px-14">
-        <p className="uppercase mb-4 jd-kicker jd-light">{d.about.brandStory.kicker}</p>
-        <h2 className="max-w-3xl mb-12 lg:mb-16 jd-section">{d.about.brandStory.title}</h2>
+      <section className="jd-sec-lg px-6 lg:px-14">
+        <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.about.brandStory.kicker}</p>
+        <h2 className="max-w-3xl jd-head jd-section">{d.about.brandStory.title}</h2>
 
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Text column */}
@@ -127,11 +127,11 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       <VRTour url={vrTourUrl(locale)} t={d.vr} />
 
       {/* Timeline */}
-      <section className="py-24 px-6 lg:px-14">
-        <h2 className="mb-14 jd-section">{d.about.historyTitle}</h2>
+      <section className="jd-sec px-6 lg:px-14">
+        <h2 className="jd-head jd-section">{d.about.historyTitle}</h2>
         <div className="grid gap-0 border-l-2 border-[var(--jd-red)] ml-4 lg:ml-8">
           {milestones.map((m) => (
-            <div key={m.year} className="pl-8 pb-10 relative">
+            <div key={m.year} className="pl-8 pb-10 last:pb-0 relative">
               <div className="absolute left-[-9px] top-1 w-4 h-4 bg-[var(--jd-red)] rounded-full" />
               <span className="text-[var(--jd-red)] jd-value">{m.year}</span>
               <p className="text-gray-600 mt-1 jd-body">{m.text}</p>
@@ -141,9 +141,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       </section>
 
       {/* Landmark Projects */}
-      <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
-        <h2 className="mb-6 jd-section">{d.about.landmarkTitle}</h2>
-        <p className="max-w-3xl mb-12 jd-lead jd-light">{d.about.landmarkIntro}</p>
+      <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
+        <h2 className="jd-section">{d.about.landmarkTitle}</h2>
+        <p className="max-w-3xl jd-lead-gap jd-head jd-lead jd-light">{d.about.landmarkIntro}</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[d.about.landmark1, d.about.landmark2, d.about.landmark3, d.about.landmark4, d.about.landmark5, d.about.landmark6].map((item, i) => (
             <div key={i} className="bg-white border border-gray-200 p-7 rounded-lg">
@@ -155,9 +155,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       </section>
 
       {/* Workshop photos — real production steps (welding → coating) */}
-      <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED] text-[#1E293B]">
-        <h2 className="mb-4 jd-section">{d.about.processTitle}</h2>
-        <p className="max-w-3xl mb-10 jd-lead jd-light">{d.about.processIntro}</p>
+      <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED] text-[#1E293B]">
+        <h2 className="jd-section">{d.about.processTitle}</h2>
+        <p className="max-w-3xl jd-lead-gap jd-head jd-lead jd-light">{d.about.processIntro}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             { img: "/assets/factory/process-01-seam-welder.jpg", caption: d.about.process1 },

@@ -321,3 +321,23 @@ button,input,select,textarea{font-family:inherit}
 @media(min-width:80rem) and (max-width:85rem){
  html:lang(ru) .jd-strip>.grid>div{padding-inline:.75rem;gap:.5rem}
 }
+
+/* ===== Section spacing system (mobile-first; one source of truth) =====
+   --jd-sec-y     normal section vertical padding   64 / md 72 / lg 80
+   --jd-sec-y-lg  feature sections (core tech, OEM, why-choose …) 64 / md+ 96
+   --jd-head-gap  section header → content             32 / lg 48
+   --jd-kicker-gap kicker(eyebrow) → H2/H1              12 / lg 20
+   --jd-lead-gap  H2 → lead paragraph                  12 / lg 20 */
+:root{
+  --jd-sec-y:4rem; --jd-sec-y-lg:4rem;
+  --jd-head-gap:2rem; --jd-kicker-gap:.75rem; --jd-lead-gap:.75rem;
+}
+@media(min-width:48rem){:root{--jd-sec-y:4.5rem; --jd-sec-y-lg:6rem; --jd-head-gap:2.5rem; --jd-kicker-gap:1rem; --jd-lead-gap:1rem}}
+@media(min-width:64rem){:root{--jd-sec-y:5rem; --jd-head-gap:3rem; --jd-kicker-gap:1.25rem; --jd-lead-gap:1.25rem}}
+@layer components{
+  .jd-sec{padding-block:var(--jd-sec-y)}
+  .jd-sec-lg{padding-block:var(--jd-sec-y-lg)}
+  .jd-head{margin-bottom:var(--jd-head-gap)}
+  .jd-kicker-gap{margin-bottom:var(--jd-kicker-gap)}
+  .jd-lead-gap{margin-top:var(--jd-lead-gap)}
+}

@@ -31,11 +31,11 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
   }, [open]);
 
   return (
-    <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
-      <div className="max-w-3xl mb-12">
-        <p className="uppercase mb-5 jd-kicker jd-light">{t.kicker}</p>
+    <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
+      <div className="max-w-3xl jd-head">
+        <p className="uppercase jd-kicker-gap jd-kicker jd-light">{t.kicker}</p>
         <h2 className="text-[#1E293B] jd-section">{t.title}</h2>
-        <p className="mt-5 jd-lead jd-light">{t.subtitle}</p>
+        <p className="jd-lead-gap jd-lead jd-light">{t.subtitle}</p>
       </div>
 
       {/* Cover card — click to open the immersive tour */}

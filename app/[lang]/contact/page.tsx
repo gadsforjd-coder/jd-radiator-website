@@ -39,9 +39,9 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   // email-or-phone, with dial code required when a phone is given).
 
   return (
-    <div className="py-24 px-6 lg:px-14">
+    <div className="jd-sec px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
-        <p className="uppercase mb-5 jd-kicker jd-light">{d.contact.kicker}</p>
+        <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.contact.kicker}</p>
         <h1 className="jd-title">{d.contact.title}</h1>
         <p className="mt-7 jd-lead jd-light">{d.contact.lead}</p>
       </div>
