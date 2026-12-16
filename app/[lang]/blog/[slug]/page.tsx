@@ -6,6 +6,7 @@ import { blogPosts, getPostBySlug, getPostContent, postLocales, formatPostDate }
 import { BASE_URL, SITE_NAME } from "@/lib/constants";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { safeImageSrc, safeLinkHref } from "@/lib/safe-url";
+import { firstBodyImage, internalizeHref, parsePipeTable } from "@/lib/blog-render";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -23,15 +24,18 @@ import { notFound, redirect } from "next/navigation";
  *  - inline "**bold**" becomes <strong> (links inside bold are rendered too).
  *  - a paragraph whose lines all start with "|" is a pipe table
  *    (first row = header, a "|---|" separator row is skipped).
+ * Absolute links to our own host are rewritten to a same-locale path (no
+ * www→apex→locale redirect chain, audit #26).
  */
-function InlineText({ text }: { text: string }) {
+function InlineText({ text, locale }: { text: string; locale: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g);
   return (
     <>
       {parts.map((part, i) => {
         const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
         if (link) {
-          const href = safeLinkHref(link[2]);
+          const safe = safeLinkHref(link[2]);
+          const href = safe ? internalizeHref(safe, locale) : null;
           if (!href) return <span key={i}>{link[1]}</span>;
           return (
             <Link key={i} href={href} className="text-[var(--jd-red)] font-semibold hover:underline">
@@ -41,7 +45,7 @@ function InlineText({ text }: { text: string }) {
         }
         const bold = part.match(/^\*\*([^*]+)\*\*$/);
         if (bold) {
-          return <strong key={i} className="font-semibold text-gray-900"><InlineText text={bold[1]} /></strong>;
+          return <strong key={i} className="font-semibold text-gray-900"><InlineText text={bold[1]} locale={locale} /></strong>;
         }
         return <span key={i}>{part}</span>;
       })}
@@ -49,34 +53,29 @@ function InlineText({ text }: { text: string }) {
   );
 }
 
-function tableCells(row: string): string[] {
-  return row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
-}
-
-function PipeTable({ block }: { block: string }) {
-  const rows = block
-    .split("\n")
-    .filter((row) => !/^\|[\s|:-]+\|$/.test(row.trim()))
-    .map(tableCells);
-  const [head, ...bodyRows] = rows;
+function PipeTable({ block, locale }: { block: string; locale: string }) {
+  // A block of only "|---|" rows parses to null: render nothing instead of
+  // crashing the article (audit F5-P0-03).
+  const table = parsePipeTable(block);
+  if (!table) return null;
   return (
     <div className="my-8 overflow-x-auto">
       <table className="w-full border-collapse text-left text-base text-gray-600">
         <thead>
           <tr>
-            {head.map((cell, i) => (
-              <th key={i} className="border-b-2 border-gray-300 px-3 py-2 font-semibold text-gray-900">
-                <InlineText text={cell} />
+            {table.head.map((cell, i) => (
+              <th key={i} scope="col" className="border-b-2 border-gray-300 px-3 py-2 font-semibold text-gray-900">
+                <InlineText text={cell} locale={locale} />
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {bodyRows.map((row, r) => (
+          {table.rows.map((row, r) => (
             <tr key={r}>
               {row.map((cell, i) => (
                 <td key={i} className="border-b border-gray-200 px-3 py-2">
-                  <InlineText text={cell} />
+                  <InlineText text={cell} locale={locale} />
                 </td>
               ))}
             </tr>
@@ -205,7 +204,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
                 );
               }
               if (paragraph.split("\n").every((line) => line.trim().startsWith("|"))) {
-                return <PipeTable key={i} block={paragraph} />;
+                return <PipeTable key={i} block={paragraph} locale={locale} />;
               }
               const youtube = paragraph.match(/^@youtube\(([A-Za-z0-9_-]{6,})\)$/);
               if (youtube) {
@@ -231,10 +230,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
                 <h2 key={i} className="text-2xl font-bold tracking-tight mt-12 mb-5">{paragraph.slice(3)}</h2>
               ) : paragraph.startsWith(">") ? (
                 <blockquote key={i} className="border-l-4 border-[var(--jd-red)] bg-gray-50 rounded-r-lg px-6 py-5 mb-8 text-lg text-gray-700 leading-relaxed">
-                  <InlineText text={paragraph.replace(/^>\s?/, "")} />
+                  <InlineText text={paragraph.replace(/^>\s?/, "")} locale={locale} />
                 </blockquote>
               ) : (
-                <p key={i} className="text-lg text-gray-600 leading-relaxed mb-6"><InlineText text={paragraph} /></p>
+                <p key={i} className="text-lg text-gray-600 leading-relaxed mb-6"><InlineText text={paragraph} locale={locale} /></p>
               );
             })}
           </div>
