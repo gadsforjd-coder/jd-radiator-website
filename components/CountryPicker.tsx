@@ -6,9 +6,12 @@ import {
   countryName,
   searchCountries,
   PRIORITY_COUNTRIES,
-  COUNTRIES_AZ_NON_PRIORITY,
+  countriesAzNonPriority,
+  COUNTRIES,
+  compareCountries,
   type Country,
 } from "@/lib/countries";
+import { dialCodeFor } from "@/lib/dial-codes";
 
 // Searchable country combobox shared by the calculator, the per-product sizing
 // widget, the contact form and the product quick-inquiry form. value=null means
@@ -44,6 +47,14 @@ import {
 //   • editing     → only the matches (1 char → English-name prefixes only;
 //     2+ chars → full prefix-first ranking). "Other" shows only if the query
 //     actually refers to "other"/"其他". The 常用 group is NOT mixed in.
+//   • the A–Z list and same-rank search results are ordered by the country
+//     name in the PAGE language (zh pinyin, ru/mn Cyrillic, es Spanish).
+//
+// mode="dial" (contact form phone field, 珊 2026-12-16): the same combobox used
+// as a "country + calling code" picker. Rows show the name with "+code" on the
+// right, the committed text reads "+7 Kazakhstan", typing digits ("7", "+86")
+// filters by calling code, and there is no "Other" row (every listed country
+// has a code). value=null simply means "no code chosen yet".
 export default function CountryPicker({
   value,
   onChange,
@@ -52,6 +63,7 @@ export default function CountryPicker({
   className,
   showFactor = true,
   id,
+  mode = "country",
 }: {
   value: Country | null;
   onChange: (c: Country | null) => void;
@@ -66,9 +78,17 @@ export default function CountryPicker({
   // the country, so they pass showFactor={false} to hide the ×factor badges.
   showFactor?: boolean;
   id?: string; // optional input id, so a <label htmlFor> can target it
+  mode?: "country" | "dial";
 }) {
+  const dial = mode === "dial";
+  // Text shown in the box for a committed country.
+  const label = (c: Country) => {
+    const name = countryName(c, locale);
+    const dc = dial ? dialCodeFor(c.code) : "";
+    return dc ? `+${dc} ${name}` : name;
+  };
   // The single source of truth for what the <input> shows.
-  const [text, setText] = useState(value ? countryName(value, locale) : "");
+  const [text, setText] = useState(value ? label(value) : "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   // Has the user edited the text since the box was focused / a pick was made?
@@ -87,7 +107,7 @@ export default function CountryPicker({
     if (value === lastValueRef.current) return;
     lastValueRef.current = value;
     if (value) {
-      setText(countryName(value, locale));
+      setText(label(value));
       setEdited(false);
     } else if (!focusedRef.current) {
       setText("");
@@ -115,7 +135,7 @@ export default function CountryPicker({
   function closeAndSnap() {
     setOpen(false);
     setEdited(false);
-    setText(value ? countryName(value, locale) : "");
+    setText(value ? label(value) : "");
   }
 
   const searching = edited && text.trim().length > 0;
@@ -126,16 +146,20 @@ export default function CountryPicker({
   //                (they are not shown twice — 店小二 2026-12-01). `displayRows`
   //                is the FLAT selectable list in exact render order; keyboard
   //                navigation and `active` operate on it.
+  const azRows = countriesAzNonPriority(locale);
+  const digitQuery = dial ? text.trim().replace(/^\+/, "") : "";
   const displayRows: Country[] = searching
-    ? searchCountries(text)
-    : [...PRIORITY_COUNTRIES, ...COUNTRIES_AZ_NON_PRIORITY];
+    ? dial && /^\d+$/.test(digitQuery)
+      ? searchByDialCode(digitQuery, locale)
+      : searchCountries(text, locale)
+    : [...PRIORITY_COUNTRIES, ...azRows];
 
   // Whether to show the trailing "Other" catch-all row. Only when browsing OR
   // the query genuinely refers to "other"/"其他" — never as permanent filler
   // under real search results (店小二 2026-12-01).
   const q = text.trim().toLowerCase();
   const showOther =
-    !searching || "other".startsWith(q) || "其他".startsWith(text.trim());
+    !dial && (!searching || "other".startsWith(q) || "其他".startsWith(text.trim()));
 
   // The user edited the input (typing, backspace, IME — anything). Mirror the
   // DOM into state verbatim and invalidate a committed selection: from here on
@@ -152,7 +176,7 @@ export default function CountryPicker({
   function select(c: Country | null) {
     onChange(c);
     lastValueRef.current = c; // our own change — the sync effect need not react
-    setText(c ? countryName(c, locale) : "");
+    setText(c ? label(c) : "");
     setEdited(false);
     setOpen(false);
     setActive(0);
@@ -191,7 +215,15 @@ export default function CountryPicker({
   // only pass the two required dict keys still get a sensible header.
   const frequentLabel =
     dict.countryFrequent ??
-    (locale === "zh" ? "常用" : locale === "ru" ? "Частые" : "Frequent");
+    (locale === "zh"
+      ? "常用"
+      : locale === "ru"
+        ? "Частые"
+        : locale === "mn"
+          ? "Түгээмэл"
+          : locale === "es"
+            ? "Frecuentes"
+            : "Frequent");
 
   // Shared row renderer so the 常用 group and the A–Z list look identical.
   function renderRow(c: Country, flatIndex: number) {
@@ -210,7 +242,10 @@ export default function CountryPicker({
         } ${value?.code === c.code ? "font-semibold" : ""}`}
       >
         <span>{countryName(c, locale)}</span>
-        {showFactor && (
+        {dial && (
+          <span className="text-gray-500 text-xs whitespace-nowrap tabular-nums">+{dialCodeFor(c.code)}</span>
+        )}
+        {showFactor && !dial && (
           <span className="text-gray-400 text-xs whitespace-nowrap">×{c.factor.toFixed(2)}</span>
         )}
       </li>
@@ -277,7 +312,7 @@ export default function CountryPicker({
               {/* Full list, A–Z by English name, EXCLUDING the 常用 countries
                   (they are pinned above — no duplicates). Flat indices continue
                   after the priority group so keyboard nav stays in visual order. */}
-              {COUNTRIES_AZ_NON_PRIORITY.map((c, i) =>
+              {azRows.map((c, i) =>
                 renderRow(c, PRIORITY_COUNTRIES.length + i),
               )}
             </>
@@ -307,5 +342,17 @@ export default function CountryPicker({
         </ul>
       )}
     </div>
+  );
+}
+
+// Dial-mode search by calling code: countries whose code starts with the typed
+// digits; exact code matches first ("7" → Russia, Kazakhstan before +76x…),
+// then by name in the page language.
+function searchByDialCode(digits: string, locale: string): Country[] {
+  return COUNTRIES.filter((c) => dialCodeFor(c.code).startsWith(digits)).sort(
+    (a, b) =>
+      Number(dialCodeFor(b.code) === digits) - Number(dialCodeFor(a.code) === digits) ||
+      dialCodeFor(a.code).length - dialCodeFor(b.code).length ||
+      compareCountries(a, b, locale),
   );
 }

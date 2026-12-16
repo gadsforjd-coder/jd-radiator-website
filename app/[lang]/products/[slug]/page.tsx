@@ -15,6 +15,7 @@ import QuickInquiry from "./QuickInquiry";
 import { generatedDescription, getProductExtras } from "@/lib/productCopy";
 import { getBuyerPage } from "@/lib/productBuyerPages";
 import BuyerProductPage from "./BuyerProductPage";
+import { productMetaDescription, productLdDescription } from "@/lib/productMeta";
 
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
@@ -38,9 +39,7 @@ export async function generateMetadata({
   const categoryName = labels[product.category] || product.category;
   const localizedSubtitle = getLocalizedSubtitle(slug, lang);
   const title = `${product.model} ${localizedSubtitle} — ${categoryName}`;
-  const description = product.factoryData
-    ? `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange} (ΔT=50°C, factory data), heights ${heightsWithNote(slug, product.specs.heights, "en")}. New ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
-    : `${product.model} ${localizedSubtitle}. Heat output ${product.specs.heatRange}, heights ${heightsWithNote(slug, product.specs.heights, "en")}. CE/EN442-certified ${categoryName.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
+  const description = productMetaDescription(product, lang, categoryName, localizedSubtitle);
   const images = getProductImages(slug);
 
   // Buyer-question pages (lib/productBuyerPages.ts): buyer-wording title/description.
@@ -85,14 +84,14 @@ function ProductJsonLd({ product, lang }: { product: NonNullable<ReturnType<type
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${product.model} ${getLocalizedSubtitle(product.slug, lang)}`,
-    description: `${labels[product.category]} by ${SITE_NAME}. Heat output ${product.specs.heatRange}, pressure rating ${product.specs.pressure}. Available in ${product.specs.colors}.`,
+    description: productLdDescription(product, lang, labels[product.category] || product.category),
     brand: { "@type": "Brand", name: SITE_NAME },
     manufacturer: {
       "@type": "Organization",
       name: "Tianjin Jiuding Yangguang HVAC Co., Ltd.",
     },
     image: images.length > 0 ? images.map((i) => `${BASE_URL}${i}`) : undefined,
-    material: product.specs.material,
+    material: localizeSpecValue(product.specs.material, lang),
     url: `${BASE_URL}/${lang}/products/${product.slug}`,
     inLanguage: lang,
   };
@@ -258,7 +257,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
         {images.length > 0 ? (
-          <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} />
+          <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} photoAlt={d.products.galleryPhotoAlt} viewAlt={d.products.galleryViewAlt} />
         ) : (
           <div className="min-h-[400px] bg-gray-100 flex items-center justify-center rounded-lg">
             <span className="text-6xl font-black text-gray-200">{product.model}</span>
@@ -306,7 +305,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               model={product.model}
               t={d.contact.quickInquiry}
               countryDict={{
-                countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+                countrySearchPlaceholder: d.contact.formTargetCountry,
                 countryOther: d.calculator.countryOther,
               }}
             />

@@ -79,12 +79,11 @@ export default async function CollaboratePage({ params }: { params: Promise<{ la
             formSending: d.contact.formSending,
             formSuccess: d.contact.formSuccess,
             formError: d.contact.formError,
-            formCountryRequired: d.contact.formCountryRequired,
             formNoJsHelp: d.contact.formNoJsHelp,
           }}
           locale={locale}
           countryDict={{
-            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+            countrySearchPlaceholder: d.contact.formTargetCountry,
             countryOther: d.calculator.countryOther,
           }}
         />

@@ -55,14 +55,13 @@ export function CollaborateForm({
   // Shared form status strings (sending / success / error / country required).
   t: Pick<
     Dictionary["contact"],
-    "formSending" | "formSuccess" | "formError" | "formCountryRequired" | "formNoJsHelp"
+    "formSending" | "formSuccess" | "formError" | "formNoJsHelp"
   >;
   locale: string;
   countryDict: { countrySearchPlaceholder: string; countryOther: string };
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [country, setCountry] = useState<Country | null>(null);
-  const [countryError, setCountryError] = useState(false);
   // `mounted` doubles as the hydration gate: the submit button stays disabled
   // until React has hydrated, so a pre-hydration tap can never fall through to
   // a native form submit.
@@ -94,12 +93,6 @@ export function CollaborateForm({
       return;
     }
 
-    if (!country) {
-      setCountryError(true);
-      track("inquiry_blocked", { reason: "no_country", form_location: FORM_LOCATION });
-      return;
-    }
-
     const interest = ((raw.get("interest") as string) || "").trim();
     const userMessage = ((raw.get("message") as string) || "").trim();
     // /api/inquiry has no partner-type field (and the 台账 rejects unknown
@@ -116,7 +109,7 @@ export function CollaborateForm({
       name: ((raw.get("name") as string) || "").trim(),
       email: ((raw.get("email") as string) || "").trim(),
       company: ((raw.get("company") as string) || "").trim(),
-      country: country.en, // canonical English country name
+      country: country?.en ?? "", // canonical English country name
       message,
       page: path,
       locale: path.split("/")[1] || locale,
@@ -125,7 +118,7 @@ export function CollaborateForm({
     };
 
     setStatus("sending");
-    track("inquiry_attempt", { country: country.en, form_location: FORM_LOCATION });
+    track("inquiry_attempt", { country: country?.en ?? "", form_location: FORM_LOCATION });
 
     let captured = false;
     let httpStatus = 0;
@@ -145,7 +138,7 @@ export function CollaborateForm({
     if (!captured) {
       track("inquiry_failed", {
         status: httpStatus,
-        country: country.en,
+        country: country?.en ?? "",
         form_location: FORM_LOCATION,
       });
       setStatus("error");
@@ -195,16 +188,14 @@ export function CollaborateForm({
           value={country}
           onChange={(v) => {
             setCountry(v);
-            setCountryError(false);
           }}
           locale={locale}
           dict={countryDict}
           showFactor={false}
-          className={`w-full p-3 border rounded-lg bg-white focus:border-[var(--jd-orange)] focus:outline-none transition-colors ${countryError ? "border-red-500" : "border-gray-300"}`}
+          className={`w-full p-3 border rounded-lg bg-white focus:border-[var(--jd-orange)] focus:outline-none transition-colors border-gray-300`}
         />
       </div>
-      {countryError && <p className="text-red-600 text-xs mb-3">{t.formCountryRequired}</p>}
-      <div className={countryError ? "" : "mb-5"} />
+      <div className="mb-5" />
       <select name="interest" defaultValue="" className={`${inputCls} mb-5 text-gray-500`}>
         <option value="">{c.formInterest}</option>
         <option value="export">{c.formInterestExport}</option>

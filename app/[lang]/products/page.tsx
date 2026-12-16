@@ -61,7 +61,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   return (
     <div>
       <div className="relative h-[240px] lg:h-[400px] overflow-hidden bg-[#1C1310]">
-        <Image src="/assets/ai-images/stock-panel-radiator.jpg" alt="Panel radiator" fill className="object-cover opacity-40" sizes="100vw" priority />
+        <Image src="/assets/ai-images/stock-panel-radiator.jpg" alt="" aria-hidden="true" fill className="object-cover opacity-40" sizes="100vw" priority />
         <div className="absolute inset-0 flex items-end px-6 lg:px-14 pb-8 lg:pb-12">
           <div className="max-w-4xl w-full">
             <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-4">{d.products.kicker}</p>

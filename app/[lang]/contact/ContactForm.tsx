@@ -1,12 +1,12 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
-import { COUNTRIES, countryName, type Country } from "@/lib/countries";
-import { dialCodeFor, countriesForDialCode } from "@/lib/dial-codes";
+import { COUNTRIES, countryByIso, type Country } from "@/lib/countries";
+import { dialCodeFor } from "@/lib/dial-codes";
 import { useAssignedSales } from "../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../ContactContext";
 import NoJsInquiryHelp from "../NoJsInquiryHelp";
@@ -74,16 +74,15 @@ export function ContactForm({
   locale,
   countryDict,
   initialCountryCode = null,
-  initialDialCode = "",
   initialPostal = "",
 }: {
   t: Dictionary["contact"];
   locale: string;
   // Minimal dict for the shared CountryPicker (search placeholder + "Other").
   countryDict: { countrySearchPlaceholder: string; countryOther: string };
-  // IP-geo pre-fill from the server (all user-editable).
+  // Optional pre-selected target country (user-editable). Not used by the
+  // contact page today: the target country starts empty (珊 2026-11-30/12-16).
   initialCountryCode?: string | null;
-  initialDialCode?: string;
   initialPostal?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -105,91 +104,52 @@ export function ContactForm({
   const [images, setImages] = useState<File[]>([]);
   const [docs, setDocs] = useState<File[]>([]);
   const [hint, setHint] = useState("");
+  // 目标国 / destination country: where the products will be used. OPTIONAL
+  // (珊 2026-12-16): may be left empty, the 台账 column then stays empty.
   const [country, setCountry] = useState<Country | null>(
     initialCountryCode
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
       : null,
   );
-  // dial_code is linked to the country but stays independently editable so a
-  // visitor on a different line can correct it. "" means unset.
-  const [dialCode, setDialCode] = useState<string>(initialDialCode);
-  const [countryError, setCountryError] = useState(false);
+  // Phone country (calling code), picked from the same searchable list shown as
+  // "Name +code" (D1, 珊 2026-12-16). It follows the target country until the
+  // visitor picks a phone country themselves; from then on the two fields are
+  // fully independent (KZ target → phone +7 → switch phone to China +86 → the
+  // target stays Kazakhstan). The 台账 still gets "+86 xxxx" (server fmtPhone).
+  const [phoneCountry, setPhoneCountry] = useState<Country | null>(
+    initialCountryCode
+      ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
+      : null,
+  );
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [dialError, setDialError] = useState(false);
-  // Reverse dial-code → country candidates. When the user types a dial code that
-  // several countries share (+7 RU/KZ, +1 US/CA, +44, …) we DON'T hard-lock to
-  // one — we surface the candidates here for the user to pick. [] = no chooser.
-  const [dialCandidates, setDialCandidates] = useState<Country[]>([]);
+
+  // Target country empty → preselect the phone country from the visitor's IP
+  // country (edge geo cookie set by middleware; bots/unknown get none, and a
+  // country we don't carry is ignored). The visitor can change it.
+  useEffect(() => {
+    if (phoneTouched || phoneCountry || country) return;
+    const m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    const ip = m ? countryByIso(m[1]) : null;
+    if (ip && dialCodeFor(ip.code)) setPhoneCountry(ip);
+    // Mount-only: later changes are driven by the visitor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function onCountryChange(c: Country | null) {
     setCountry(c);
-    setCountryError(false);
-    // Picking a country is the authoritative signal: clear any pending reverse
-    // dial-code chooser so the two flows never fight each other.
-    setDialCandidates([]);
-    if (c) {
-      // Auto-fill the dial code from the chosen country (overwrites — selecting
-      // a country is an explicit signal).
-      const dc = dialCodeFor(c.code);
-      if (dc) {
-        setDialCode(dc);
-        setDialError(false);
-      }
-    } else {
-      // Country cleared (the picker's editQuery→onChange(null) path, or an
-      // explicit clear): also clear the dial code so we never leave an orphan
-      // +code behind with no country (店小二 2026-12-01).
-      setDialCode("");
+    // Default the phone country to the target country — only while the visitor
+    // hasn't chosen a phone country themselves.
+    if (c && !phoneTouched) {
+      setPhoneCountry(c);
       setDialError(false);
     }
   }
 
-  // A reverse-lookup candidate pill was clicked: set the country and its
-  // canonical dial code (the normal forward flow), but KEEP the candidate row
-  // visible so the user can still switch to the other shared-code country — it
-  // is a chooser, not a hard lock (店小二 2026-12-01).
-  function onPickCandidate(c: Country) {
-    setCountry(c);
-    setCountryError(false);
-    const dc = dialCodeFor(c.code);
-    if (dc) {
-      setDialCode(dc);
-      setDialError(false);
-    }
-    // Intentionally does NOT clear dialCandidates — the pill row stays so the
-    // choice remains switchable.
-  }
-
-  // Forward: the user edits the dial-code box directly. We run the REVERSE
-  // lookup so entering a code auto-selects its country (380 → Ukraine). For a
-  // code shared by several countries we present the candidates to choose from
-  // instead of hard-locking one — and we never overwrite an already-correct
-  // country selection (so the forward country→code flow isn't disturbed).
-  function onDialCodeChange(raw: string) {
-    const digits = raw.replace(/[^\d]/g, "");
-    setDialCode(digits);
+  function onPhoneCountryChange(c: Country | null) {
+    setPhoneCountry(c);
+    setPhoneTouched(true);
     setDialError(false);
-
-    const candidates = COUNTRIES.filter((c) =>
-      countriesForDialCode(digits).includes(c.code),
-    );
-    if (digits && candidates.length === 1) {
-      // Unambiguous → auto-select, unless already selected.
-      setDialCandidates([]);
-      if (country?.code !== candidates[0].code) {
-        setCountry(candidates[0]);
-        setCountryError(false);
-      }
-    } else if (digits && candidates.length > 1) {
-      // Ambiguous → offer the choice; don't change the selection yet unless the
-      // current selection is no longer one of the candidates.
-      setDialCandidates(candidates);
-      if (country && !candidates.some((c) => c.code === country.code)) {
-        setCountry(null);
-      }
-    } else {
-      // Unknown / empty code → no chooser; leave the country as the user left it.
-      setDialCandidates([]);
-    }
   }
 
   async function onAddImages(e: React.ChangeEvent<HTMLInputElement>) {
@@ -225,26 +185,21 @@ export function ContactForm({
     const email = ((raw.get("email") as string) || "").trim();
     const phone = ((raw.get("phone") as string) || "").trim();
 
-    // Country is required.
-    if (!country) {
-      setCountryError(true);
-      return;
-    }
     // At least one contact channel (email OR phone) is required — email is no
     // longer hard-required on its own.
     if (!email && !phone) {
       setStatus("nocontact");
       return;
     }
-    // When a phone is given, the dial code is required (so the number is dialable).
-    const dc = dialCode.replace(/[^\d]/g, "");
+    // When a phone is given, its country code is required (so it is dialable).
+    const dc = phoneCountry ? dialCodeFor(phoneCountry.code) : "";
     if (phone && !dc) {
       setDialError(true);
       return;
     }
 
     const path = typeof window !== "undefined" ? window.location.pathname : "";
-    const countryLabel = country.en; // store the canonical English name
+    const countryLabel = country ? country.en : ""; // canonical English name; "" = not given
     const text = {
       name: (raw.get("name") as string) || "",
       email,
@@ -273,7 +228,7 @@ export function ContactForm({
           umami?: { track: (n: string, d?: Record<string, unknown>) => void };
         }
       ).umami?.track("inquiry_attempt", {
-        country: countryLabel,
+        country: countryLabel || undefined,
         region: text.region || undefined,
       });
     } catch {}
@@ -308,7 +263,7 @@ export function ContactForm({
           }
         ).umami?.track("inquiry_failed", {
           status: httpStatus,
-          country: countryLabel,
+          country: countryLabel || undefined,
           form_location: "contact",
         });
       } catch {}
@@ -344,9 +299,9 @@ export function ContactForm({
     setImages([]);
     setDocs([]);
     setCountry(null);
-    setDialCode("");
+    setPhoneCountry(null);
+    setPhoneTouched(false);
     setDialError(false);
-    setCountryError(false);
 
     // Attachments → Feishu: only once the inquiry is captured and has an id.
     // Sent sequentially, one file per request, each with a timeout. A failed
@@ -468,8 +423,8 @@ export function ContactForm({
         <input name="email" type="email" placeholder={t.formEmail} className="p-3 border border-gray-300 rounded w-full" />
       </div>
 
-      {/* Country (required, searchable, IP-preselected, editable) + region (optional) */}
-      <div className="grid grid-cols-2 gap-5 mb-1">
+      {/* 目标国 / destination country (optional, searchable) + region (optional) */}
+      <div className="grid grid-cols-2 gap-5 mb-5">
         <div>
           <CountryPicker
             value={country}
@@ -477,64 +432,33 @@ export function ContactForm({
             locale={locale}
             dict={countryDict}
             showFactor={false}
-            className={`w-full p-3 border rounded bg-white ${countryError ? "border-red-500" : "border-gray-300"}`}
+            className="w-full p-3 border rounded bg-white border-gray-300"
           />
         </div>
         <input name="region" placeholder={t.formRegion} defaultValue="" className="p-3 border border-gray-300 rounded w-full h-[50px]" />
       </div>
-      {countryError && <p className="text-red-600 text-xs mb-3">{t.formCountryRequired}</p>}
-      <div className={countryError ? "" : "mb-5"} />
 
-      {/* Phone with linked dial code (dial code required when phone filled) + company.
-          Stacks on mobile (grid-cols-1) so the phone field keeps full width beside
-          the 86px dial-code box — at 2 columns on a narrow phone the input was too
-          narrow and clipped the "Phone / WhatsApp" placeholder. */}
+      {/* Phone: searchable "country +code" picker + number, then company.
+          Stacks on mobile (grid-cols-1) so the two phone parts keep usable width. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <div className="flex gap-2">
-          <div className={`flex items-center rounded border bg-white px-2 w-[86px] shrink-0 ${dialError ? "border-red-500" : "border-gray-300"}`}>
-            <span className="text-gray-500">+</span>
-            <input
-              name="dial_code"
-              inputMode="numeric"
-              value={dialCode}
-              onChange={(e) => onDialCodeChange(e.target.value)}
-              placeholder={t.formDialCode}
-              aria-label={t.formDialCode}
-              className="w-full p-2 bg-transparent outline-none"
+          <div className="w-[46%] shrink-0">
+            <CountryPicker
+              mode="dial"
+              value={phoneCountry}
+              onChange={onPhoneCountryChange}
+              locale={locale}
+              dict={{ ...countryDict, countrySearchPlaceholder: t.formPhoneCountry }}
+              showFactor={false}
+              className={`w-full p-3 border rounded bg-white text-ellipsis ${dialError ? "border-red-500" : "border-gray-300"}`}
             />
           </div>
-          {/* flex-1 min-w-0 so the input fills the space beside the dial-code
-              box and the placeholder ("Phone / WhatsApp", long in RU/MN) isn't
-              clipped — a fixed/w-full width truncated it on narrow viewports. */}
-          <input name="phone" placeholder={t.formPhone} className="flex-1 min-w-0 p-3 border border-gray-300 rounded" />
+          {/* flex-1 min-w-0 so the number input takes the remaining width. */}
+          <input name="phone" type="tel" placeholder={t.formPhone} className="flex-1 min-w-0 p-3 border border-gray-300 rounded" />
         </div>
         <input name="company" placeholder={t.formCompany} className="p-3 border border-gray-300 rounded w-full" />
       </div>
       {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
-
-      {/* Reverse dial-code chooser: a code shared by several countries (+7, +1,
-          +44, …) is ambiguous, so instead of guessing we let the user pick.
-          Selecting here runs the normal country flow (sets the country and its
-          canonical dial code). */}
-      {dialCandidates.length > 1 && (
-        <div className="-mt-3 mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-gray-500">+{dialCode}:</span>
-          {dialCandidates.map((c) => (
-            <button
-              key={c.code}
-              type="button"
-              onClick={() => onPickCandidate(c)}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                country?.code === c.code
-                  ? "border-[var(--jd-red)] bg-[var(--jd-red)]/10 text-[var(--jd-red)] font-semibold"
-                  : "border-gray-300 text-gray-700 hover:border-gray-500"
-              }`}
-            >
-              {countryName(c, locale)}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* Postal / ZIP (optional, IP-prefilled, editable) */}
       <input
