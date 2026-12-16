@@ -44,7 +44,7 @@ function track(name: string, data?: Record<string, unknown>) {
 }
 
 const inputCls =
-  "p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors";
+  "ym-disable-keys p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors";
 
 export function CollaborateForm({
   c,

@@ -278,7 +278,7 @@ export default function CountryPicker({
         }}
         onChange={(e) => editText(e.target.value)}
         onKeyDown={onKeyDown}
-        className={selectCls}
+        className={`ym-disable-keys ${selectCls}`}
       />
       {open && (
         <ul

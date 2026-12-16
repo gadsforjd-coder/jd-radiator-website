@@ -210,13 +210,13 @@ export default function QuickInquiry({
           name="name"
           placeholder={t.name}
           required
-          className="p-3 border border-gray-300 rounded w-full bg-white"
+          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
         />
         <input
           name="contact"
           placeholder={t.contact}
           required
-          className="p-3 border border-gray-300 rounded w-full bg-white"
+          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
         />
       </div>
 
@@ -239,7 +239,7 @@ export default function QuickInquiry({
       <input
         name="requirement"
         placeholder={t.requirement}
-        className="p-3 border border-gray-300 rounded w-full bg-white mb-3"
+        className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white mb-3"
       />
 
       {/* Honeypot — hidden from humans, catches bots. */}
@@ -249,7 +249,7 @@ export default function QuickInquiry({
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        className="hidden"
+        className="ym-disable-keys hidden"
       />
 
       <button
