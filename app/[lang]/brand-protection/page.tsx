@@ -62,7 +62,7 @@ export default async function BrandProtectionPage({
   return (
     <div>
       {/* Hero */}
-      <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">
           {t.kicker}
         </p>

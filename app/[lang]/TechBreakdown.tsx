@@ -65,15 +65,15 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
   const shown = !armed || visible;
 
   return (
-    <section ref={sectionRef} className="relative py-28 lg:py-36 px-6 lg:px-14 bg-[#FFF7ED] overflow-hidden jd-tech">
+    <section ref={sectionRef} className="relative jd-sec-lg px-6 lg:px-14 bg-[#FFF7ED] overflow-hidden jd-tech">
       {/* Ambient background */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-[var(--jd-red)]/[0.06] rounded-full blur-[200px]" />
 
       {/* Header */}
-      <div className="relative z-10 text-center mb-20">
-        <p className={`uppercase mb-5 jd-kicker jd-light transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
+      <div className="relative z-10 text-center jd-head">
+        <p className={`uppercase jd-kicker-gap jd-kicker jd-light transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
         <h2 className={`text-[#1E293B] jd-section transition-all duration-700 delay-100 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
-        <p className={`mt-4 max-w-2xl mx-auto jd-lead jd-light transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
+        <p className={`jd-lead-gap max-w-2xl mx-auto jd-lead jd-light transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
       </div>
 
       {/* Main layout: product image center + feature cards */}
@@ -187,7 +187,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
 
       {/* Stats bar */}
       {stats && stats.length > 0 && (
-        <div className={`relative z-10 max-w-5xl mx-auto mt-24 transition-all duration-700 delay-[800ms] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`relative z-10 max-w-5xl mx-auto mt-12 md:mt-16 lg:mt-24 transition-all duration-700 delay-[800ms] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#F1E7DC] rounded-2xl bg-white shadow-[0_4px_20px_rgba(30,41,59,0.05)]">
             {stats.map((s, i) => (
               <div key={i} className={`py-7 px-8 text-center ${i < stats.length - 1 ? "lg:border-r border-[#F1E7DC]" : ""} ${i < 2 ? "border-b lg:border-b-0 border-[#F1E7DC]" : ""}`}>

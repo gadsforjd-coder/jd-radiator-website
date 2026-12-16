@@ -40,18 +40,18 @@ export default async function BlogPage({ params }: { params: Promise<{ lang: str
   return (
     <div>
       {/* Hero */}
-      <section className="py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.blog.kicker}</p>
         <h1 className="jd-title max-w-3xl text-balance">{d.blog.title}</h1>
         <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">{d.blog.intro}</p>
       </section>
 
       {/* Post list */}
-      <section className="py-24 px-6 lg:px-14 bg-white">
+      <section className="jd-sec px-6 lg:px-14 bg-white">
         <div className="max-w-3xl mx-auto">
           {posts.map(({ post, c }) => {
             return (
-              <article key={post.slug} className="border-b border-gray-200 pb-10 mb-10">
+              <article key={post.slug} className="border-b border-gray-200 pb-10 mb-10 last:mb-0">
                 <time dateTime={post.date} className="text-sm text-gray-400 font-semibold">{formatPostDate(post.date, locale)}</time>
                 <h2 className="text-2xl lg:text-3xl font-bold tracking-tight mt-2">
                   <Link href={`/${locale}/blog/${post.slug}`} className="hover:text-[var(--jd-red)] transition-colors">{c.title}</Link>

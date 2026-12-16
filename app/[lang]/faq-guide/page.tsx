@@ -109,7 +109,7 @@ export default async function FaqGuidePage({
       <FaqGuideJsonLd faqs={c.faqs} lang={lang} />
 
       {/* Hero */}
-      <section className="py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">
           {c.kicker}
         </p>

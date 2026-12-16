@@ -48,7 +48,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ lang
   ];
 
   return (
-    <div className="py-24 px-6 lg:px-14">
+    <div className="jd-sec px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.documents.kicker}</p>
         <h1 className="jd-title text-balance">{d.documents.title}</h1>

@@ -211,9 +211,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           simply land at the top of the page (the hero <section id="hero"> above). */}
 
       {/* Products — with numbering, hover glow, featured card */}
-      <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14">
-        <div className="max-w-4xl mb-14">
-          <p className="uppercase mb-5 jd-kicker jd-light">{d.products.kicker}</p>
+      <section className="bg-white text-[#1E293B] jd-sec px-6 lg:px-14">
+        <div className="max-w-4xl jd-head">
+          <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.products.kicker}</p>
           <h2 className="jd-section">{d.products.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -275,9 +275,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       />
 
       {/* Applications — use cases */}
-      <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14">
-        <div className="max-w-4xl mb-14">
-          <p className="uppercase mb-5 jd-kicker jd-light">{d.applications.kicker}</p>
+      <section className="bg-[#FFF7ED] text-[#1E293B] jd-sec px-6 lg:px-14">
+        <div className="max-w-4xl jd-head">
+          <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.applications.kicker}</p>
           <h2 className="jd-section">{d.applications.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -312,9 +312,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </section>
 
       {/* Manufacturing — light section with white-framed factory photo cards */}
-      <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
-        <div className="max-w-4xl mb-14">
-          <p className="uppercase mb-5 jd-kicker jd-light">{d.manufacturing.kicker}</p>
+      <section className="bg-white text-[#1E293B] jd-sec px-6 lg:px-14 overflow-hidden">
+        <div className="max-w-4xl jd-head">
+          <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.manufacturing.kicker}</p>
           <h2 className="jd-section">{d.manufacturing.title}</h2>
         </div>
         {/* Each manufacturing step shown with its own photo */}
@@ -334,9 +334,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/25 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5">
+              <div className="absolute bottom-0 left-0 right-0 p-4 lg:p-5">
                 <b className="block text-white/60 mb-1 jd-index">0{i + 1}</b>
-                <span className="text-white jd-card">{m.label}</span>
+                {/* Long single words (mn "хэлбэржүүлэлт") must wrap inside the
+                    half-width mobile card instead of being clipped. */}
+                <span className="block text-white jd-card hyphens-auto [overflow-wrap:anywhere]">{m.label}</span>
               </div>
             </div>
           ))}
@@ -347,11 +349,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <VRTour url={vrTourUrl(locale)} t={d.vr} />
 
       {/* OEM/ODM Support — Interactive process flow */}
-      <section className="relative py-28 px-6 lg:px-14 bg-white overflow-hidden">
+      <section className="relative jd-sec-lg px-6 lg:px-14 bg-white overflow-hidden">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[var(--jd-orange)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10">
-          <div className="text-center max-w-5xl mx-auto mb-20">
-            <p className="uppercase mb-5 jd-kicker jd-light">{d.oemSupport.kicker}</p>
+          <div className="text-center max-w-5xl mx-auto jd-head">
+            <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.oemSupport.kicker}</p>
             {/* One line on desktop (lg:whitespace-nowrap); on mobile it wraps but
                 text-balance evens the lines so no single word is orphaned. The
                 md step keeps the longer translations (RU/MN) from overflowing
@@ -404,11 +406,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </section>
 
       {/* Why Choose Jiuding — Bold numbered reasons */}
-      <section className="relative py-28 px-6 lg:px-14 bg-white overflow-hidden">
+      <section className="relative jd-sec-lg px-6 lg:px-14 bg-white overflow-hidden">
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-[var(--jd-red)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10 max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="uppercase mb-5 jd-kicker jd-light">{d.whyChoose.kicker}</p>
+          <div className="text-center jd-head">
+            <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.whyChoose.kicker}</p>
             <h2 className="text-[#1E293B] jd-section">{d.whyChoose.title}</h2>
           </div>
           <WhyChooseList
@@ -439,7 +441,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           the full /contact page, where they dropped off before submitting. The
           form POSTs to /api/inquiry in place (no page jump) and is attributed with
           location="home". scroll-mt-24 clears the fixed 96px header on landing. */}
-      <section id="quick-inquiry" className="scroll-mt-24 py-24 px-6 lg:px-14 bg-white">
+      <section id="quick-inquiry" className="scroll-mt-24 jd-sec px-6 lg:px-14 bg-white">
         <div className="max-w-2xl mx-auto">
           <p className="text-center uppercase mb-6 jd-kicker jd-light">{d.contact.kicker}</p>
           <QuickInquiry
@@ -457,15 +459,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </section>
 
       {/* Contact CTA — signature orange block with white text */}
-      <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
+      <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-[#F97316] via-[var(--jd-orange)] to-[var(--jd-orange-dark)] p-12 lg:p-20">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/10 rounded-full blur-[120px]" />
           <div className="grid lg:grid-cols-[200px_1fr] gap-12 items-center relative z-10">
             <img src="/assets/logo.png" alt="Jiuding" className="w-full max-w-[200px] brightness-0 invert" />
             <div>
-              <p className="text-white/80 uppercase mb-5 jd-kicker">{d.contact.kicker}</p>
+              <p className="text-white/80 uppercase jd-kicker-gap jd-kicker">{d.contact.kicker}</p>
               <h2 className="text-white jd-section">{d.contact.title}</h2>
-              <p className="text-white/80 mt-4 mb-8 jd-lead">{d.contact.lead}</p>
+              <p className="text-white/80 jd-lead-gap mb-8 jd-lead">{d.contact.lead}</p>
               <div className="flex gap-4 flex-wrap">
                 <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home" className="inline-flex min-h-14 items-center px-8 bg-white text-[var(--jd-orange)] rounded-sm jd-action hover:bg-orange-50 transition-all hover:shadow-[0_0_30px_rgba(255,255,255,0.35)]">{d.contact.email}</Link>
                 <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home_alt" className="inline-flex min-h-14 items-center px-8 border border-white/60 text-white rounded-sm jd-action hover:border-white hover:bg-white/10 transition-all">{d.contact.cta2}</Link>

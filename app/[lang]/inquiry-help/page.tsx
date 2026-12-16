@@ -35,7 +35,7 @@ export default async function InquiryHelpPage({
   const t = d.inquiryHelp;
 
   return (
-    <div className="py-24 px-6 lg:px-14">
+    <div className="jd-sec px-6 lg:px-14">
       <div className="max-w-3xl">
         <h1 className="jd-title text-balance">{t.title}</h1>
         <p className="text-xl text-gray-500 leading-relaxed mt-6 text-pretty">{t.lead}</p>
