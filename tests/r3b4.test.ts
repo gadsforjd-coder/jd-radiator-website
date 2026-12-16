@@ -62,3 +62,56 @@ test("QuickInquiry country label uses countryLabel, all callers pass it", () => 
     assert.match(src, /countryLabel: d\.contact\.formCountry/, f);
   }
 });
+
+// --- Claims / copy regressions ---------------------------------------------
+const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const LOCALES = ["en", "zh", "ru", "mn", "es"];
+
+test("F3-P1-04: no category-wide CE claim in page meta", () => {
+  const seo = read("lib/seo.ts");
+  for (const bad of ["CE certified,", "通过 CE 认证", "Сертификат CE,", "CE гэрчилгээтэй, RAL", "Certificado CE,", "carry CE marking and"]) {
+    assert.ok(!seo.includes(bad), bad);
+  }
+});
+
+test("F3-P1-04: product intros claim CE only for steel panel models", () => {
+  const src = read("lib/products.ts");
+  const start = src.indexOf("export const productDescriptions");
+  const block = src.slice(start, src.indexOf("\n};", start));
+  const entries = block.split(/\n  "([a-z0-9-]+)": \{/).slice(1);
+  assert.ok(entries.length >= 60, "parsed intro entries");
+  for (let i = 0; i < entries.length; i += 2) {
+    const slug = entries[i];
+    if (/^jd-(11|21|22|33)k$/.test(slug)) continue;
+    assert.ok(!/\bCE\b/.test(entries[i + 1]), `${slug} intro mentions CE`);
+  }
+  const meta = read("lib/productMeta.ts");
+  assert.match(meta, /return p\.category === "panel" && !p\.factoryData;/);
+});
+
+test("F6-P1-10: the unregistered rising-sun logo carries no ® / 'registered'", () => {
+  for (const l of LOCALES) {
+    const bp = JSON.parse(read(`content/brand-protection/${l}.json`));
+    assert.ok(!bp.markCaption.includes("®"), l);
+    assert.ok(!/regist|注册|зарегистр|бүртгэл/i.test(bp.markSub), l);
+  }
+  const bar = read("app/[lang]/BrandProtectionBar.tsx");
+  assert.ok(!bar.includes("（旭日）®") && !bar.includes("已注册图形商标"));
+});
+
+test("B15: zh About timeline has no export-market count, no 通过…认证", () => {
+  const zh = JSON.parse(read("dictionaries/zh.json"));
+  assert.ok(!/\d/.test(zh.about.h2015), zh.about.h2015);
+  assert.ok(!zh.about.h2010.includes("通过"));
+});
+
+test("F3-P1-03: ru pressure unit is бар, never атм", () => {
+  const src = read("lib/products.ts");
+  assert.ok(!src.includes('"атм"'));
+  assert.ok(!/\d (bar|атм)(?!\p{L})/u.test(read("content/faq-guide/ru.json")));
+  assert.ok(/\d (bar|атм)(?!\p{L})/u.test("1,0 МПа (10 атм)")); // the check bites
+});
+
+test("F2-P1-07: faq-guide limits weight/water claim to 300-700 mm", () => {
+  for (const l of LOCALES) assert.ok(read(`content/faq-guide/${l}.json`).includes("300–700"), l);
+});
