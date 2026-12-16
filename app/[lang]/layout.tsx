@@ -2,7 +2,7 @@ import "../globals.css";
 import { locales, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { categoryLabels, products, getLocalizedSubtitle } from "@/lib/products";
-import { BASE_URL, SITE_NAME, CANTON_FAIR_EXPIRY_MS } from "@/lib/constants";
+import { BASE_URL, SITE_NAME, CANTON_FAIR_EXPIRY_MS, AQUAFLAME_EXPIRY_MS } from "@/lib/constants";
 import Link from "next/link";
 import { privacyText } from "@/components/PrivacyConsent";
 import Image from "next/image";
@@ -14,6 +14,7 @@ import FooterSalesWhatsApp from "./FooterSalesWhatsApp";
 import BrandProtectionBar from "./BrandProtectionBar";
 import { ContactProvider, type ContactContextValue } from "./ContactContext";
 import CantonFairBar from "./CantonFairBar";
+import AquaflameBar from "./AquaflameBar";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -213,6 +214,8 @@ export default async function LangLayout({
           {Date.now() < CANTON_FAIR_EXPIRY_MS && (
             <CantonFairBar locale={locale} text={d.announcement.cantonFair} />
           )}
+          {/* Aquaflame 2027 (Moscow) bar — ru only; auto-expires 2027-02-05 MSK. */}
+          {locale === "ru" && Date.now() < AQUAFLAME_EXPIRY_MS && <AquaflameBar />}
           {/* 中文访客品牌保护滚动声明条+验真入口 — zh only, 其他语言完全不渲染 */}
           {locale === "zh" && <BrandProtectionBar />}
           {children}
