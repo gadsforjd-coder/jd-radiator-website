@@ -27,9 +27,10 @@ import {
 } from "@/lib/feishu-inquiry";
 import { FILES_RATE_MAX, allowHit, clientIp, retryAfterSec } from "@/lib/rate-limit";
 
-// Worst case with every upstream timing out: 4 JSON calls × 8 s + image
-// upload retried as file (2 × 20 s) + 2 chat sends.
-export const maxDuration = 90;
+// Worst case with every upstream timing out: token + 台账 search + image upload
+// retried as file (2 × 20 s) + header (×2, retried) + file send + 台账 re-read +
+// 已收附件 update ≈ 7 × 8 s + 40 s.
+export const maxDuration = 120;
 
 // Accept files only for inquiries created recently — the id encodes its UTC
 // creation time, so a stale or forged id is rejected without any lookup.
@@ -133,16 +134,23 @@ async function inquiryRecord(
   }
 }
 
-// Claim an index before sending (written first so a replay of the same index
-// is refused). Returns false if the write fails → reject (fail-closed).
-async function claimIndex(
+// Record index n in 已收附件 — called only AFTER the group send succeeded (X1),
+// so a failed upload/send never leaves a mark that would reject the visitor's
+// retry as a duplicate. Re-reads the record first so uploads of other indexes
+// that landed meanwhile are kept. Returns false if the write fails (logged; the
+// file is already in the group, so the upload still counts as delivered).
+async function markReceived(
   token: string,
+  id: string,
   rec: InquiryRec,
   index: number,
 ): Promise<boolean> {
   const [appToken, tableId] = bitableEnv();
   if (!appToken || !tableId) return false;
-  const list = [...rec.received, index].sort((a, b) => a - b).join(",");
+  const fresh = (await inquiryRecord(token, id)) ?? rec;
+  const list = [...new Set([...fresh.received, index])]
+    .sort((a, b) => a - b)
+    .join(",");
   try {
     const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${rec.recordId}`,
@@ -155,9 +163,17 @@ async function claimIndex(
         body: JSON.stringify({ fields: { 已收附件: list } }),
       },
     );
-    const data = (await res.json()) as { code?: number };
+    const data = (await res.json()) as { code?: number; msg?: string };
+    if (data.code !== 0) {
+      console.warn(
+        `[inquiry/files] 已收附件 update failed for ${id} #${index}: code=${data.code} msg=${data.msg || ""}`,
+      );
+    }
     return data.code === 0;
-  } catch {
+  } catch (e) {
+    console.warn(
+      `[inquiry/files] 已收附件 update error for ${id} #${index}: ${(e as Error).message || "unknown"}`,
+    );
     return false;
   }
 }
@@ -342,12 +358,10 @@ export async function POST(request: Request) {
   if (total !== rec.declared || rec.received.includes(index)) {
     return Response.json({ ok: false, error: "not_expected" }, { status: 409 });
   }
-  if (!(await claimIndex(token, rec, index))) {
-    return Response.json({ ok: false, error: "claim_failed" }, { status: 502 });
-  }
 
   const uploaded = await uploadToFeishu(token, file, name, ext);
   if (!uploaded) {
+    // Nothing marked yet → the visitor's retry of this index is accepted.
     return Response.json(
       { ok: false, error: "upload_failed", group: false },
       { status: 502 },
@@ -358,9 +372,24 @@ export async function POST(request: Request) {
   const caption =
     `询盘 ${id} 附件 ${index}/${total}: ${name}` + (who ? `\n客户: ${who}` : "");
 
-  // Caption first, then the file, in order.
-  await sendToChat(token, chatId, "text", JSON.stringify({ text: caption }));
+  // Header line (inquiry id + customer) first; retry once. If it still fails,
+  // do NOT send the file — a drawing without its header would be an orphan in
+  // the group. The form shows its usual "attachment not delivered" notice.
+  const captionMsg = JSON.stringify({ text: caption });
+  const captionOk =
+    (await sendToChat(token, chatId, "text", captionMsg)) ||
+    (await sendToChat(token, chatId, "text", captionMsg));
+  if (!captionOk) {
+    console.warn(`[inquiry/files] header send failed twice for ${id} #${index}; file not sent`);
+    return Response.json(
+      { ok: false, error: "header_failed", group: false },
+      { status: 502 },
+    );
+  }
+
   const sent = await sendToChat(token, chatId, uploaded.msg_type, uploaded.content);
+  // Mark 已收附件 only after Feishu confirmed the file message (X1).
+  if (sent) await markReceived(token, id, rec, index);
   return Response.json(
     {
       ok: sent,
