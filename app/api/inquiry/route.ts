@@ -395,7 +395,8 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
 // alert per broken side so the team knows a lead may need manual handling:
 //   台账 failed (create or 「通知是否送达」 write-back) → alert to the inquiry
 //     Feishu group (same group as the normal notification: FEISHU_INQUIRY_CHAT_ID;
-//     the group webhook only as fallback if the app push fails — never both);
+//     the group webhook only as fallback if the app push fails — never both;
+//     if both fail, the alert email below is sent instead);
 //   Feishu group notification failed → alert email via the same FormSubmit
 //     channel to FORMSUBMIT_INBOX (kevin@) + CC FORMSUBMIT_CC (lunan@).
 // Runs via after() so it never changes or delays the HTTP response; every call
@@ -470,7 +471,18 @@ async function sendChannelAlert(
         const ok =
           (await sendFeishu(text, token ?? undefined)) ||
           (await sendFeishuWebhook(text));
-        if (!ok) console.warn(`[inquiry] channel alert to group failed for ${id}`);
+        if (ok) return;
+        console.warn(`[inquiry] channel alert to group failed for ${id}`);
+        // Group alert (app push + webhook) also failed → fall back to the alert
+        // email so a lead with no 台账 row is never only in the logs. Skipped
+        // when groupFailed: that email (below) already lists the 台账 failure.
+        if (!groupFailed) {
+          const mailed = await sendAlertEmail(
+            `⚠️询盘通道异常 — ${id} — ${b.name || b.email || b.phone || ""}`,
+            text,
+          );
+          if (!mailed) console.warn(`[inquiry] channel alert email (ledger fallback) failed for ${id}`);
+        }
       })(),
     );
   }
