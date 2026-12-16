@@ -54,7 +54,9 @@ export default function QuickInquiry({
   model: string;
   t: Dictionary["contact"]["quickInquiry"];
   // Minimal dict for the shared CountryPicker (search placeholder + "Other").
-  countryDict: { countrySearchPlaceholder: string; countryOther: string };
+  // countryLabel = the visible field label; countrySearchPlaceholder stays the
+  // in-box hint (they used to share one string, so the label read "Search country…").
+  countryDict: { countryLabel: string; countrySearchPlaceholder: string; countryOther: string };
   // IP-geo pre-selected country code (editable). Null = no pre-selection.
   initialCountryCode?: string | null;
   // Where this form instance is rendered. Drives attribution so the
@@ -268,7 +270,7 @@ export default function QuickInquiry({
       {/* 目标国 — optional, searchable, IP-preselected & editable. Kept minimal
           (single added field) to protect mobile conversion. */}
       <div className="mb-1">
-        <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countrySearchPlaceholder}</label>
+        <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countryLabel}</label>
         <CountryPicker
           id={`${fid}-country`}
           value={country}

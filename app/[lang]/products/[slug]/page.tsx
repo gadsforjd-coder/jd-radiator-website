@@ -315,6 +315,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               model={product.model}
               t={d.contact.quickInquiry}
               countryDict={{
+                countryLabel: d.contact.formCountry,
                 countrySearchPlaceholder: d.contact.formTargetCountry,
                 countryOther: d.calculator.countryOther,
               }}

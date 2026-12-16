@@ -441,6 +441,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             model="general"
             t={d.contact.quickInquiry}
             countryDict={{
+              countryLabel: d.contact.formCountry,
               countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
               countryOther: d.calculator.countryOther,
             }}

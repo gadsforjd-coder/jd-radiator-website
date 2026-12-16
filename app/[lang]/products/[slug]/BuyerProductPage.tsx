@@ -133,6 +133,7 @@ export default function BuyerProductPage({
                 model={product.model}
                 t={d.contact.quickInquiry}
                 countryDict={{
+                  countryLabel: d.contact.formCountry,
                   countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
                   countryOther: d.calculator.countryOther,
                 }}
