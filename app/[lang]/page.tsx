@@ -43,7 +43,7 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
     // do not edit without owner sign-off. No GOST/UKCA/cert numbers here.
     title: "九鼎散热器|钢制散热器制造商与OEM合作伙伴",
     description:
-      "天津市九鼎阳光暖通有限公司(九鼎散热器)，2002年成立，专业制造钢制散热器：设计款、柱式、板式及电热毛巾架，产品符合 CE、EN 442，供货欧洲、俄罗斯、中亚，支持OEM/ODM，欢迎询价。",
+      "天津市九鼎阳光暖通有限公司(九鼎散热器)，2002年成立，专业制造钢制散热器：设计款、柱式、板式及毛巾架，产品符合 CE、EN 442，供货欧洲、俄罗斯、中亚，支持OEM/ODM，欢迎询价。",
   },
   ru: {
     title: "Jiuding Radiator | Производитель стальных радиаторов и OEM-партнёр",
