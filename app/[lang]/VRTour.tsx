@@ -33,9 +33,9 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
   return (
     <section className="py-24 px-6 lg:px-14 bg-[#FFF7ED]">
       <div className="max-w-3xl mb-12">
-        <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{t.kicker}</p>
-        <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance">{t.title}</h2>
-        <p className="text-[#64748B] leading-relaxed mt-5 text-lg text-pretty">{t.subtitle}</p>
+        <p className="uppercase mb-5 jd-kicker jd-light">{t.kicker}</p>
+        <h2 className="text-[#1E293B] jd-section">{t.title}</h2>
+        <p className="mt-5 jd-lead jd-light">{t.subtitle}</p>
       </div>
 
       {/* Cover card — click to open the immersive tour */}
@@ -62,7 +62,7 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
               <path d="M8 5v14l11-7z" />
             </svg>
           </span>
-          <span className="inline-flex items-center gap-2 px-7 h-14 bg-white/95 text-[var(--jd-orange)] font-extrabold rounded-full text-base shadow-lg group-hover:bg-white transition-colors">
+          <span className="inline-flex items-center gap-2 px-7 h-14 bg-white/95 text-[var(--jd-orange)] rounded-full jd-action shadow-lg group-hover:bg-white transition-colors">
             <span className="text-xl font-black tracking-tight">360°</span>
             {t.enter}
           </span>

@@ -495,19 +495,19 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
     <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
       {/* Header */}
       <div className="max-w-4xl mb-10">
-        <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{kicker}</p>
-        <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{title}</h2>
-        <p className="mt-5 text-[#64748B] text-lg leading-relaxed max-w-2xl text-pretty">{subtitle}</p>
+        <p className="uppercase mb-5 jd-kicker jd-light">{kicker}</p>
+        <h2 className="jd-section">{title}</h2>
+        <p className="mt-5 max-w-2xl jd-lead jd-light">{subtitle}</p>
       </div>
 
       {/* Stat + interactive region pills */}
       <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10 mb-8">
         <div className="flex items-baseline gap-3 shrink-0">
-          <span className="text-7xl lg:text-8xl font-black text-[var(--jd-red)] leading-none select-none">
+          <span className="text-[var(--jd-red)] select-none jd-value">
             {COUNTRY_CODES.length}
           </span>
-          <span className="text-2xl font-black text-[#1E293B]/40 leading-none">+</span>
-          <span className="ml-3 text-[#1E293B]/60 text-sm font-semibold uppercase tracking-widest whitespace-pre-line">{exportMarkets}</span>
+          <span className="text-[#1E293B]/40 jd-value">+</span>
+          <span className="ml-3 text-[#1E293B]/60 uppercase whitespace-pre-line jd-small">{exportMarkets}</span>
         </div>
         <div className="flex flex-wrap gap-3">
           {REGION_GROUPS.map((rg) => {

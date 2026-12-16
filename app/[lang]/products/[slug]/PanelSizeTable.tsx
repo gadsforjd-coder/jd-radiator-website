@@ -23,17 +23,17 @@ export default function PanelSizeTable({
   heatPumpLabel: string;
 }) {
   const [supply, setSupply] = useState<number>(RATED_SUPPLY);
-  const th = "py-2 px-3 font-semibold text-gray-700";
-  const td = "py-2 px-3 text-gray-600";
+  const th = "py-2 px-3";
+  const td = "py-2 px-3";
   return (
     <>
       <label className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 jd-meta">
-        <span className="font-semibold text-gray-700">{t.sizeTableTemp}</span>
+        <span className="text-gray-700">{t.sizeTableTemp}</span>
         <select
           value={String(supply)}
           onChange={(e) => setSupply(Number(e.target.value))}
           data-umami-event="size_table_temp"
-          className="p-2 border border-gray-300 rounded bg-white"
+          className="p-2 border border-gray-300 rounded bg-white jd-input"
         >
           {SUPPLY_PRESETS.map((s) => (
             <option key={s} value={String(s)}>
@@ -43,7 +43,7 @@ export default function PanelSizeTable({
         </select>
       </label>
       <div className="max-h-[420px] overflow-auto border border-gray-100 rounded">
-        <table className="w-full text-left jd-small tabular-nums">
+        <table className="w-full text-left jd-data jd-sizes">
           <thead className="sticky top-0 bg-gray-50">
             <tr>
               <th className={th}>{t.height} ({u.mm})</th>
@@ -51,7 +51,7 @@ export default function PanelSizeTable({
               <th className={th}>{t.depth} ({u.mm})</th>
               <th className={th}>
                 {t.heatOutput} ({u.w})
-                <span className="block text-xs font-normal text-gray-500">{supply} / {supply - 10} °C</span>
+                <span className="block jd-unit-note">{supply} / {supply - 10} °C</span>
               </th>
               <th className={th}>{t.weight} ({u.kg})</th>
               <th className={th}>{t.waterContent} ({u.l})*</th>

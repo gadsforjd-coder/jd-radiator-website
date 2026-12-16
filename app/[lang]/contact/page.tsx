@@ -41,9 +41,9 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   return (
     <div className="py-24 px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
-        <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.contact.kicker}</p>
+        <p className="uppercase mb-5 jd-kicker jd-light">{d.contact.kicker}</p>
         <h1 className="jd-title">{d.contact.title}</h1>
-        <p className="text-gray-500 mt-7 jd-lead">{d.contact.lead}</p>
+        <p className="mt-7 jd-lead jd-light">{d.contact.lead}</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-12">
@@ -79,7 +79,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             </p>
             <SalesContacts t={d.contactWidget} locale={locale} />
 
-            <div className="space-y-4 text-white/85 mt-6">
+            <div className="space-y-4 text-white/85 mt-6 jd-body">
             <p><strong className="text-white">{d.contact.phoneLabel}</strong>{" "}
               <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">{officeTelLabel(locale)}</a>
               <CopyButton

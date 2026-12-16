@@ -71,9 +71,9 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
 
       {/* Header */}
       <div className="relative z-10 text-center mb-20">
-        <p className={`text-[var(--jd-red)] uppercase mb-5 jd-kicker transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
+        <p className={`uppercase mb-5 jd-kicker jd-light transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
         <h2 className={`text-[#1E293B] jd-section transition-all duration-700 delay-100 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
-        <p className={`text-[#64748B] mt-4 max-w-2xl mx-auto jd-lead transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
+        <p className={`mt-4 max-w-2xl mx-auto jd-lead jd-light transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
       </div>
 
       {/* Main layout: product image center + feature cards */}

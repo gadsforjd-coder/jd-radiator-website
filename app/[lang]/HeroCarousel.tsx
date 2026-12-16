@@ -149,7 +149,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 header — long kickers (e.g. RU) no longer slide under the nav. */}
             <div className="relative z-10 px-6 lg:px-14 w-full pt-24 pb-52 flex justify-end h-full items-center">
               <div className="animate-in max-w-3xl text-right">
-                <p className="text-orange-300 uppercase mb-2 lg:mb-6 jd-kicker [text-shadow:0_1px_10px_rgba(67,20,7,0.65)]">{slide.kicker}</p>
+                <p className="uppercase mb-2 lg:mb-6 jd-kicker [text-shadow:0_1px_10px_rgba(67,20,7,0.65)]">{slide.kicker}</p>
                 <h1 className="text-white whitespace-pre-line jd-hero [text-shadow:0_2px_24px_rgba(67,20,7,0.45)]">{slide.title}</h1>
                 <p className="text-white/90 mt-2 lg:mt-7 max-w-2xl ml-auto jd-lead [text-shadow:0_1px_12px_rgba(67,20,7,0.5)]">{slide.lead}</p>
                 {slide.advantages && slide.advantages.length > 0 && (

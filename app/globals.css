@@ -185,15 +185,15 @@ html { scroll-behavior: smooth; }
   transform: scale(1.1);
 }
 
-/* ===== Type system v1.0 (官网字号字体方案_v1.0 appendix) ===== */
+/* ===== Type system v1.1 (官网字号层级_v1.1 §五) ===== */
 :root{--jd-stack:'Inter Variable','PingFang SC','HarmonyOS Sans SC','HarmonyOS Sans','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC',Arial,sans-serif;
   --jd-hero: 750 1.875rem/1.2000 var(--jd-stack); --jd-hero-ls:-.02em;
-  --jd-title: 700 1.75rem/1.2500 var(--jd-stack); --jd-title-ls:-.015em;
-  --jd-section: 700 1.75rem/1.2500 var(--jd-stack); --jd-section-ls:-.015em;
-  --jd-subhead: 700 1.375rem/1.3182 var(--jd-stack); --jd-subhead-ls:0em;
-  --jd-card: 700 1.1875rem/1.3684 var(--jd-stack); --jd-card-ls:0em;
-  --jd-kicker: 700 0.875rem/1.4286 var(--jd-stack); --jd-kicker-ls:.12em;
-  --jd-lead: 400 1rem/1.5000 var(--jd-stack); --jd-lead-ls:0em;
+  --jd-title: 700 1.875rem/1.233333 var(--jd-stack); --jd-title-ls:-.015em;
+  --jd-section: 700 1.5625rem/1.280000 var(--jd-stack); --jd-section-ls:-.015em;
+  --jd-subhead: 700 1.375rem/1.318182 var(--jd-stack); --jd-subhead-ls:0em;
+  --jd-card: 700 1.1875rem/1.368421 var(--jd-stack); --jd-card-ls:0em;
+  --jd-kicker: 700 0.75rem/1.500000 var(--jd-stack); --jd-kicker-ls:.10em;
+  --jd-lead: 400 1.0625rem/1.529412 var(--jd-stack); --jd-lead-ls:0em;
   --jd-body: 400 1rem/1.5625 var(--jd-stack); --jd-body-ls:0em;
   --jd-small: 400 0.8125rem/1.4615 var(--jd-stack); --jd-small-ls:0em;
   --jd-action: 650 0.9375rem/1.4000 var(--jd-stack); --jd-action-ls:0em;
@@ -205,12 +205,12 @@ html { scroll-behavior: smooth; }
 }
 html:lang(zh){
   --jd-hero: 700 1.875rem/1.3667 var(--jd-stack); --jd-hero-ls:0em;
-  --jd-title: 700 1.75rem/1.3929 var(--jd-stack); --jd-title-ls:0em;
-  --jd-section: 700 1.75rem/1.3929 var(--jd-stack); --jd-section-ls:0em;
-  --jd-subhead: 700 1.375rem/1.4545 var(--jd-stack); --jd-subhead-ls:0em;
-  --jd-card: 600 1.1875rem/1.4737 var(--jd-stack); --jd-card-ls:0em;
-  --jd-kicker: 600 0.875rem/1.5714 var(--jd-stack); --jd-kicker-ls:.06em;
-  --jd-lead: 400 1rem/1.6250 var(--jd-stack); --jd-lead-ls:0em;
+  --jd-title: 700 1.875rem/1.366667 var(--jd-stack); --jd-title-ls:0em;
+  --jd-section: 700 1.5625rem/1.400000 var(--jd-stack); --jd-section-ls:0em;
+  --jd-subhead: 700 1.375rem/1.454545 var(--jd-stack); --jd-subhead-ls:0em;
+  --jd-card: 600 1.1875rem/1.473684 var(--jd-stack); --jd-card-ls:0em;
+  --jd-kicker: 600 0.8125rem/1.538462 var(--jd-stack); --jd-kicker-ls:.06em;
+  --jd-lead: 400 1.0625rem/1.647059 var(--jd-stack); --jd-lead-ls:0em;
   --jd-body: 400 1rem/1.6875 var(--jd-stack); --jd-body-ls:0em;
   --jd-small: 400 0.8125rem/1.6154 var(--jd-stack); --jd-small-ls:0em;
   --jd-action: 600 0.9375rem/1.4667 var(--jd-stack); --jd-action-ls:0em;
@@ -223,12 +223,12 @@ html:lang(zh){
 @media(min-width:64rem){
 :root{
   --jd-hero: 750 3.5rem/1.1429 var(--jd-stack); --jd-hero-ls:-.02em;
-  --jd-title: 700 2.5rem/1.2000 var(--jd-stack); --jd-title-ls:-.015em;
-  --jd-section: 700 2.75rem/1.1818 var(--jd-stack); --jd-section-ls:-.015em;
-  --jd-subhead: 700 1.625rem/1.3077 var(--jd-stack); --jd-subhead-ls:0em;
-  --jd-card: 700 1.3125rem/1.3810 var(--jd-stack); --jd-card-ls:0em;
-  --jd-kicker: 700 0.9375rem/1.4667 var(--jd-stack); --jd-kicker-ls:.12em;
-  --jd-lead: 400 1.125rem/1.5556 var(--jd-stack); --jd-lead-ls:0em;
+  --jd-title: 700 2.75rem/1.181818 var(--jd-stack); --jd-title-ls:-.015em;
+  --jd-section: 700 2.25rem/1.222222 var(--jd-stack); --jd-section-ls:-.015em;
+  --jd-subhead: 700 1.75rem/1.285714 var(--jd-stack); --jd-subhead-ls:0em;
+  --jd-card: 700 1.375rem/1.363636 var(--jd-stack); --jd-card-ls:0em;
+  --jd-kicker: 700 0.8125rem/1.538462 var(--jd-stack); --jd-kicker-ls:.10em;
+  --jd-lead: 400 1.125rem/1.555556 var(--jd-stack); --jd-lead-ls:0em;
   --jd-body: 400 1rem/1.6250 var(--jd-stack); --jd-body-ls:0em;
   --jd-small: 400 0.875rem/1.5000 var(--jd-stack); --jd-small-ls:0em;
   --jd-action: 650 1rem/1.3750 var(--jd-stack); --jd-action-ls:0em;
@@ -240,12 +240,12 @@ html:lang(zh){
 }
 html:lang(zh){
   --jd-hero: 700 3.5rem/1.3214 var(--jd-stack); --jd-hero-ls:0em;
-  --jd-title: 700 2.5rem/1.3500 var(--jd-stack); --jd-title-ls:0em;
-  --jd-section: 700 2.75rem/1.3636 var(--jd-stack); --jd-section-ls:0em;
-  --jd-subhead: 700 1.625rem/1.4615 var(--jd-stack); --jd-subhead-ls:0em;
-  --jd-card: 600 1.3125rem/1.4762 var(--jd-stack); --jd-card-ls:0em;
-  --jd-kicker: 600 0.9375rem/1.6000 var(--jd-stack); --jd-kicker-ls:.06em;
-  --jd-lead: 400 1.125rem/1.6667 var(--jd-stack); --jd-lead-ls:0em;
+  --jd-title: 700 2.75rem/1.363636 var(--jd-stack); --jd-title-ls:0em;
+  --jd-section: 700 2.25rem/1.361111 var(--jd-stack); --jd-section-ls:0em;
+  --jd-subhead: 700 1.75rem/1.428571 var(--jd-stack); --jd-subhead-ls:0em;
+  --jd-card: 600 1.375rem/1.454545 var(--jd-stack); --jd-card-ls:0em;
+  --jd-kicker: 600 0.8125rem/1.615385 var(--jd-stack); --jd-kicker-ls:.06em;
+  --jd-lead: 400 1.125rem/1.666667 var(--jd-stack); --jd-lead-ls:0em;
   --jd-body: 400 1rem/1.7500 var(--jd-stack); --jd-body-ls:0em;
   --jd-small: 400 0.875rem/1.6429 var(--jd-stack); --jd-small-ls:0em;
   --jd-action: 600 1rem/1.5000 var(--jd-stack); --jd-action-ls:0em;
@@ -255,6 +255,24 @@ html:lang(zh){
   --jd-index: 600 0.75rem/1.5833 var(--jd-stack); --jd-index-ls:0em;
   --jd-input: 400 1rem/1.5000 var(--jd-stack); --jd-input-ls:0em;
 }}
+
+/* 新增组件规则 */
+.jd-kicker.jd-light{color:var(--jd-orange-dark)}
+#hero .jd-kicker{color:var(--color-orange-200, #FFD6A7)}
+.jd-lead.jd-light{color:#475569}
+.jd-note{color:var(--jd-muted)}
+.jd-ordinal{font:var(--jd-value);letter-spacing:var(--jd-value-ls);font-variant-numeric:tabular-nums}
+.jd-data{font:400 .875rem/1.5 var(--jd-stack);letter-spacing:0;font-variant-numeric:tabular-nums}
+html:lang(zh) .jd-data{line-height:1.571429}
+.jd-data th,.jd-spec td:first-child{font-weight:600;color:var(--color-gray-700)}
+.jd-data td,.jd-spec td:not(:first-child){color:var(--color-gray-600)}
+.jd-data .jd-unit-note{font:var(--jd-small);letter-spacing:0;color:var(--jd-muted)}
+.jd-spec{font:var(--jd-body);letter-spacing:0;font-variant-numeric:tabular-nums}
+.jd-data td{font-weight:400}
+.jd-data.jd-sizes th{word-break:keep-all}
+.jd-data.jd-sizes td,.jd-data.jd-sizes .jd-unit-note{white-space:nowrap}
+@media(max-width:39.999rem){.jd-data.jd-sizes :is(th,td){padding-inline:.25rem}}
+.jd-data.jd-sizes .jd-unit-note{display:block}
 body {font-family:'Inter Variable','PingFang SC','HarmonyOS Sans SC','HarmonyOS Sans','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC',Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
 .jd-hero{font:var(--jd-hero);letter-spacing:var(--jd-hero-ls)}

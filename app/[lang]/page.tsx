@@ -213,7 +213,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Products — with numbering, hover glow, featured card */}
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.products.kicker}</p>
+          <p className="uppercase mb-5 jd-kicker jd-light">{d.products.kicker}</p>
           <h2 className="jd-section">{d.products.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -230,7 +230,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             >
               <div className="relative h-[260px] overflow-hidden bg-gradient-to-b from-[#FFF7ED] to-white">
                 <Image src={p.img} alt={p.title} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw" />
-                <span className="absolute top-4 left-5 text-[var(--jd-red)]/80 font-black text-3xl">{p.num}</span>
+                <span className="absolute top-4 left-5 text-[var(--jd-red)]/80 jd-ordinal">{p.num}</span>
               </div>
               <div className="p-6 flex-1">
                 <h3 className="mb-2 text-[#1E293B] group-hover:text-[var(--jd-red)] transition-colors jd-card">{p.title}</h3>
@@ -277,7 +277,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Applications — use cases */}
       <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.applications.kicker}</p>
+          <p className="uppercase mb-5 jd-kicker jd-light">{d.applications.kicker}</p>
           <h2 className="jd-section">{d.applications.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -314,7 +314,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Manufacturing — light section with white-framed factory photo cards */}
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.manufacturing.kicker}</p>
+          <p className="uppercase mb-5 jd-kicker jd-light">{d.manufacturing.kicker}</p>
           <h2 className="jd-section">{d.manufacturing.title}</h2>
         </div>
         {/* Each manufacturing step shown with its own photo */}
@@ -335,7 +335,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/25 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
-                <b className="block text-white/60 text-sm font-black mb-1">0{i + 1}</b>
+                <b className="block text-white/60 mb-1 jd-index">0{i + 1}</b>
                 <span className="text-white jd-card">{m.label}</span>
               </div>
             </div>
@@ -351,7 +351,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[var(--jd-orange)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10">
           <div className="text-center max-w-5xl mx-auto mb-20">
-            <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.oemSupport.kicker}</p>
+            <p className="uppercase mb-5 jd-kicker jd-light">{d.oemSupport.kicker}</p>
             {/* One line on desktop (lg:whitespace-nowrap); on mobile it wraps but
                 text-balance evens the lines so no single word is orphaned. The
                 md step keeps the longer translations (RU/MN) from overflowing
@@ -382,7 +382,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Certifications — scrolling strip of real certificate scans (CE / CPR · EN 442) */}
       <section className="py-12 lg:py-16 bg-[#FFF7ED] border-y border-[#F1E7DC] overflow-hidden">
         <div className="text-center mb-8 px-6">
-          <p className="text-[var(--jd-red)] uppercase mb-2 jd-kicker">{d.certs.kicker}</p>
+          <p className="uppercase mb-2 jd-kicker jd-light">{d.certs.kicker}</p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {["CE", "EN 442", "ISO 9001", "ISO 14001", `13 bar ${d.certs.pressure}`].map((c) => (
               <span key={c} className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#F1E7DC] text-[var(--jd-red)] font-black text-xs">{c}</span>
@@ -408,7 +408,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-[var(--jd-red)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.whyChoose.kicker}</p>
+            <p className="uppercase mb-5 jd-kicker jd-light">{d.whyChoose.kicker}</p>
             <h2 className="text-[#1E293B] jd-section">{d.whyChoose.title}</h2>
           </div>
           <WhyChooseList
@@ -441,7 +441,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           location="home". scroll-mt-24 clears the fixed 96px header on landing. */}
       <section id="quick-inquiry" className="scroll-mt-24 py-24 px-6 lg:px-14 bg-white">
         <div className="max-w-2xl mx-auto">
-          <p className="text-center text-[var(--jd-red)] uppercase mb-6 jd-kicker">{d.contact.kicker}</p>
+          <p className="text-center uppercase mb-6 jd-kicker jd-light">{d.contact.kicker}</p>
           <QuickInquiry
             locale={locale}
             model="general"

@@ -273,20 +273,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
         <div>
-          <p className="text-[var(--jd-red)] uppercase mb-1 jd-kicker">{labels[product.category]}</p>
+          <p className="uppercase mb-1 jd-kicker jd-light">{labels[product.category]}</p>
           <h1 className="mb-2 jd-title">{product.model}</h1>
-          <p className="text-gray-500 mb-8 jd-lead">{getLocalizedSubtitle(product.slug, locale)}</p>
+          <p className="mb-8 jd-lead jd-light">{getLocalizedSubtitle(product.slug, locale)}</p>
 
           {/* RU market: technical parameters first — key spec table near the top */}
           {locale === "ru" && keySpecRows.length > 0 && (
             <div className="mb-8">
               <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.keySpecs}</h2>
-              <table className="w-full text-left">
+              <table className="w-full text-left jd-spec">
                 <tbody>
                   {keySpecRows.map((row) => (
                     <tr key={row.label} className="border-b border-gray-100">
-                      <td className="py-3 pr-4 font-semibold text-gray-700 w-1/3">{row.label}</td>
-                      <td className="py-3 text-gray-500">{localizeSpecValue(row.value, locale)}</td>
+                      <td className="py-3 pr-4 w-1/3">{row.label}</td>
+                      <td className="py-3">{localizeSpecValue(row.value, locale)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -329,12 +329,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
 
           <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.specifications}</h2>
-          <table className="w-full text-left">
+          <table className="w-full text-left jd-spec">
             <tbody>
               {specRows.map((row) => (
                 <tr key={row.label} className="border-b border-gray-100">
-                  <td className="py-3 pr-4 font-semibold text-gray-700 w-1/3">{row.label}</td>
-                  <td className="py-3 text-gray-500">{localizeSpecValue(row.value, locale)}</td>
+                  <td className="py-3 pr-4 w-1/3">{row.label}</td>
+                  <td className="py-3">{localizeSpecValue(row.value, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -345,7 +345,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="mt-8">
               <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.sizeTableTitle}</h2>
               <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
-              <p className="text-gray-400 mt-2 jd-small">{d.products.waterContentNote}</p>
+              <p className="mt-2 jd-small jd-note">{d.products.waterContentNote}</p>
             </div>
           )}
 

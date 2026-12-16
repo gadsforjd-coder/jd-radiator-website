@@ -112,9 +112,9 @@ export default function BuyerProductPage({
           <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
           <div>
-            <p className="text-[var(--jd-red)] uppercase mb-1 jd-kicker">{categoryLabel}</p>
+            <p className="uppercase mb-1 jd-kicker jd-light">{categoryLabel}</p>
             <h1 className="mb-2 jd-title">{bp.h1}</h1>
-            <p className="text-gray-500 mb-8 jd-lead">{bp.tagline}</p>
+            <p className="mb-8 jd-lead jd-light">{bp.tagline}</p>
 
             {/* 1. What it is — direct answer first */}
             <section className="mb-8">
@@ -143,17 +143,17 @@ export default function BuyerProductPage({
             {/* 2. Specification table */}
             <section>
               <h2 className={h2Class}>{bp.specs.h2}</h2>
-              <table className="w-full text-left">
+              <table className="w-full text-left jd-spec">
                 <tbody>
                   {bp.specs.rows.map((row) => (
                     <tr key={row.label} className="border-b border-gray-100">
-                      <td className="py-3 pr-4 font-semibold text-gray-700 w-1/3">{row.label}</td>
-                      <td className="py-3 text-gray-500">{row.value}</td>
+                      <td className="py-3 pr-4 w-1/3">{row.label}</td>
+                      <td className="py-3">{row.value}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {bp.specs.note && <p className="text-gray-400 mt-2 jd-small">{bp.specs.note}</p>}
+              {bp.specs.note && <p className="mt-2 jd-small jd-note">{bp.specs.note}</p>}
             </section>
 
             {/* 3. Sizes */}
@@ -165,7 +165,7 @@ export default function BuyerProductPage({
               {panelSizes.length > 0 && (
                 <>
                   <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
-                  <p className="text-gray-400 mt-2 jd-small">{d.products.waterContentNote}</p>
+                  <p className="mt-2 jd-small jd-note">{d.products.waterContentNote}</p>
                 </>
               )}
             </section>

@@ -359,7 +359,7 @@ export default function ProductSizer({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex h-12 items-center px-6 bg-white border border-gray-300 font-extrabold rounded hover:border-gray-500 transition-colors"
+        className="inline-flex h-12 items-center px-6 bg-white border border-gray-300 rounded jd-action hover:border-gray-500 transition-colors"
       >
         {p.sizeThisProduct} {open ? "▲" : "▾"}
       </button>

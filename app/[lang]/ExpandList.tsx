@@ -42,7 +42,7 @@ export function OemSteps({ items }: { items: (Item & { num: string })[] }) {
             </h3>
             <p
               id={panelId}
-              className="text-[#64748B] text-xs leading-relaxed max-w-[160px] opacity-0 h-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-100 group-hover:h-auto group-data-[open=true]:opacity-100 group-data-[open=true]:h-auto"
+              className="text-[#64748B] jd-small max-w-[160px] opacity-0 h-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-100 group-hover:h-auto group-data-[open=true]:opacity-100 group-data-[open=true]:h-auto"
             >
               {o.desc}
             </p>
@@ -72,7 +72,7 @@ export function WhyChooseList({ items }: { items: Item[] }) {
                 className="w-full flex items-center gap-6 lg:gap-10 py-6 text-left cursor-pointer transition-all duration-300 group-hover:pl-4 group-data-[open=true]:pl-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-red)]"
               >
                 <span className="text-5xl lg:text-7xl font-black text-[#1E293B]/[0.08] group-hover:text-[var(--jd-red)]/30 group-data-[open=true]:text-[var(--jd-red)]/30 transition-colors duration-300 select-none w-[80px] lg:w-[120px] shrink-0 text-right">0{i + 1}</span>
-                <span className="flex-1 min-w-0 block text-xl lg:text-2xl font-bold text-[#1E293B] group-hover:text-[var(--jd-red)] group-data-[open=true]:text-[var(--jd-red)] transition-colors duration-300">{w.title}</span>
+                <span className="flex-1 min-w-0 block jd-card text-[#1E293B] group-hover:text-[var(--jd-red)] group-data-[open=true]:text-[var(--jd-red)] transition-colors duration-300">{w.title}</span>
                 <span aria-hidden="true" className="text-[#1E293B]/15 group-hover:text-[var(--jd-red)]/50 group-data-[open=true]:text-[var(--jd-red)]/50 group-data-[open=true]:rotate-90 transition-all duration-300 text-2xl shrink-0">→</span>
               </button>
             </h3>

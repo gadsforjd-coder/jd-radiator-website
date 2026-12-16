@@ -21,7 +21,7 @@ export const privacyText = (locale: string): Consent => PRIVACY_TEXT[locale] ?? 
 export default function PrivacyConsent({ locale, className = "" }: { locale: string; className?: string }) {
   const t = privacyText(locale);
   return (
-    <p className={`text-xs text-gray-500 leading-relaxed mt-3 ${className}`}>
+    <p className={`jd-small text-gray-500 mt-3 ${className}`}>
       {t.pre}
       <Link href={`/${locale}/privacy`} className="underline hover:text-[var(--jd-orange)]">
         {t.link}
