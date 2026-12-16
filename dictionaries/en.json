@@ -113,7 +113,8 @@
     "recTowel": "Recommended: {h} × {w} mm (depth {d} mm, {bars} bars), ≈{q} W per unit",
     "recTowelUnits": "Suggest {n}× {h} × {w} mm ({bars} bars) (≈{q} W each, ≈{total} W total)",
     "designerSD": "Single-row (SD)",
-    "designerDD": "Double-row (DD)"
+    "designerDD": "Double-row (DD)",
+    "recHeight": "Recommended: {h} mm height"
   },
   "tech": {
     "kicker": "Core Technology",
@@ -297,14 +298,24 @@
     "howNote": "This is an engineering estimate; real sizing should also account for walls, windows, orientation and factory selection tables — contact us to calibrate.",
     "installHeight": "Install height (mm)",
     "installWidth": "Install width (mm)",
-    "installHint": "Available height and width of the mounting spot (mm). We only recommend sizes that fit this space.",
+    "installHint": "Available height and width of the mounting spot (mm). We only recommend sizes where a single unit fits this space.",
     "heatingSelect": "Select heating method",
     "heatingSelectHint": "Choose your heating method (required) — we recommend a different radiator type for each.",
     "whyCentral": "Why this type: central heating runs at high pressure — steel column or welded designer radiators handle the pressure, resist corrosion and last longer.",
     "whyIndependent": "Why this type: independent heating suits steel panel radiators — better heat output, fast warm-up and great value.",
     "whyBathroom": "Why this type: bathrooms use towel-rail radiators — they heat the room and dry towels, moisture-resistant and ideal for wet areas.",
     "noFit": "No suitable size is available for this install space. Please contact our sales team — we can check made-to-order sizes for you.",
-    "noFitCta": "Contact sales"
+    "noFitCta": "Contact sales",
+    "planSize": "Size {h} × {l} × {d} mm",
+    "planSingle": "One unit {unit} W ≥ your required {need} W (+{pct}% margin)",
+    "planShort": "The largest single unit that fits this space gives about {q} W — {gap} W short of the {need} W you need. If one unit is not enough, how many units and where to mount them should be decided by your installer on site.",
+    "planMaxInSlot": "Largest size that fits this space",
+    "sectionsNote": "Section width to be confirmed; the mounting position should be decided by your installer on site.",
+    "rangeNote": "Please contact our sales team to confirm the exact size; the mounting position should be decided by your installer on site.",
+    "quoteCta": "Request a quote for this plan",
+    "quoteMsg": "I'd like a quote for: {plan} (rated output needed ≥ {watts} W)",
+    "heatPump": "heat pump",
+    "incomplete": "Please complete all required fields"
   },
   "applications": {
     "kicker": "Applications",

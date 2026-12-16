@@ -92,7 +92,8 @@
     "recTowel": "推荐规格:高{h} × 宽{w} mm(厚{d} mm,{bars}根横杆),单台散热约{q} W",
     "recTowelUnits": "建议 {n} 台 高{h} × 宽{w} mm({bars}根横杆)(单台约{q} W,合计约{total} W)",
     "designerSD": "单排(SD)",
-    "designerDD": "双排(DD)"
+    "designerDD": "双排(DD)",
+    "recHeight": "推荐规格：高 {h} mm"
   },
   "tech": {
     "kicker": "核心技术",
@@ -276,14 +277,24 @@
     "howNote": "以上为工程估算,实际选型还需结合墙体、窗户、朝向与工厂选型表,可联系我们校准。",
     "installHeight": "可安装位置高度（mm）",
     "installWidth": "可安装位置宽度（mm）",
-    "installHint": "散热器安装位置的可用高度和宽度(毫米)。我们只推荐能装进这个空间的规格。",
+    "installHint": "散热器安装位置的可用高度和宽度(毫米)。我们只推荐单台能放进这个尺寸的规格。",
     "heatingSelect": "请选择采暖方式",
     "heatingSelectHint": "请选择你的采暖方式(必填)——不同方式我们会推荐不同类型的散热器。",
     "whyCentral": "为什么推荐这个类型:集中供暖压力大,更适合钢制柱式或搭接焊(设计款)——它们耐压耐腐蚀、更耐用。",
     "whyIndependent": "为什么推荐这个类型:独立采暖适合钢制板式散热器,散热效果更好、升温快、性价比高。",
     "whyBathroom": "为什么推荐这个类型:浴室用毛巾架散热器,既供暖又能烘毛巾,防潮耐用、最适合卫浴空间。",
     "noFit": "暂无适合该安装空间的规格，请联系销售，我们可为您确认定制尺寸。",
-    "noFitCta": "联系销售"
+    "noFitCta": "联系销售",
+    "planSize": "规格 {h} × {l} × {d} mm",
+    "planSingle": "单台 {unit} W ≥ 需要的 {need} W（富余 +{pct}%）",
+    "planShort": "这个尺寸内单台最大约 {q} W，比需要的 {need} W 少 {gap} W。一台不够时，需要几台、装在哪里，请由安装师傅根据现场确定。",
+    "planMaxInSlot": "该尺寸内最大规格",
+    "sectionsNote": "片宽待确认，安装位置请由安装师傅现场确定。",
+    "rangeNote": "具体规格请联系销售确认；安装位置请由安装师傅现场确定。",
+    "quoteCta": "带这个方案询价",
+    "quoteMsg": "我想询价：{plan}（需额定 ≥ {watts} W）",
+    "heatPump": "热泵",
+    "incomplete": "请补全参数"
   },
   "applications": {
     "kicker": "应用领域",

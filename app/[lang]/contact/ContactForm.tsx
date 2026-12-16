@@ -1,7 +1,7 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
@@ -123,6 +123,15 @@ export function ContactForm({
   );
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [dialError, setDialError] = useState(false);
+
+  // Calculator "quote this plan" → /contact?msg=… prefills the message box
+  // (uncontrolled textarea; only if still empty; capped length).
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const msg = new URLSearchParams(window.location.search).get("msg");
+    const el = messageRef.current;
+    if (msg && el && !el.value) el.value = msg.slice(0, 500);
+  }, []);
 
   // Target country empty → preselect the phone country from the visitor's IP
   // country (edge geo cookie set by middleware; bots/unknown get none, and a
@@ -467,7 +476,7 @@ export function ContactForm({
         defaultValue={initialPostal}
         className="p-3 border border-gray-300 rounded w-full mb-5"
       />
-      <textarea name="message" placeholder={t.formMessage} rows={5} className="w-full p-3 border border-gray-300 rounded mb-5" />
+      <textarea ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="w-full p-3 border border-gray-300 rounded mb-5" />
 
       {/* Images */}
       <div className="mb-5">

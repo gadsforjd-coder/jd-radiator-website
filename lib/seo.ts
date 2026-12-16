@@ -227,27 +227,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Heat Calculator — Find the Right Radiator for Your Room",
       description:
-        "Calculate the required heat output for your room based on dimensions, insulation, and window count. Get matched with the right Jiuding radiator model.",
+        "Estimate the heat output your room needs from its size, insulation, room type, country, heating type, water temperature and available install space — then get a matching Jiuding radiator size.",
     },
     zh: {
       title: "散热量计算器 — 为你的房间匹配合适散热器",
       description:
-        "九鼎散热器在线散热量计算器:根据房间面积尺寸、保温情况与窗户数量,快速估算房间所需采暖散热量(瓦数),并为你匹配合适的钢制暖气片型号与片数,散热器选型更精准省心。",
+        "九鼎散热器在线散热量计算器：根据房间尺寸、保温情况、房间用途、所在国家、供暖方式、水温和安装空间，估算房间所需散热量（瓦数），并推荐能装进该空间的散热器规格。",
     },
     ru: {
       title: "Калькулятор мощности — подберите радиатор для комнаты",
       description:
-        "Рассчитайте необходимую тепловую мощность для вашей комнаты с учётом размеров, теплоизоляции и количества окон. Подберите подходящую модель радиатора Jiuding.",
+        "Рассчитайте нужную тепловую мощность по размерам комнаты, утеплению, назначению помещения, стране, типу отопления, температуре воды и месту для установки — и получите подходящий размер радиатора Jiuding.",
     },
     mn: {
       title: "Дулааны тооцоолуур — өрөөнд тохирох радиатор олох",
       description:
-        "Өрөөнийхөө хэмжээ, дулаалга, цонхны тоонд үндэслэн шаардлагатай дулааны хэмжээг тооцоолж, тохирох Jiuding радиаторын загварыг сонгоно уу.",
+        "Өрөөний хэмжээ, дулаалга, өрөөний зориулалт, улс, халаалтын төрөл, усны температур болон суурилуулах зайд үндэслэн шаардлагатай дулааныг тооцоолж, тохирох Jiuding радиаторын хэмжээг аваарай.",
     },
     es: {
       title: "Calculadora de calor — Encuentre el radiador para su sala",
       description:
-        "Calcule la potencia calorífica necesaria para su habitación según dimensiones, aislamiento y número de ventanas. Encuentre el modelo de radiador Jiuding adecuado.",
+        "Calcule la potencia calorífica que necesita su habitación según medidas, aislamiento, uso de la estancia, país, tipo de calefacción, temperatura del agua y espacio de montaje, y obtenga la medida de radiador Jiuding adecuada.",
     },
   },
 };
