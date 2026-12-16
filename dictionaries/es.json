@@ -56,6 +56,7 @@
     "qualityLabel": "Control y soporte de proyectos"
   },
   "products": {
+    "colorWhiteRal9016": "blanco RAL 9016",
     "kicker": "Productos",
     "title": "Radiadores de acero. Catálogo completo.",
     "designer": "Radiadores de Diseño",
@@ -120,7 +121,9 @@
     "feature3": "Rejilla superior en forma de gota",
     "feature3Desc": "Una rejilla superior en forma de gota permite un flujo de aire suave, un aspecto limpio y menos acumulación de polvo.",
     "feature4": "Decapado y fosfatado",
-    "feature4Desc": "Los cuerpos de acero se decapan y fosfatan antes del recubrimiento para una fuerte adherencia y anticorrosión profunda — sin descascarillado ni óxido."
+    "feature4Desc": "Los cuerpos de acero se decapan y fosfatan antes del recubrimiento para una fuerte adherencia y anticorrosión profunda — sin descascarillado ni óxido.",
+    "cutawayAlt": "Vista en corte de la estructura interna de un radiador de panel de acero",
+    "cutawayCaption": "Radiador de panel de acero · vista en corte"
   },
   "manufacturing": {
     "kicker": "Fabricación",
@@ -144,7 +147,8 @@
     "commercial": "Comercial e institucional",
     "commercialDesc": "Calefacción para oficinas, comercios, centros educativos e instalaciones sanitarias.",
     "construction": "Suministro por proyecto",
-    "constructionDesc": "Cálculo de potencia térmica, selección de modelos y logística integral."
+    "constructionDesc": "Cálculo de potencia térmica, selección de modelos y logística integral.",
+    "viewGallery": "Ver galería"
   },
   "oemSupport": {
     "kicker": "Profesionales",
@@ -342,6 +346,8 @@
     "whyBathroom": "Por qué este tipo: los baños usan radiadores toalleros: calientan la sala y secan toallas, resistentes a la humedad e ideales para zonas húmedas."
   },
   "contact": {
+    "phoneLabel": "Teléfono:",
+    "addressLabel": "Dirección:",
     "kicker": "Contacto",
     "title": "¿Busca un socio fabricante de radiadores?",
     "lead": "Envíe requisitos de producto y detalles del proyecto. Le ayudamos con selección, OEM y exportación.",
@@ -615,6 +621,14 @@
       "AU": "Australia",
       "MN": "Mongolia",
       "SY": "Siria"
+    },
+    "exportMarkets": "Mercados de\nexportación",
+    "regions": {
+      "europe": "Europa",
+      "cis": "CEI / Asia Central",
+      "mideast": "Cáucaso y Oriente Medio",
+      "africa": "África",
+      "other": "América, Asia y Oceanía"
     }
   },
   "waModal": {

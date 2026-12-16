@@ -56,6 +56,7 @@
     "qualityLabel": "Inspection, packaging and project support"
   },
   "products": {
+    "colorWhiteRal9016": "White RAL 9016",
     "kicker": "Product Center",
     "title": "Clear categories. Easier purchasing.",
     "designer": "Designer Radiators",
@@ -120,7 +121,9 @@
     "feature3": "Drop-Shaped Top Grille",
     "feature3Desc": "A drop-shaped top grille gives smooth airflow and a clean look while reducing dust build-up.",
     "feature4": "Pickling & Phosphating",
-    "feature4Desc": "Steel bodies are acid-pickled and phosphated before coating for strong adhesion and deep anti-corrosion — no peeling, no rust."
+    "feature4Desc": "Steel bodies are acid-pickled and phosphated before coating for strong adhesion and deep anti-corrosion — no peeling, no rust.",
+    "cutawayAlt": "Cutaway view of a steel panel radiator's internal structure",
+    "cutawayCaption": "Steel panel radiator · Cutaway view"
   },
   "manufacturing": {
     "kicker": "Manufacturing",
@@ -309,7 +312,8 @@
     "commercial": "Commercial Buildings",
     "commercialDesc": "Reliable heating for offices, retail spaces, schools and public facilities.",
     "construction": "Construction Projects",
-    "constructionDesc": "Bulk supply and project-based heating solutions for developers and contractors."
+    "constructionDesc": "Bulk supply and project-based heating solutions for developers and contractors.",
+    "viewGallery": "View Gallery"
   },
   "oemSupport": {
     "kicker": "OEM/ODM Support",
@@ -342,6 +346,8 @@
     "serviceDesc": "Dedicated account managers, technical support and responsive communication."
   },
   "contact": {
+    "phoneLabel": "Phone:",
+    "addressLabel": "Address:",
     "kicker": "Get Started",
     "title": "Looking for a radiator manufacturing partner?",
     "lead": "Send product requirements, target market and project details. Jiuding can support product selection, OEM production and export cooperation.",
@@ -615,6 +621,14 @@
       "AU": "Australia",
       "MN": "Mongolia",
       "SY": "Syria"
+    },
+    "exportMarkets": "Export\nMarkets",
+    "regions": {
+      "europe": "Europe",
+      "cis": "CIS / Central Asia",
+      "mideast": "Caucasus & Middle East",
+      "africa": "Africa",
+      "other": "Americas, Asia & Oceania"
     }
   },
   "waModal": {

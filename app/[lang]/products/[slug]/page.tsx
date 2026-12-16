@@ -162,10 +162,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // Native text first; for ru/mn/es models without a hand-written description,
   // a spec-built native paragraph instead of the English fallback (Yandex
   // flagged those pages as low-value: English body on a Russian page).
-  const description =
+  // Some native descriptions keep the colour name in English; render it via the dictionary.
+  const description = (
     productDescriptions[slug]?.[locale] ||
     generatedDescription(product, locale) ||
-    getProductDescription(slug, locale);
+    getProductDescription(slug, locale)
+  ).replaceAll("White RAL 9016", d.products.colorWhiteRal9016);
   const extras = getProductExtras(product, locale);
 
   // RU market expects technical parameters first: center distance,

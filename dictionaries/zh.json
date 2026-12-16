@@ -35,6 +35,7 @@
     "qualityLabel": "检验、包装与项目支持"
   },
   "products": {
+    "colorWhiteRal9016": "白色 RAL 9016",
     "kicker": "产品中心",
     "title": "分类清晰，采购更轻松。",
     "designer": "设计款散热器",
@@ -99,7 +100,9 @@
     "feature3": "滴形上盖网",
     "feature3Desc": "顶部滴形（水滴造型）上盖格栅，出风顺畅、线条利落，并减少积尘。",
     "feature4": "酸洗磷化前处理",
-    "feature4Desc": "钢体经酸洗 + 磷化前处理后再喷涂，附着力强、深层防腐，涂层不剥落、不锈蚀。"
+    "feature4Desc": "钢体经酸洗 + 磷化前处理后再喷涂，附着力强、深层防腐，涂层不剥落、不锈蚀。",
+    "cutawayAlt": "钢制板式散热器内部结构剖视图",
+    "cutawayCaption": "钢制板式 · 内部结构剖视"
   },
   "manufacturing": {
     "kicker": "生产制造",
@@ -288,7 +291,8 @@
     "commercial": "商业建筑",
     "commercialDesc": "为办公楼、零售空间、学校及公共设施提供可靠供暖。",
     "construction": "建筑工程",
-    "constructionDesc": "为开发商与承包商提供批量供货及项目化供暖解决方案。"
+    "constructionDesc": "为开发商与承包商提供批量供货及项目化供暖解决方案。",
+    "viewGallery": "查看图库"
   },
   "oemSupport": {
     "kicker": "OEM/ODM 支持",
@@ -321,6 +325,8 @@
     "serviceDesc": "专属客户经理、技术支持与及时响应的沟通。"
   },
   "contact": {
+    "phoneLabel": "电话：",
+    "addressLabel": "地址：",
     "kicker": "立即开始",
     "title": "在找散热器制造合作伙伴吗？",
     "lead": "请发送产品需求、目标市场及项目详情。九鼎可在产品选型、OEM 生产及出口合作方面为您提供支持。",
@@ -617,6 +623,14 @@
       "AU": "澳大利亚",
       "MN": "蒙古国",
       "SY": "叙利亚"
+    },
+    "exportMarkets": "出口\n市场",
+    "regions": {
+      "europe": "欧洲",
+      "cis": "独联体 / 中亚",
+      "mideast": "高加索与中东",
+      "africa": "非洲",
+      "other": "美洲、亚洲及大洋洲"
     }
   },
   "waModal": {

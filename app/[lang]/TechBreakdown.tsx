@@ -20,6 +20,8 @@ interface TechBreakdownProps {
   subtitle: string;
   features: Feature[];
   stats?: StatItem[];
+  cutawayAlt: string;
+  cutawayCaption: string;
 }
 
 const featureIcons = [
@@ -33,7 +35,7 @@ const featureIcons = [
   <svg key="3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>,
 ];
 
-export default function TechBreakdown({ kicker, title, subtitle, features, stats }: TechBreakdownProps) {
+export default function TechBreakdown({ kicker, title, subtitle, features, stats, cutawayAlt, cutawayCaption }: TechBreakdownProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -41,9 +43,13 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
+    // Old browsers without IntersectionObserver: show content instead of leaving it at opacity 0.
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    // threshold 0: this section is very tall on phones, so a ratio-based threshold
+    // could keep everything hidden while the user is already looking at it.
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.15 }
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0 }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -117,7 +123,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
               <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-white border border-[#F1E7DC] shadow-[0_10px_40px_rgba(30,41,59,0.10)]">
                 <Image
                   src="/assets/ai-images/cutaway-peel.png"
-                  alt="钢制板式散热器内部结构剖视图"
+                  alt={cutawayAlt}
                   fill
                   className="object-contain p-2 select-none"
                   sizes="460px"
@@ -126,8 +132,8 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
               </div>
 
               {/* Caption chip */}
-              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[var(--jd-red)] text-white text-xs font-black shadow-lg whitespace-nowrap">
-                钢制板式 · 内部结构剖视
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[var(--jd-red)] text-white text-xs font-black shadow-lg w-max max-w-[calc(100%-1rem)] text-center">
+                {cutawayCaption}
               </div>
             </div>
           </div>

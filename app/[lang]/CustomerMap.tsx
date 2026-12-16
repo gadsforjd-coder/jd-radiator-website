@@ -20,6 +20,10 @@ interface CustomerMapProps {
   title: string;
   subtitle: string;
   countries: Record<string, string>;
+  /** Caption beside the market count; "\n" marks the line break. */
+  exportMarkets: string;
+  /** Localized region-chip labels, keyed by REGION_GROUPS[].key. */
+  regions: Record<string, string>;
 }
 
 const COUNTRY_CODES = [
@@ -399,7 +403,7 @@ function FactoryCard({ lang, zoom, below }: { lang: string; zoom: number; below:
   );
 }
 
-export default function CustomerMap({ lang = "en", kicker, title, subtitle, countries }: CustomerMapProps) {
+export default function CustomerMap({ lang = "en", kicker, title, subtitle, countries, exportMarkets, regions }: CustomerMapProps) {
   const [activeRegion, setActiveRegion] = useState<string | null>(null);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [factoryHover, setFactoryHover] = useState(false);
@@ -503,7 +507,7 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
             {COUNTRY_CODES.length}
           </span>
           <span className="text-2xl font-black text-[#1E293B]/40 leading-none">+</span>
-          <span className="ml-3 text-[#1E293B]/60 text-sm font-semibold uppercase tracking-widest">Export<br />Markets</span>
+          <span className="ml-3 text-[#1E293B]/60 text-sm font-semibold uppercase tracking-widest whitespace-pre-line">{exportMarkets}</span>
         </div>
         <div className="flex flex-wrap gap-3">
           {REGION_GROUPS.map((rg) => {
@@ -525,7 +529,7 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-[var(--jd-red)]"}`} />
-                {rg.label}
+                {regions[rg.key] ?? rg.label}
                 <span className={`ml-1 font-black ${isActive ? "text-white" : "text-[var(--jd-red)]"}`}>
                   {rg.codes.length}
                 </span>
