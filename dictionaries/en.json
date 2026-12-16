@@ -15,7 +15,8 @@
     "faq": "FAQ",
     "contact": "Contact",
     "collaborate": "Collaborate",
-    "blog": "Blog"
+    "blog": "Blog",
+    "language": "Language"
   },
   "hero": {
     "kicker": "Global Radiator Manufacturing & Heating Solutions",
@@ -391,6 +392,8 @@
     "formCompany": "Company",
     "formCountry": "Country",
     "formMessage": "Project details, product requirements, quantities...",
+    "formMessageLabel": "Message",
+    "formRemoveFile": "Remove file",
     "formSubmit": "Send Inquiry",
     "formPhone": "Phone",
     "formImage": "Attach images — up to 5 (optional)",
@@ -585,6 +588,7 @@
     "formInterestAccessories": "Accessories / Equipment",
     "formInterestOther": "Other",
     "formMessage": "Tell us about your needs...",
+    "formMessageLabel": "Message",
     "formCharsLeft": "{n} characters left",
     "formSubmit": "Send Inquiry"
   },

@@ -15,7 +15,8 @@
     "faq": "常见问题",
     "contact": "联系我们",
     "collaborate": "合作洽谈",
-    "blog": "新闻动态"
+    "blog": "新闻动态",
+    "language": "语言"
   },
   "hero": {
     "kicker": "全球散热器制造与供暖解决方案",
@@ -370,6 +371,8 @@
     "formCompany": "公司名称",
     "formCountry": "国家/地区",
     "formMessage": "项目详情、产品需求、数量……",
+    "formMessageLabel": "留言内容",
+    "formRemoveFile": "移除文件",
     "formSubmit": "发送询盘",
     "formPhone": "电话",
     "formImage": "上传图片 — 最多5张（可选）",
@@ -566,6 +569,7 @@
     "formInterestAccessories": "配件 / 设备",
     "formInterestOther": "其他",
     "formMessage": "请告诉我们您的需求……",
+    "formMessageLabel": "留言内容",
     "formCharsLeft": "还可输入 {n} 字",
     "formSubmit": "发送询盘"
   },

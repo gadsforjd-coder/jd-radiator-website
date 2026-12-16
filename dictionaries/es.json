@@ -15,7 +15,8 @@
     "faq": "FAQ",
     "contact": "Contacto",
     "collaborate": "Socios",
-    "blog": "Blog"
+    "blog": "Blog",
+    "language": "Idioma"
   },
   "hero": {
     "kicker": "Fabricante de radiadores de acero desde 2002",
@@ -391,6 +392,8 @@
     "formCompany": "Empresa",
     "formCountry": "País",
     "formMessage": "Proyecto, productos, cantidades...",
+    "formMessageLabel": "Mensaje",
+    "formRemoveFile": "Quitar archivo",
     "formSubmit": "Enviar Consulta",
     "formPhone": "Teléfono",
     "formImage": "Adjuntar imágenes — hasta 5 (opcional)",
@@ -585,6 +588,7 @@
     "formInterestAccessories": "Accesorios",
     "formInterestOther": "Otro",
     "formMessage": "Cuéntenos sus necesidades...",
+    "formMessageLabel": "Mensaje",
     "formCharsLeft": "Quedan {n} caracteres",
     "formSubmit": "Enviar"
   },

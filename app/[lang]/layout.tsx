@@ -208,7 +208,7 @@ export default async function LangLayout({
             </Link>
           </nav>
           <div className="flex items-center gap-2.5 shrink-0">
-            <LangSwitcher current={locale} />
+            <LangSwitcher current={locale} label={d.nav.language} />
             <MobileNav locale={locale} nav={d.nav} wide={wideNav} />
           </div>
         </header>

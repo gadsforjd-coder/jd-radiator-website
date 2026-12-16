@@ -15,7 +15,8 @@
     "faq": "FAQ",
     "contact": "Контакты",
     "collaborate": "Партнёры",
-    "blog": "Блог"
+    "blog": "Блог",
+    "language": "Язык"
   },
   "hero": {
     "kicker": "Производитель стальных радиаторов",
@@ -391,6 +392,8 @@
     "formCompany": "Компания",
     "formCountry": "Страна",
     "formMessage": "Детали проекта, продукция, объёмы...",
+    "formMessageLabel": "Сообщение",
+    "formRemoveFile": "Удалить файл",
     "formSubmit": "Отправить запрос",
     "formPhone": "Телефон",
     "formImage": "Прикрепить изображения — до 5 (необязательно)",
@@ -585,6 +588,7 @@
     "formInterestAccessories": "Комплектующие",
     "formInterestOther": "Другое",
     "formMessage": "Опишите ваши потребности...",
+    "formMessageLabel": "Сообщение",
     "formCharsLeft": "Осталось символов: {n}",
     "formSubmit": "Отправить"
   },

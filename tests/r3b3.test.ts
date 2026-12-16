@@ -133,3 +133,24 @@ test("blog bodies: every same-site link points at an existing page / product / p
   }
   assert.deepEqual([...new Set(bad)], []);
 });
+
+// --- B04 / F5-P1-09 / F5-P1-10 language switch keeps controlled context ----------
+import { switchLocaleHref } from "../lib/lang-switch.ts";
+
+test("language switch: swaps the locale segment, keeps mode/anchor, drops other query", () => {
+  assert.equal(switchLocaleHref("/zh/calculator", "?mode=watts&utm_source=x", "", "ru"), "/ru/calculator?mode=watts");
+  assert.equal(switchLocaleHref("/en/products/jd-22k", "", "#sizer-watts", "mn"), "/mn/products/jd-22k#sizer-watts");
+  assert.equal(switchLocaleHref("/en", "", "", "zh"), "/zh");
+  assert.equal(switchLocaleHref("/en/products", "?mode=room", "#panel", "es"), "/es/products#panel");
+  assert.equal(switchLocaleHref("/en/faq", "", "#<img>", "ru"), "/ru/faq");
+});
+
+test("language switch: ?msg kept only on /contact and only as plain plan text", () => {
+  const plan = "Нужен: JD-22K 500×1000×100 mm, 1 400 W";
+  const out = new URL(switchLocaleHref("/ru/contact", `?msg=${encodeURIComponent(plan)}`, "", "en"), "https://x");
+  assert.equal(out.pathname, "/en/contact");
+  assert.equal(out.searchParams.get("msg"), plan);
+  assert.equal(switchLocaleHref("/en/contact", "?msg=mail%20me%20a%40b.com", "", "ru"), "/ru/contact");
+  assert.equal(switchLocaleHref("/en/contact", "?msg=see%20https%3A%2F%2Fevil.example", "", "ru"), "/ru/contact");
+  assert.equal(switchLocaleHref("/en/about", "?msg=JD-22K", "", "ru"), "/ru/about");
+});

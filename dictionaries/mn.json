@@ -15,7 +15,8 @@
     "faq": "FAQ",
     "contact": "Холбоо барих",
     "collaborate": "Хамтрал",
-    "blog": "Блог"
+    "blog": "Блог",
+    "language": "Хэл"
   },
   "hero": {
     "kicker": "2002 оноос ган радиатор үйлдвэрлэгч",
@@ -391,6 +392,8 @@
     "formCompany": "Компани",
     "formCountry": "Улс",
     "formMessage": "Төсөл, бүтээгдэхүүн, тоо хэмжээ...",
+    "formMessageLabel": "Зурвас",
+    "formRemoveFile": "Файлыг хасах",
     "formSubmit": "Лавлагаа илгээх",
     "formPhone": "Утас",
     "formImage": "Зураг хавсаргах — 5 хүртэл (заавал биш)",
@@ -585,6 +588,7 @@
     "formInterestAccessories": "Дагалдах хэрэгсэл",
     "formInterestOther": "Бусад",
     "formMessage": "Хэрэгцээгээ бичнэ үү...",
+    "formMessageLabel": "Зурвас",
     "formCharsLeft": "Үлдсэн тэмдэгт: {n}",
     "formSubmit": "Хүсэлт илгээх"
   },
