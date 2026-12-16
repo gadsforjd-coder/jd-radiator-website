@@ -89,14 +89,15 @@ test("F3-P1-04: product intros claim CE only for steel panel models", () => {
   assert.match(meta, /return p\.category === "panel" && !p\.factoryData;/);
 });
 
-test("F6-P1-10: the unregistered rising-sun logo carries no ® / 'registered'", () => {
-  for (const l of LOCALES) {
-    const bp = JSON.parse(read(`content/brand-protection/${l}.json`));
-    assert.ok(!bp.markCaption.includes("®"), l);
-    assert.ok(!/regist|注册|зарегистр|бүртгэл/i.test(bp.markSub), l);
+test("F6-P1-10 (rev 12-16): current logo carries ® with reg. 64658297, never a nickname", () => {
+  for (const l of ["zh", "en", "es", "ru", "mn"]) {
+    const bp = JSON.parse(readFileSync(`content/brand-protection/${l}.json`, "utf8"));
+    assert.ok(bp.markCaption.includes("®"), l);
+    assert.ok(bp.markSub.includes("64658297"), l);
+    assert.ok(!/旭日|rising sun|sol naciente|восходящее|мандах/i.test(bp.markAlt + bp.markCaption), l);
   }
-  const bar = read("app/[lang]/BrandProtectionBar.tsx");
-  assert.ok(!bar.includes("（旭日）®") && !bar.includes("已注册图形商标"));
+  const bar = readFileSync("app/[lang]/BrandProtectionBar.tsx", "utf8");
+  assert.ok(bar.includes("现用品牌标识®") && !bar.includes("旭日"));
 });
 
 test("B15: zh About timeline has no export-market count, no 通过…认证", () => {
