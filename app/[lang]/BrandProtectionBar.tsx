@@ -123,7 +123,7 @@ export default function BrandProtectionBar() {
               <figure className="border border-[#F1E7DC] rounded-lg p-5 bg-white grid place-items-center">
                 <Image
                   src="/assets/old-logo-ring.jpg"
-                  alt="九龙圣鼎圆形徽标（已注册商标 13503043）"
+                  alt="圆形徽标（已注册商标 13503043）"
                   width={260}
                   height={100}
                   className="object-contain h-24 w-auto"

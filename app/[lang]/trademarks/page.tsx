@@ -79,7 +79,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     title: "商标与品牌",
     intro:
       "天津市九鼎阳光暖通有限公司关于注册商标、JIUDING 品牌标识与正品辨别的官方说明。",
-    marksTitle: "注册商标",
+    marksTitle: "商标",
     marksIntro:
       "依 2026 年 12 月 16 日企业信息报告，下列 19 项商标由天津市九鼎阳光暖通有限公司（原天津市九鼎不锈钢制品有限公司，系同一公司更名）持有，按报告逐项列出：",
     markLabels: { reg: "注册号", applied: "申请日期", figurative: "图形", cls: { "11": "第 11 类-灯具空调", "06": "第 06 类-金属材料" } },
@@ -116,7 +116,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     title: "Trademarks & Brand",
     intro:
       "An official statement from Tianjin Jiuding Yangguang HVAC Co., Ltd. on our registered trademarks, the JIUDING brand name, and how to identify genuine products.",
-    marksTitle: "Registered Trademarks",
+    marksTitle: "Trademarks",
     marksIntro:
       "Per the enterprise information report dated 16 December 2026, the following 19 trademarks are held by Tianjin Jiuding Yangguang HVAC Co., Ltd. (formerly Tianjin Jiuding Stainless Steel Products Co., Ltd. — the same company under its new name), listed as they appear in the report:",
     markLabels: { reg: "Reg. No.", applied: "Applied", figurative: "Figurative mark (图形)", cls: { "11": "Class 11", "06": "Class 6" } },
@@ -154,7 +154,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     title: "Товарные знаки и бренд",
     intro:
       "Официальное заявление компании Tianjin Jiuding Yangguang HVAC Co., Ltd. о зарегистрированных товарных знаках, написании JIUDING и признаках оригинальной продукции.",
-    marksTitle: "Зарегистрированные товарные знаки",
+    marksTitle: "Товарные знаки",
     marksIntro:
       "Согласно отчёту о компании от 16 декабря 2026 года, компании Tianjin Jiuding Yangguang HVAC Co., Ltd. (ранее — Tianjin Jiuding Stainless Steel Products Co., Ltd.; та же компания после смены названия) принадлежат следующие 19 товарных знаков — в том виде, в каком они приведены в отчёте:",
     markLabels: { reg: "Рег. №", applied: "Заявка", figurative: "Изобразительный знак (图形)", cls: { "11": "Класс 11", "06": "Класс 6" } },
@@ -193,7 +193,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     title: "Барааны тэмдэг ба брэнд",
     intro:
       "Tianjin Jiuding Yangguang HVAC Co., Ltd. компанийн бүртгэлтэй барааны тэмдэг, JIUDING нэрийн бичлэг болон жинхэнэ бүтээгдэхүүнийг таних тухай албан мэдэгдэл.",
-    marksTitle: "Бүртгэлтэй барааны тэмдгүүд",
+    marksTitle: "Барааны тэмдгүүд",
     marksIntro:
       "2026 оны 12-р сарын 16-ны компанийн мэдээллийн тайланд дурдсанаар дараах 19 барааны тэмдгийг Tianjin Jiuding Yangguang HVAC Co., Ltd. (хуучин нэр нь Tianjin Jiuding Stainless Steel Products Co., Ltd. — нэрээ өөрчилсөн нэг компани) эзэмшдэг; тайланд байгаагаар жагсаав:",
     markLabels: { reg: "Бүртгэлийн №", applied: "Өргөдөл", figurative: "Дүрст тэмдэг (图形)", cls: { "11": "11-р ангилал", "06": "6-р ангилал" } },
@@ -231,7 +231,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     title: "Marcas registradas",
     intro:
       "Comunicado oficial de Tianjin Jiuding Yangguang HVAC Co., Ltd. sobre sus marcas registradas, el nombre JIUDING y cómo identificar los productos originales.",
-    marksTitle: "Marcas registradas",
+    marksTitle: "Marcas",
     marksIntro:
       "Según el informe empresarial de 16 de diciembre de 2026, las siguientes 19 marcas son titularidad de Tianjin Jiuding Yangguang HVAC Co., Ltd. (anteriormente Tianjin Jiuding Stainless Steel Products Co., Ltd.; la misma empresa tras su cambio de denominación), tal como figuran en el informe:",
     markLabels: { reg: "Registro n.º", applied: "Solicitud", figurative: "Marca figurativa (图形)", cls: { "11": "Clase 11", "06": "Clase 6" } },
