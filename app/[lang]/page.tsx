@@ -13,6 +13,7 @@ import { vrTourUrl } from "@/lib/vr";
 import CustomerMap from "./CustomerMap";
 import QuickInquiry from "./products/[slug]/QuickInquiry";
 import TrademarkTicker from "./TrademarkTicker";
+import { OemSteps, WhyChooseList } from "./ExpandList";
 
 // Small line icons paired with the homepage stat metrics.
 const ICON = "w-5 h-5";
@@ -361,29 +362,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <div className="w-full h-full bg-gradient-to-r from-[var(--jd-red)]/20 via-[var(--jd-red)]/40 to-[var(--jd-red)]/20" />
               <div className="absolute top-0 left-0 h-full w-1/3 bg-gradient-to-r from-[var(--jd-red)]/60 to-transparent animate-flow-line" />
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-3">
-              {[
-                { title: d.oemSupport.customSize, desc: d.oemSupport.customSizeDesc, num: "01", icon: "⬡" },
-                { title: d.oemSupport.customColor, desc: d.oemSupport.customColorDesc, num: "02", icon: "◈" },
-                { title: d.oemSupport.privateLabel, desc: d.oemSupport.privateLabelDesc, num: "03", icon: "◎" },
-                { title: d.oemSupport.customPackaging, desc: d.oemSupport.customPackagingDesc, num: "04", icon: "▣" },
-                { title: d.oemSupport.bulkProduction, desc: d.oemSupport.bulkProductionDesc, num: "05", icon: "⬢" },
-                { title: d.oemSupport.projectSupply, desc: d.oemSupport.projectSupplyDesc, num: "06", icon: "◉" },
-              ].map((o) => (
-                <div key={o.num} className="group flex flex-col items-center text-center">
-                  {/* Node circle */}
-                  <div className="relative w-24 h-24 mb-5">
-                    <div className="absolute inset-0 rounded-full border-2 border-[var(--jd-red)]/30 group-hover:border-[var(--jd-red)] transition-all duration-500 group-hover:shadow-[0_0_30px_rgba(234,88,12,0.3)]" />
-                    <div className="absolute inset-[6px] rounded-full bg-[#FFF7ED] group-hover:bg-[var(--jd-red)]/10 transition-all duration-500 flex items-center justify-center">
-                      <span className="text-[var(--jd-red)] text-2xl font-black group-hover:scale-125 transition-transform duration-300">{o.num}</span>
-                    </div>
-                    <div className="absolute -inset-2 rounded-full border border-[var(--jd-red)]/0 group-hover:border-[var(--jd-red)]/20 transition-all duration-500 scale-100 group-hover:scale-110" />
-                  </div>
-                  <h3 className="text-base font-bold text-[#1E293B] mb-2 group-hover:text-[var(--jd-red)] transition-colors duration-300">{o.title}</h3>
-                  <p className="text-[#64748B] text-xs leading-relaxed max-w-[160px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 h-0 group-hover:h-auto overflow-hidden">{o.desc}</p>
-                </div>
-              ))}
-            </div>
+            <OemSteps
+              items={[
+                { title: d.oemSupport.customSize, desc: d.oemSupport.customSizeDesc, num: "01" },
+                { title: d.oemSupport.customColor, desc: d.oemSupport.customColorDesc, num: "02" },
+                { title: d.oemSupport.privateLabel, desc: d.oemSupport.privateLabelDesc, num: "03" },
+                { title: d.oemSupport.customPackaging, desc: d.oemSupport.customPackagingDesc, num: "04" },
+                { title: d.oemSupport.bulkProduction, desc: d.oemSupport.bulkProductionDesc, num: "05" },
+                { title: d.oemSupport.projectSupply, desc: d.oemSupport.projectSupplyDesc, num: "06" },
+              ]}
+            />
           </div>
         </div>
       </section>
@@ -420,24 +408,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.whyChoose.kicker}</p>
             <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance lg:whitespace-nowrap">{d.whyChoose.title}</h2>
           </div>
-          <div className="space-y-0">
-            {[
+          <WhyChooseList
+            items={[
               { title: d.whyChoose.experience, desc: d.whyChoose.experienceDesc },
               { title: d.whyChoose.export, desc: d.whyChoose.exportDesc },
               { title: d.whyChoose.quality, desc: d.whyChoose.qualityDesc },
               { title: d.whyChoose.customization, desc: d.whyChoose.customizationDesc },
               { title: d.whyChoose.service, desc: d.whyChoose.serviceDesc },
-            ].map((w, i) => (
-              <div key={w.title} className="group flex items-center gap-6 lg:gap-10 py-6 border-b border-[#F1E7DC] hover:border-[var(--jd-red)]/30 transition-all duration-300 cursor-pointer hover:pl-4">
-                <span className="text-5xl lg:text-7xl font-black text-[#1E293B]/[0.08] group-hover:text-[var(--jd-red)]/30 transition-colors duration-300 select-none w-[80px] lg:w-[120px] shrink-0 text-right">0{i + 1}</span>
-                <div className="flex-1">
-                  <h3 className="text-xl lg:text-2xl font-bold text-[#1E293B] group-hover:text-[var(--jd-red)] transition-colors duration-300">{w.title}</h3>
-                  <p className="text-[#64748B]/70 text-sm mt-1 max-h-0 group-hover:max-h-20 overflow-hidden transition-all duration-500 group-hover:text-[#64748B]">{w.desc}</p>
-                </div>
-                <span className="text-[#1E293B]/15 group-hover:text-[var(--jd-red)]/50 transition-colors duration-300 text-2xl shrink-0">→</span>
-              </div>
-            ))}
-          </div>
+            ]}
+          />
         </div>
       </section>
 
