@@ -11,28 +11,34 @@
 //   - "00…" international prefix is shown as "+…";
 //   - a phone needs at least MIN_PHONE_DIGITS digits (was: any 1 digit).
 
-import { DIAL_CODES } from "./dial-codes";
-
 export const MIN_PHONE_DIGITS = 6;
 
 export function phoneDigitCount(raw: string | null | undefined): number {
   return (raw || "").replace(/\D/g, "").length;
 }
 
-// Every E.164 calling code we know about (dial-code picker list + common extras).
+// E.164 calling codes we recognise (every code in lib/dial-codes.ts + common
+// extras; kept import-free so node --test can load this file directly).
 // Used only to *label* the number's own code in the mismatch note; display does
 // not depend on it.
 const KNOWN_CODES = new Set<string>([
-  ...Object.values(DIAL_CODES),
   "1", "7", "20", "27", "30", "31", "32", "33", "34", "36", "39", "40", "41",
-  "43", "44", "45", "46", "47", "48", "49", "52", "54", "55", "56", "57", "58",
-  "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86", "90", "91",
-  "92", "93", "94", "95", "98", "212", "213", "216", "234", "351", "352", "353",
-  "354", "355", "356", "357", "358", "359", "370", "371", "372", "373", "374",
-  "375", "380", "381", "385", "386", "387", "389", "420", "421", "852", "853",
-  "855", "856", "880", "886", "960", "961", "962", "963", "964", "965", "966",
-  "967", "968", "971", "972", "973", "974", "975", "976", "977", "992", "993",
-  "994", "995", "996", "998",
+  "43", "44", "45", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56",
+  "57", "58", "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86",
+  "90", "91", "92", "93", "94", "95", "98", "211", "212", "213", "216", "218",
+  "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230",
+  "231", "232", "233", "234", "235", "236", "237", "238", "239", "240", "241",
+  "242", "243", "244", "245", "248", "249", "250", "251", "252", "253", "254",
+  "255", "256", "257", "258", "260", "261", "263", "264", "265", "266", "267",
+  "268", "269", "291", "351", "352", "353", "354", "355", "356", "357", "358",
+  "359", "370", "371", "372", "373", "374", "375", "376", "377", "378", "379",
+  "380", "381", "382", "385", "386", "387", "389", "420", "421", "423", "501",
+  "502", "503", "504", "505", "506", "507", "509", "591", "592", "593", "595",
+  "597", "598", "670", "673", "674", "675", "676", "677", "678", "679", "680",
+  "685", "686", "688", "691", "692", "850", "852", "853", "855", "856", "880",
+  "886", "960", "961", "962", "963", "964", "965", "966", "967", "968", "970",
+  "971", "972", "973", "974", "975", "976", "977", "992", "993", "994", "995",
+  "996", "998",
 ]);
 
 // Longest known code (1–3 digits) at the start of `digits`, or "".
@@ -42,6 +48,21 @@ function leadingCode(digits: string): string {
     if (c.length === n && KNOWN_CODES.has(c)) return c;
   }
   return "";
+}
+
+// Digits that must remain after stripping a code typed without "+"/"00".
+const MIN_NATIONAL_AFTER_CODE = 8;
+
+// Remove the first `n` digits from `s` (and any separators right after them),
+// keeping the rest of the visitor's spacing.
+function dropLeadingDigits(s: string, n: number): string {
+  let i = 0;
+  let seen = 0;
+  while (i < s.length && seen < n) {
+    if (/\d/.test(s[i])) seen++;
+    i++;
+  }
+  return s.slice(i).replace(/^[\s\-().]+/, "");
 }
 
 export type NormalizedPhone = {
@@ -60,7 +81,18 @@ export function normalizePhone(
   // Does the typed number carry its own international prefix ("+" or "00")?
   const m = phone.match(/^(?:\+|00)\s*(.*)$/);
   if (!m) {
-    return { display: dc ? `+${dc} ${phone}` : phone, mismatch: false };
+    if (!dc) return { display: phone, mismatch: false };
+    // No "+"/"00" but the digits start with the picked code and enough digits
+    // remain for a full national number ("8618612345678" with +86,
+    // "79161234567" with +7) → the code was typed twice; drop it once.
+    // National numbers never start with their own code at that length (+7 local
+    // = 10 digits not starting 7, +86 mobile = 11 digits starting 1, +976 = 8).
+    const digits = phone.replace(/\D/g, "");
+    if (digits.startsWith(dc) && digits.length - dc.length >= MIN_NATIONAL_AFTER_CODE) {
+      const tail = dropLeadingDigits(phone, dc.length);
+      return { display: `+${dc} ${tail}`, mismatch: false };
+    }
+    return { display: `+${dc} ${phone}`, mismatch: false };
   }
   const rest = m[1].trim(); // e.g. "86 186 1234 5678" or "8618612345678"
   const restDigits = rest.replace(/\D/g, "");
@@ -69,13 +101,7 @@ export function normalizePhone(
     // Same code as picked (or nothing picked): show it once.
     if (dc) {
       // Drop the duplicated code from the typed part, keeping its spacing.
-      let i = 0;
-      let seen = 0;
-      while (i < rest.length && seen < dc.length) {
-        if (/\d/.test(rest[i])) seen++;
-        i++;
-      }
-      const tail = rest.slice(i).replace(/^[\s\-().]+/, "");
+      const tail = dropLeadingDigits(rest, dc.length);
       return { display: tail ? `+${dc} ${tail}` : `+${dc}`, mismatch: false };
     }
     return { display: `+${rest}`, mismatch: false };
