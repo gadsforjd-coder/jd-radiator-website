@@ -12,6 +12,7 @@ import {
   type Country,
 } from "@/lib/countries";
 import { dialCodeFor } from "@/lib/dial-codes";
+import { afterEdit, afterEscape } from "@/lib/picker-selection";
 
 // Searchable country combobox shared by the calculator, the per-product sizing
 // widget, the contact form and the product quick-inquiry form. value=null means
@@ -39,7 +40,10 @@ import { dialCodeFor } from "@/lib/dial-codes";
 //   • any real edit while a country is committed invalidates the selection
 //     (onChange(null)) — display and committed value can never diverge;
 //   • closing without a pick snaps the text back to the committed name (or
-//     empty), so a half-typed query never masquerades as a selection.
+//     empty), so a half-typed query never masquerades as a selection;
+//   • Escape cancels an edit: if the user typed over a committed country,
+//     that country is restored (not cleared). Leaving the field any other
+//     way keeps the invalidation. Rules live in lib/picker-selection.ts.
 //
 // Dropdown layout (鲁总 2026-12-01; refined 店小二 2026-12-01):
 //   • not editing → a labeled "常用" (priority) group pinned at the top, then
@@ -104,6 +108,8 @@ export default function CountryPicker({
   const boxRef = useRef<HTMLDivElement | null>(null);
   const focusedRef = useRef(false);
   const lastValueRef = useRef<Country | null>(value);
+  // The committed country the user is typing over; Escape brings it back.
+  const restoreRef = useRef<Country | null>(null);
   // ids for aria-controls / aria-activedescendant (audit F1-P1-14).
   const uid = useId();
   const listId = `${uid}-list`;
@@ -119,6 +125,7 @@ export default function CountryPicker({
     if (value === lastValueRef.current) return;
     lastValueRef.current = value;
     if (value) {
+      restoreRef.current = null;
       setText(label(value));
       setEdited(false);
     } else if (!focusedRef.current) {
@@ -145,6 +152,7 @@ export default function CountryPicker({
   // query ("ukr") therefore never lingers to look like a selection (and the
   // pre-rewrite behaviour of "blur without pick → box empty" is preserved).
   function closeAndSnap() {
+    restoreRef.current = null; // leaving without Escape: invalidation stands
     setOpen(false);
     setEdited(false);
     setText(value ? label(value) : "");
@@ -182,12 +190,14 @@ export default function CountryPicker({
     setEdited(true);
     setOpen(true);
     setActive(0);
+    restoreRef.current = afterEdit({ value, restore: restoreRef.current }).restore;
     if (value !== null) onChange(null);
   }
 
   function select(c: Country | null) {
     onChange(c);
     lastValueRef.current = c; // our own change — the sync effect need not react
+    restoreRef.current = null;
     setText(c ? label(c) : "");
     setEdited(false);
     setOpen(false);
@@ -203,9 +213,12 @@ export default function CountryPicker({
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     // Escape must work even with zero matches (audit F1-P1-14: it used to
     // be swallowed by the early return below).
+    // Typing over a committed country and pressing Escape restores it.
     if (e.key === "Escape") {
       if (open) e.preventDefault();
-      closeAndSnap();
+      const next = afterEscape({ value, restore: restoreRef.current });
+      if (next.value !== value) select(next.value);
+      else closeAndSnap();
       return;
     }
     const total = displayRows.length + (showOther ? 1 : 0);
