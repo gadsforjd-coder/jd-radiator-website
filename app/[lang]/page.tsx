@@ -189,9 +189,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <div key={s.num} className="py-3.5 px-3 sm:px-5 lg:py-6 lg:px-9 border-r border-[#F1E7DC] last:border-r-0 flex items-center gap-2 sm:gap-2.5 lg:gap-3.5">
                 <span className="shrink-0 w-9 h-9 lg:w-11 lg:h-11 rounded-xl bg-[var(--jd-red)]/10 text-[var(--jd-red)] flex items-center justify-center">{s.icon}</span>
                 <div className="min-w-0">
-                  {/* Long text values (e.g. ru "Европа / Россия / Центральная Азия") must wrap
-                      inside the half-width mobile cell instead of being clipped. */}
-                  <strong className={`block text-[var(--jd-red)] font-black mb-1 break-words ${s.num.length > 8 ? `${s.num.length > 20 ? "text-sm" : "text-base"} leading-tight lg:text-2xl lg:leading-none` : `${s.num.length > 5 ? "text-xl" : "text-2xl"} sm:text-2xl lg:text-3xl leading-none`}`}>{s.num}</strong>
+                  {/* One font size for all four values (no shrinking by length): long values
+                      (e.g. ru "Европа / Россия / Центральная Азия") wrap onto more lines instead. */}
+                  <strong className="block text-[var(--jd-red)] font-black mb-1 break-words text-xl leading-tight lg:text-3xl">{s.num}</strong>
                   <span className="block text-[#64748B] text-xs lg:text-sm break-words">{s.label}</span>
                 </div>
               </div>
