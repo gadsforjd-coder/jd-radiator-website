@@ -371,6 +371,10 @@
     "formSending": "Sending…",
     "formError": "Something went wrong — please email us directly.",
     "formSuccess": "Thank you! We will reply within 24 hours.",
+    "formAttachFailed": "Your inquiry has been received, but the attached files could not be uploaded. Please email them to us instead:",
+    "formAttachPartial": "Your inquiry has been received. Attachments not uploaded: {failed} of {total}. Please email the missing files to us:",
+    "formAttachUploading": "Your inquiry has been received — attachments are still uploading…",
+    "formNoJsHelp": "Can't submit the form? Contact us directly →",
     "quickInquiry": {
       "title": "Quick quote — reply within 24h",
       "lead": "Tell us what you need. One line is enough — we'll follow up with pricing and details.",
@@ -382,7 +386,8 @@
       "success": "Thank you! We'll reply within 24 hours.",
       "error": "Something went wrong — please email us directly.",
       "full": "Need to attach drawings or documents? Full quote request →",
-      "countryRequired": "Please select your country."
+      "countryRequired": "Please select your country.",
+      "noJsHelp": "Can't submit the form? Contact us directly →"
     },
     "formRegion": "Region / State (optional)",
     "formPostal": "Postal / ZIP code (optional)",
@@ -410,8 +415,6 @@
     "electricTowel": "Electric Towel Racks",
     "bathroomRad": "Bathroom Backbasket Radiators",
     "follow": "Follow Jiuding",
-    "subscribe": "Subscribe to Jiuding updates",
-    "emailPlaceholder": "Enter email address",
     "wechatTitle": "Scan WeChat QR Code",
     "wechatDesc": "Follow Jiuding Radiator on WeChat for product updates and service support.",
     "copyright": "Copyright © {year} All Rights Reserved. Tianjin Jiuding Yangguang HVAC Co., Ltd",
@@ -649,5 +652,10 @@
     "message": "Message",
     "copyMsg": "Copy message",
     "close": "Close"
+  },
+  "inquiryHelp": {
+    "title": "Your message has not been sent yet",
+    "lead": "The form could not send your inquiry this time. Please try again shortly, or contact us directly by WhatsApp or email.",
+    "retry": "Back to the form"
   }
 }

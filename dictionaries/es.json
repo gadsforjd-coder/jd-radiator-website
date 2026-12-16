@@ -371,6 +371,10 @@
     "formSending": "Enviando…",
     "formError": "Algo salió mal: escríbanos directamente.",
     "formSuccess": "¡Gracias! Responderemos en 24 horas.",
+    "formAttachFailed": "Hemos recibido su consulta, pero no se pudieron subir los archivos adjuntos. Envíenoslos por correo electrónico:",
+    "formAttachPartial": "Hemos recibido su consulta. Archivos adjuntos no subidos: {failed} de {total}. Envíenos los archivos que faltan por correo electrónico:",
+    "formAttachUploading": "Hemos recibido su consulta; los archivos adjuntos se están subiendo…",
+    "formNoJsHelp": "¿No puede enviar el formulario? Contáctenos directamente →",
     "quickInquiry": {
       "title": "Cotización rápida — respuesta en 24 h",
       "lead": "Cuéntenos qué necesita. Con una línea basta; le enviaremos precio y detalles.",
@@ -382,7 +386,8 @@
       "success": "¡Gracias! Responderemos en 24 horas.",
       "error": "Algo salió mal: escríbanos directamente.",
       "full": "¿Necesita adjuntar planos o documentos? Formulario completo →",
-      "countryRequired": "Seleccione su país."
+      "countryRequired": "Seleccione su país.",
+      "noJsHelp": "¿No puede enviar el formulario? Contáctenos directamente →"
     },
     "formRegion": "Región / provincia (opcional)",
     "formPostal": "Código postal (opcional)",
@@ -410,8 +415,6 @@
     "electricTowel": "Toalleros Eléctricos",
     "bathroomRad": "Radiadores de Baño",
     "follow": "Siga a Jiuding",
-    "subscribe": "Suscríbase a novedades",
-    "emailPlaceholder": "Su email",
     "wechatTitle": "QR de WeChat",
     "wechatDesc": "Siga a Jiuding en WeChat.",
     "copyright": "Copyright © {year} Todos los derechos reservados. Tianjin Jiuding Yangguang HVAC Co., Ltd",
@@ -649,5 +652,10 @@
     "message": "Mensaje",
     "copyMsg": "Copiar mensaje",
     "close": "Cerrar"
+  },
+  "inquiryHelp": {
+    "title": "Su mensaje aún no se ha enviado",
+    "lead": "El formulario no pudo enviar su consulta esta vez. Inténtelo de nuevo en unos minutos o contáctenos directamente por WhatsApp o correo electrónico.",
+    "retry": "Volver al formulario"
   }
 }

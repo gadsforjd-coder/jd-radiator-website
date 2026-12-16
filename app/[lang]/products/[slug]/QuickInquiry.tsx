@@ -1,7 +1,7 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
@@ -10,6 +10,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../../ContactContext";
+import NoJsInquiryHelp from "../../NoJsInquiryHelp";
 
 // First-screen, one-step quick inquiry for product pages. Minimal friction:
 // name + (email OR WhatsApp) + a one-line requirement, submitted in place with
@@ -23,6 +24,18 @@ const INQUIRY_ENDPOINT = "/api/inquiry";
 const FALLBACK_EMAILS = ["lunan@jdradiator.com", "kevin@jdradiator.com"];
 
 type Status = "idle" | "sending" | "error" | "success";
+
+// Umami custom event, swallowed on any tracker error. Payloads never carry
+// name / email / phone (privacy).
+function track(name: string, data?: Record<string, unknown>) {
+  try {
+    (
+      window as unknown as {
+        umami?: { track: (n: string, d?: Record<string, unknown>) => void };
+      }
+    ).umami?.track(name, data);
+  } catch {}
+}
 
 export default function QuickInquiry({
   locale,
@@ -53,21 +66,44 @@ export default function QuickInquiry({
   const [hint, setHint] = useState("");
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
-  const { sales } = useAssignedSales();
+  // `mounted` doubles as the hydration gate for the submit button (see below).
+  const { sales, mounted } = useAssignedSales();
   const [country, setCountry] = useState<Country | null>(
     initialCountryCode
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
       : null,
   );
   const [countryError, setCountryError] = useState(false);
+  // The submit button's data-umami-event="quick_inquiry_submit" counts every
+  // TAP, including taps the browser's required-field check or the country
+  // check stop before any request is sent (2026-12-12: 10 Yandex taps with no
+  // inquiry were all of this kind — no server, group or ledger record). These
+  // two events make each tap explainable from Umami alone:
+  //   inquiry_blocked {reason, field?} — stopped client-side, nothing sent
+  //   inquiry_failed  {status|network}  — POST sent but not captured
+  // `invalid` fires once per invalid field, so report only the first per tap.
+  const lastBlocked = useRef(0);
+  function onInvalid(e: React.FormEvent<HTMLFormElement>) {
+    const now = Date.now();
+    if (now - lastBlocked.current < 1000) return;
+    lastBlocked.current = now;
+    const field = (e.target as HTMLInputElement | null)?.name || "unknown";
+    track("inquiry_blocked", {
+      reason: "required_empty",
+      field,
+      form_location: location,
+    });
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const raw = new FormData(form);
 
-    // Honeypot: bots fill hidden fields, humans never do. Silently "succeed".
+    // Honeypot: bots fill hidden fields, humans never do. Silently "succeed",
+    // but count it so a real visitor wrongly caught here would show in Umami.
     if (raw.get("_gotcha")) {
+      track("honeypot_hit", { form_location: location });
       setStatus("success");
       return;
     }
@@ -75,6 +111,7 @@ export default function QuickInquiry({
     // Country is required (the only field added to the quick form).
     if (!country) {
       setCountryError(true);
+      track("inquiry_blocked", { reason: "no_country", form_location: location });
       return;
     }
 
@@ -105,24 +142,17 @@ export default function QuickInquiry({
 
     // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
     // ONLY country (no email/phone — privacy).
-    try {
-      (
-        window as unknown as {
-          umami?: { track: (n: string, d?: Record<string, unknown>) => void };
-        }
-      ).umami?.track("inquiry_attempt", {
-        country: country.en,
-        form_location: location,
-      });
-    } catch {}
+    track("inquiry_attempt", { country: country.en, form_location: location });
 
     let captured = false;
+    let httpStatus = 0;
     try {
       const res = await fetch(INQUIRY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; phoneOnly?: boolean };
       captured = res.ok && j.ok === true;
       setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
@@ -130,16 +160,18 @@ export default function QuickInquiry({
       captured = false;
     }
 
+    if (!captured) {
+      // status 0 = the request never got a response (offline / blocked /
+      // aborted); 200 here = a non-JSON or ok:false body.
+      track("inquiry_failed", {
+        status: httpStatus,
+        country: country.en,
+        form_location: location,
+      });
+    }
+
     if (captured) {
-      try {
-        (
-          window as unknown as {
-            umami?: {
-              track: (n: string, data?: Record<string, unknown>) => void;
-            };
-          }
-        ).umami?.track("inquiry", { form_location: location });
-      } catch {}
+      track("inquiry", { form_location: location });
       // GA4 key event (success-only, same signal as Umami "inquiry").
       gaEvent("generate_lead", { form_location: location });
       try {
@@ -167,8 +199,14 @@ export default function QuickInquiry({
   }
 
   return (
+    // method="post" + a submit button disabled until hydration: a native
+    // (pre-JS) submit must never put name/contact into the URL. `action` =
+    // no-JS safety net → localized "contact us directly" page.
     <form
+      method="post"
+      action={`/api/inquiry/nojs?lang=${locale}&from=${location === "home" ? "home" : "product"}`}
       onSubmit={onSubmit}
+      onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
     >
       <p className="font-bold text-[var(--jd-dark)] mb-1">{t.title}</p>
@@ -227,7 +265,7 @@ export default function QuickInquiry({
 
       <button
         type="submit"
-        disabled={status === "sending"}
+        disabled={!mounted || status === "sending"}
         data-umami-event="quick_inquiry_submit"
         data-umami-event-src={
           location === "list"
@@ -240,6 +278,12 @@ export default function QuickInquiry({
       >
         {status === "sending" ? t.sending : t.submit}
       </button>
+      <NoJsInquiryHelp
+        mounted={mounted}
+        locale={locale}
+        from={location === "home" ? "home" : "product"}
+        label={t.noJsHelp}
+      />
 
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3">

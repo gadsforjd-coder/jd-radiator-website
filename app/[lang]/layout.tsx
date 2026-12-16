@@ -231,7 +231,7 @@ export default async function LangLayout({
             </div>
             <div>
               <h3 className="text-white font-black text-lg mb-6">{d.footer.follow}</h3>
-              <div className="flex gap-4 mb-8">
+              <div className="flex gap-4">
                 <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="w-[42px] h-[42px] border border-white/25 bg-white/10 text-white rounded-full inline-grid place-items-center hover:bg-[var(--jd-orange)] hover:border-[var(--jd-orange)] hover:text-white hover:-translate-y-1 transition-all" aria-label="LinkedIn">
                   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.32 8.03h4.36V23H.32V8.03zM8.1 8.03h4.18v2.04h.06c.58-1.1 2-2.26 4.12-2.26 4.4 0 5.22 2.9 5.22 6.67V23h-4.36v-7.56c0-1.8-.03-4.12-2.51-4.12-2.52 0-2.91 1.97-2.91 4V23H8.1V8.03z"/></svg>
                 </a>
@@ -243,11 +243,6 @@ export default async function LangLayout({
                 </a>
                 <FooterSalesWhatsApp />
               </div>
-              <h4 className="text-white text-lg mb-4">{d.footer.subscribe}</h4>
-              <form className="max-w-[420px] h-[54px] border border-white/35 rounded-2xl flex overflow-hidden">
-                <input type="email" placeholder={d.footer.emailPlaceholder} className="flex-1 min-w-0 bg-transparent text-white border-0 outline-none px-4 text-sm placeholder:text-white/55" />
-                <button type="submit" className="w-14 bg-transparent text-white text-3xl hover:text-[var(--jd-orange)] transition-colors">&rarr;</button>
-              </form>
             </div>
           </div>
           <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 text-sm flex-col sm:flex-row">

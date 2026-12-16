@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import Image from "next/image";
+import { CollaborateForm } from "./CollaborateForm";
 
 export async function generateMetadata({
   params,
@@ -72,26 +73,21 @@ export default async function CollaboratePage({ params }: { params: Promise<{ la
           <p className="text-gray-500 mt-4 text-lg">{c.formLead}</p>
         </div>
 
-        <form className="bg-gray-50 rounded-2xl p-8 lg:p-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-            <input name="name" placeholder={c.formName} required className="p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors" />
-            <input name="email" type="email" placeholder={c.formEmail} required className="p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-            <input name="company" placeholder={c.formCompany} className="p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors" />
-            <input name="country" placeholder={c.formCountry} className="p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors" />
-          </div>
-          <select name="interest" className="w-full p-3 border border-gray-300 rounded-lg mb-5 text-gray-500 focus:border-[var(--jd-orange)] focus:outline-none transition-colors">
-            <option value="">{c.formInterest}</option>
-            <option value="export">{c.formInterestExport}</option>
-            <option value="oem">{c.formInterestOem}</option>
-            <option value="distributor">{c.formInterestDistributor}</option>
-            <option value="accessories">{c.formInterestAccessories}</option>
-            <option value="other">{c.formInterestOther}</option>
-          </select>
-          <textarea name="message" placeholder={c.formMessage} rows={5} className="w-full p-3 border border-gray-300 rounded-lg mb-5 focus:border-[var(--jd-orange)] focus:outline-none transition-colors" />
-          <button type="submit" className="w-full h-12 bg-[var(--jd-red)] text-white font-extrabold rounded-lg hover:bg-orange-700 transition-colors">{c.formSubmit}</button>
-        </form>
+        <CollaborateForm
+          c={c}
+          t={{
+            formSending: d.contact.formSending,
+            formSuccess: d.contact.formSuccess,
+            formError: d.contact.formError,
+            formCountryRequired: d.contact.formCountryRequired,
+            formNoJsHelp: d.contact.formNoJsHelp,
+          }}
+          locale={locale}
+          countryDict={{
+            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+            countryOther: d.calculator.countryOther,
+          }}
+        />
       </div>
     </div>
   );
