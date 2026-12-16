@@ -187,7 +187,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
 
       {/* Stats bar */}
       {stats && stats.length > 0 && (
-        <div className={`relative z-10 max-w-5xl mx-auto mt-24 transition-all duration-700 delay-[800ms] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`relative z-10 max-w-5xl mx-auto mt-12 md:mt-16 lg:mt-24 transition-all duration-700 delay-[800ms] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#F1E7DC] rounded-2xl bg-white shadow-[0_4px_20px_rgba(30,41,59,0.05)]">
             {stats.map((s, i) => (
               <div key={i} className={`py-7 px-8 text-center ${i < stats.length - 1 ? "lg:border-r border-[#F1E7DC]" : ""} ${i < 2 ? "border-b lg:border-b-0 border-[#F1E7DC]" : ""}`}>
