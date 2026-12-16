@@ -452,6 +452,7 @@ export default function ProductSizer({
                           need: result.qRatedNeed.toLocaleString(),
                         })}
                       </p>
+                      <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{t.sectionsNote}</p>
                       <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}

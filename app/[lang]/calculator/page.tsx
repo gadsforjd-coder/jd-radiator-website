@@ -286,7 +286,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
     r.card.kind === "plan"
       ? `${r.p.model} ${r.card.h}×${r.card.l}×${r.card.d} mm`
       : r.card.kind === "sections"
-        ? `${r.p.model} ${fmt(t.sectionsEstAtHeight, { n: r.card.n, h: r.card.h ?? "" })}`
+        ? (r.card.h !== undefined ? `${r.p.model} ${d.products.sectionHeight} ${r.card.h} mm` : r.p.model)
         : r.p.model;
   const isShort = (c: Card) => (c.kind === "plan" && !c.enough) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
   const quoteHref = (r: Rec) => `/${locale}/contact?msg=${encodeURIComponent(fmt(t.quoteMsg, { plan: planText(r), watts: result?.ratedNeed.toLocaleString() ?? "" }))}`;
