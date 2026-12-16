@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { inquiryErrorMessage } from "@/lib/inquiry-validate";
 import { MAX_MESSAGE_CHARS } from "@/lib/inquiry-limits";
 import { nextAttempt, type SubmitSession } from "@/lib/inquiry-dedup";
@@ -42,6 +42,9 @@ function track(name: string, data?: Record<string, unknown>) {
   } catch {}
 }
 
+// Visible field label (audit B12).
+const labelCls = "block text-sm font-semibold text-gray-700 mb-1.5";
+
 const inputCls =
   "ym-disable-keys p-3 border border-gray-300 rounded-lg w-full focus:border-[var(--jd-orange)] focus:outline-none transition-colors";
 
@@ -61,6 +64,8 @@ export function CollaborateForm({
   countryDict: { countrySearchPlaceholder: string; countryOther: string };
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Field ids for the visible labels (audit B12).
+  const fid = useId();
   // Server-provided localized text for 429 (rate limit); else the generic error.
   const [errMsg, setErrMsg] = useState("");
   const [country, setCountry] = useState<Country | null>(null);
@@ -161,7 +166,7 @@ export function CollaborateForm({
   if (status === "success") {
     return (
       <div className="bg-gray-50 rounded-2xl p-8 lg:p-12 flex items-center justify-center min-h-[300px]">
-        <p className="text-lg font-semibold text-[var(--jd-dark)] text-center">{t.formSuccess}</p>
+        <p role="status" className="text-lg font-semibold text-[var(--jd-dark)] text-center">{t.formSuccess}</p>
       </div>
     );
   }
@@ -180,13 +185,26 @@ export function CollaborateForm({
     >
       {/* Whole form locked while sending. */}
       <fieldset disabled={status === "sending"} className="contents">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-        <input name="name" placeholder={c.formName} required className={inputCls} />
-        <input name="email" type="email" placeholder={c.formEmail} required className={inputCls} />
+      {/* Persistent visible labels (audit B12). */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5 sm:items-end">
+        <div>
+          <label htmlFor={`${fid}-name`} className={labelCls}>{c.formName}</label>
+          <input id={`${fid}-name`} name="name" required autoComplete="name" className={inputCls} />
+        </div>
+        <div>
+          <label htmlFor={`${fid}-email`} className={labelCls}>{c.formEmail}</label>
+          <input id={`${fid}-email`} name="email" type="email" required autoComplete="email" className={inputCls} />
+        </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-1">
-        <input name="company" placeholder={c.formCompany} className={inputCls} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-1 sm:items-end">
+        <div>
+          <label htmlFor={`${fid}-company`} className={labelCls}>{c.formCompany}</label>
+          <input id={`${fid}-company`} name="company" autoComplete="organization" className={inputCls} />
+        </div>
+        <div>
+        <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countrySearchPlaceholder}</label>
         <CountryPicker
+          id={`${fid}-country`}
           value={country}
           onChange={(v) => {
             setCountry(v);
@@ -196,9 +214,11 @@ export function CollaborateForm({
           showFactor={false}
           className={`w-full p-3 border rounded-lg bg-white focus:border-[var(--jd-orange)] focus:outline-none transition-colors border-gray-300`}
         />
+        </div>
       </div>
       <div className="mb-5" />
-      <select name="interest" defaultValue="" className={`${inputCls} mb-5 text-gray-500`}>
+      <label htmlFor={`${fid}-interest`} className={labelCls}>{c.formInterest}</label>
+      <select id={`${fid}-interest`} name="interest" defaultValue="" className={`${inputCls} mb-5 text-gray-500`}>
         <option value="">{c.formInterest}</option>
         <option value="export">{c.formInterestExport}</option>
         <option value="oem">{c.formInterestOem}</option>
@@ -206,7 +226,9 @@ export function CollaborateForm({
         <option value="accessories">{c.formInterestAccessories}</option>
         <option value="other">{c.formInterestOther}</option>
       </select>
+      <label htmlFor={`${fid}-message`} className={labelCls}>{c.formMessageLabel}</label>
       <textarea
+        id={`${fid}-message`}
         name="message"
         placeholder={c.formMessage}
         rows={5}
@@ -215,7 +237,7 @@ export function CollaborateForm({
         onChange={(e) => setMsgLen(e.currentTarget.value.length)}
         className={`${inputCls} mb-1`}
       />
-      <p id="collab-message-left" className="text-xs text-gray-500 text-right mb-5" aria-live="polite">
+      <p id="collab-message-left" className="text-xs text-gray-500 text-right mb-5">
         {c.formCharsLeft.replace("{n}", String(Math.max(0, MAX_MESSAGE_CHARS - msgLen)))}
       </p>
 
@@ -233,7 +255,7 @@ export function CollaborateForm({
       <NoJsInquiryHelp mounted={mounted} locale={locale} from={FORM_LOCATION} label={t.formNoJsHelp} />
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
-        <p className="text-red-600 text-sm mt-3 text-center">
+        <p role="alert" className="text-red-600 text-sm mt-3 text-center">
           {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>

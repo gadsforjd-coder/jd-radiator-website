@@ -1,7 +1,7 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
@@ -67,6 +67,9 @@ export default function QuickInquiry({
   location?: "list" | "detail" | "home";
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Field ids for the visible labels (audit B12).
+  const fid = useId();
+  const labelCls = "block text-xs font-semibold text-gray-600 mb-1";
   // Server-provided localized text for 429 (rate limit); else the generic error.
   const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
@@ -213,7 +216,7 @@ export default function QuickInquiry({
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-6">
+      <div role="status" className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-6">
         <p className="text-base font-semibold text-[var(--jd-dark)]">
           {t.success}
         </p>
@@ -238,25 +241,36 @@ export default function QuickInquiry({
       <p className="font-bold text-[var(--jd-dark)] mb-1">{t.title}</p>
       <p className="text-sm text-gray-600 mb-4 leading-relaxed">{t.lead}</p>
 
+      {/* Persistent visible labels (audit B12): placeholders vanished once
+          typing started, so a filled form could not be re-checked. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <input
-          name="name"
-          placeholder={t.name}
-          required
-          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
-        />
-        <input
-          name="contact"
-          placeholder={t.contact}
-          required
-          className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
-        />
+        <div>
+          <label htmlFor={`${fid}-name`} className={labelCls}>{t.name}</label>
+          <input
+            id={`${fid}-name`}
+            name="name"
+            required
+            autoComplete="name"
+            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
+          />
+        </div>
+        <div>
+          <label htmlFor={`${fid}-contact`} className={labelCls}>{t.contact}</label>
+          <input
+            id={`${fid}-contact`}
+            name="contact"
+            required
+            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
+          />
+        </div>
       </div>
 
       {/* 目标国 — optional, searchable, IP-preselected & editable. Kept minimal
           (single added field) to protect mobile conversion. */}
       <div className="mb-1">
+        <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countrySearchPlaceholder}</label>
         <CountryPicker
+          id={`${fid}-country`}
           value={country}
           onChange={(c) => {
             countryTouched.current = true;
@@ -270,9 +284,10 @@ export default function QuickInquiry({
       </div>
       <div className="mb-3" />
 
+      <label htmlFor={`${fid}-req`} className={labelCls}>{t.requirement}</label>
       <input
+        id={`${fid}-req`}
         name="requirement"
-        placeholder={t.requirement}
         className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white mb-3"
       />
 
@@ -310,7 +325,7 @@ export default function QuickInquiry({
       <PrivacyConsent locale={locale} />
 
       {status === "error" && (
-        <p className="text-red-600 text-sm mt-3">
+        <p role="alert" className="text-red-600 text-sm mt-3">
           {errMsg || t.error}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>

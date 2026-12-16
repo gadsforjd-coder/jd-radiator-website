@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import {
   OTHER_FACTOR,
   countryName,
@@ -64,6 +64,9 @@ export default function CountryPicker({
   showFactor = true,
   id,
   mode = "country",
+  ariaLabel,
+  ariaInvalid,
+  ariaDescribedBy,
 }: {
   value: Country | null;
   onChange: (c: Country | null) => void;
@@ -79,6 +82,10 @@ export default function CountryPicker({
   showFactor?: boolean;
   id?: string; // optional input id, so a <label htmlFor> can target it
   mode?: "country" | "dial";
+  // Accessible name when there is no visible <label htmlFor={id}>.
+  ariaLabel?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
 }) {
   const dial = mode === "dial";
   // Text shown in the box for a committed country.
@@ -97,6 +104,11 @@ export default function CountryPicker({
   const boxRef = useRef<HTMLDivElement | null>(null);
   const focusedRef = useRef(false);
   const lastValueRef = useRef<Country | null>(value);
+  // ids for aria-controls / aria-activedescendant (audit F1-P1-14).
+  const uid = useId();
+  const listId = `${uid}-list`;
+  const optionId = (i: number) => `${uid}-opt-${i}`;
+  const listRef = useRef<HTMLUListElement | null>(null);
 
   // Reflect EXTERNAL `value` changes into the text (dial-code reverse lookup,
   // candidate pill, IP preselect, form reset). Two deliberate exceptions:
@@ -189,6 +201,13 @@ export default function CountryPicker({
     // typing "C" + Enter auto-locked Russia (珊 2026-12-01). keyCode 229 is
     // the legacy "composition key" signal some browsers/IMEs send instead.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    // Escape must work even with zero matches (audit F1-P1-14: it used to
+    // be swallowed by the early return below).
+    if (e.key === "Escape") {
+      if (open) e.preventDefault();
+      closeAndSnap();
+      return;
+    }
     const total = displayRows.length + (showOther ? 1 : 0);
     if (total === 0) return;
     if (e.key === "ArrowDown") {
@@ -204,10 +223,17 @@ export default function CountryPicker({
       e.preventDefault();
       if (active < displayRows.length) select(displayRows[active]);
       else if (showOther) select(null); // "Other"
-    } else if (e.key === "Escape") {
-      closeAndSnap();
     }
   }
+
+  // Keep the keyboard-active row scrolled into view.
+  useEffect(() => {
+    if (!open) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`);
+    el?.scrollIntoView?.({ block: "nearest" });
+  }, [active, open]);
+
+  const rowCount = displayRows.length + (showOther ? 1 : 0);
 
   const selectCls = className ?? "w-full p-3 border border-gray-300 rounded bg-white";
 
@@ -230,6 +256,8 @@ export default function CountryPicker({
     return (
       <li
         key={c.code}
+        id={optionId(flatIndex)}
+        data-idx={flatIndex}
         role="option"
         aria-selected={value?.code === c.code}
         onMouseDown={(e) => {
@@ -259,7 +287,12 @@ export default function CountryPicker({
         type="text"
         role="combobox"
         aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open && active < rowCount ? optionId(active) : undefined}
         aria-autocomplete="list"
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid || undefined}
+        aria-describedby={ariaDescribedBy}
         autoComplete="off"
         value={text}
         placeholder={dict.countrySearchPlaceholder}
@@ -280,8 +313,10 @@ export default function CountryPicker({
         onKeyDown={onKeyDown}
         className={`ym-disable-keys ${selectCls}`}
       />
-      {open && (
+      {open && rowCount > 0 && (
         <ul
+          id={listId}
+          ref={listRef}
           role="listbox"
           className="absolute z-20 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-gray-300 rounded shadow-lg"
         >
@@ -322,6 +357,8 @@ export default function CountryPicker({
               search matches. */}
           {showOther && (
             <li
+              id={optionId(displayRows.length)}
+              data-idx={displayRows.length}
               role="option"
               aria-selected={value === null}
               onMouseDown={(e) => {

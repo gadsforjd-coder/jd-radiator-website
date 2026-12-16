@@ -2,7 +2,7 @@
 
 import PrivacyConsent from "@/components/PrivacyConsent";
 import { gaEvent } from "@/lib/ga";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
@@ -75,6 +75,9 @@ function fmtSize(bytes: number) {
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+// Visible field label (audit B12).
+const labelCls = "block text-sm font-semibold text-gray-700 mb-1.5";
+
 export function ContactForm({
   t,
   locale,
@@ -95,6 +98,8 @@ export function ContactForm({
   // Server-provided localized text for 429 (rate limit); else the generic error.
   const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
+  // Field ids for the visible labels (audit B12).
+  const fid = useId();
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
   // `mounted` doubles as the hydration gate for the submit button (see below).
@@ -428,7 +433,7 @@ export function ContactForm({
     return (
       <div className="bg-gray-50 p-8 lg:p-12 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
-          <p className="text-lg font-semibold text-[var(--jd-dark)]">{t.formSuccess}</p>
+          <p role="status" className="text-lg font-semibold text-[var(--jd-dark)]">{t.formSuccess}</p>
           {hint && <p className="text-sm text-gray-600 mt-3">{hint}</p>}
           {attachPending && (
             <p role="status" className="text-sm text-gray-600 mt-3">
@@ -475,7 +480,7 @@ export function ContactForm({
       <button
         type="button"
         onClick={onRemove}
-        aria-label="Remove"
+        aria-label={`${t.formRemoveFile}: ${f.name}`}
         className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors text-lg leading-none"
       >
         &times;
@@ -491,17 +496,27 @@ export function ContactForm({
     <form method="post" action={`/api/inquiry/nojs?lang=${locale}&from=contact`} onSubmit={onSubmit} className="bg-gray-50 p-8 lg:p-12">
       {/* Whole form locked while sending (inputs, pickers, upload/remove). */}
       <fieldset disabled={status === "sending"} className="contents">
-      <div className="grid grid-cols-2 gap-5 mb-5">
-        <input name="name" placeholder={t.formName} required className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+      {/* Persistent visible labels (audit B12): placeholders vanished once
+          typing started, so a filled form could not be re-checked. */}
+      <div className="grid grid-cols-2 gap-5 mb-5 items-end">
+        <div>
+          <label htmlFor={`${fid}-name`} className={labelCls}>{t.formName}</label>
+          <input id={`${fid}-name`} name="name" required autoComplete="name" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+        </div>
         {/* Email is no longer hard-required on its own — email OR phone suffices
             (validated in onSubmit). */}
-        <input name="email" type="email" placeholder={t.formEmail} className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+        <div>
+          <label htmlFor={`${fid}-email`} className={labelCls}>{t.formEmail}</label>
+          <input id={`${fid}-email`} name="email" type="email" autoComplete="email" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+        </div>
       </div>
 
       {/* 目标国 / destination country (optional, searchable) + region (optional) */}
-      <div className="grid grid-cols-2 gap-5 mb-5">
+      <div className="grid grid-cols-2 gap-5 mb-5 items-end">
         <div>
+          <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countrySearchPlaceholder}</label>
           <CountryPicker
+            id={`${fid}-country`}
             value={country}
             onChange={onCountryChange}
             locale={locale}
@@ -510,16 +525,24 @@ export function ContactForm({
             className="w-full p-3 border rounded bg-white border-gray-300"
           />
         </div>
-        <input name="region" placeholder={t.formRegion} defaultValue="" className="ym-disable-keys p-3 border border-gray-300 rounded w-full h-[50px]" />
+        <div>
+          <label htmlFor={`${fid}-region`} className={labelCls}>{t.formRegion}</label>
+          <input id={`${fid}-region`} name="region" defaultValue="" className="ym-disable-keys p-3 border border-gray-300 rounded w-full h-[50px]" />
+        </div>
       </div>
 
       {/* Phone: searchable "country +code" picker + number, then company.
           Stacks on mobile (grid-cols-1) so the two phone parts keep usable width. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div>
+        <label htmlFor={`${fid}-phone`} className={labelCls}>{t.formPhone}</label>
         <div className="flex gap-2">
           <div className="w-[46%] shrink-0">
             <CountryPicker
               mode="dial"
+              ariaLabel={t.formPhoneCountry}
+              ariaInvalid={dialError}
+              ariaDescribedBy={dialError ? `${fid}-dial-err` : undefined}
               value={phoneCountry}
               onChange={onPhoneCountryChange}
               locale={locale}
@@ -529,27 +552,35 @@ export function ContactForm({
             />
           </div>
           {/* flex-1 min-w-0 so the number input takes the remaining width. */}
-          <input name="phone" type="tel" placeholder={t.formPhone} className="ym-disable-keys flex-1 min-w-0 p-3 border border-gray-300 rounded" />
+          <input id={`${fid}-phone`} name="phone" type="tel" autoComplete="tel-national" className="ym-disable-keys flex-1 min-w-0 p-3 border border-gray-300 rounded" />
         </div>
-        <input name="company" placeholder={t.formCompany} className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+        </div>
+        <div>
+          <label htmlFor={`${fid}-company`} className={labelCls}>{t.formCompany}</label>
+          <input id={`${fid}-company`} name="company" autoComplete="organization" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+        </div>
       </div>
-      {dialError && <p className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
+      {dialError && <p id={`${fid}-dial-err`} role="alert" className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
 
       {/* Postal / ZIP (optional, IP-prefilled, editable) */}
+      <label htmlFor={`${fid}-postal`} className={labelCls}>{t.formPostal}</label>
       <input
+        id={`${fid}-postal`}
         name="postal_code"
-        placeholder={t.formPostal}
+        autoComplete="postal-code"
         defaultValue={initialPostal}
         className="ym-disable-keys p-3 border border-gray-300 rounded w-full mb-5"
       />
-      <textarea ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="ym-disable-keys w-full p-3 border border-gray-300 rounded mb-5" />
+      <label htmlFor={`${fid}-message`} className={labelCls}>{t.formMessageLabel}</label>
+      <textarea id={`${fid}-message`} ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="ym-disable-keys w-full p-3 border border-gray-300 rounded mb-5" />
 
       {/* Images */}
       <div className="mb-5">
-        <span className="block text-sm text-gray-500 mb-2">{t.formImage}</span>
+        <label htmlFor={`${fid}-images`} className="block text-sm text-gray-500 mb-2">{t.formImage}</label>
         {images.length > 0 && <ul className="space-y-2 mb-2">{images.map((f, i) => fileChip(f, () => removeImage(i)))}</ul>}
         {images.length < MAX_IMAGES && (
           <input
+            id={`${fid}-images`}
             type="file"
             accept="image/*"
             multiple
@@ -563,10 +594,11 @@ export function ContactForm({
 
       {/* Documents */}
       <div className="mb-5">
-        <span className="block text-sm text-gray-500 mb-2">{t.formDocs}</span>
+        <label htmlFor={`${fid}-docs`} className="block text-sm text-gray-500 mb-2">{t.formDocs}</label>
         {docs.length > 0 && <ul className="space-y-2 mb-2">{docs.map((f, i) => fileChip(f, () => removeDoc(i)))}</ul>}
         {docs.length < MAX_DOCS && (
           <input
+            id={`${fid}-docs`}
             type="file"
             accept={DOC_ACCEPT}
             multiple
@@ -593,7 +625,7 @@ export function ContactForm({
       <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
-        <p className="text-red-600 text-sm mt-3 text-center">
+        <p role="alert" className="text-red-600 text-sm mt-3 text-center">
           {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
@@ -606,8 +638,8 @@ export function ContactForm({
           ))}
         </p>
       )}
-      {status === "toolarge" && <p className="text-red-600 text-sm mt-3 text-center">{t.formTooLarge}</p>}
-      {status === "nocontact" && <p className="text-red-600 text-sm mt-3 text-center">{t.formNoContact}</p>}
+      {status === "toolarge" && <p role="alert" className="text-red-600 text-sm mt-3 text-center">{t.formTooLarge}</p>}
+      {status === "nocontact" && <p role="alert" className="text-red-600 text-sm mt-3 text-center">{t.formNoContact}</p>}
     </form>
   );
 }
