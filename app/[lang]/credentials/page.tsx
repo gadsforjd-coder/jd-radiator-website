@@ -8,6 +8,7 @@ import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import CertMarquee from "../CertMarquee";
 import { pageOpenGraph } from "@/lib/og";
+import { TRADEMARKS, PATENTS, patentTypeCounts, type PatentType } from "@/lib/ip-records";
 
 export async function generateMetadata({
   params,
@@ -83,13 +84,22 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
   const d = await getDictionary(locale);
   const c = d.credentials;
 
-  const trademarks = [c.tm1, c.tm2, c.tm3, c.tm4, c.tm5, c.tm7, c.tm8];
+  // Trademark & patent lists follow the 2026-12-16 enterprise report
+  // verbatim (lib/ip-records.ts; owner 珊: 按照报告为准，不考虑是否到期).
+  const tmClassLabel = { "11": c.tmClass11, "06": c.tmClass06 } as const;
+  const patentTypeLabel: Record<PatentType, string> = {
+    invention: c.patentTypeInvention,
+    utility: c.patentTypeUtility,
+    design: c.patentTypeDesign,
+  };
+  const patentCounts = patentTypeCounts();
   const standards = [c.standard1, c.standard2, c.standard3, c.standard4, c.standard5];
   const tmImageLabel: Record<string, string> = { tm1: c.tm1, tm2: c.tm2, tm3: c.tm3 };
   const sceneTagline = (d.products && d.products.marketLine1) || c.intro;
 
   const stats = [
-    { num: "7", label: c.tmLabel, href: "#trademarks" },
+    { num: String(TRADEMARKS.length), label: c.tmLabel, href: "#trademarks" },
+    { num: String(PATENTS.length), label: c.patentsLabel, href: "#patents" },
     { num: d.stats.years, label: d.stats.yearsLabel, href: undefined },
     { num: d.stats.markets, label: d.stats.marketsLabel, href: undefined },
   ];
@@ -123,7 +133,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
 
       {/* Big-number stats band — bold color pop */}
       <section className="px-6 lg:px-14 py-14 lg:py-16 bg-gradient-to-br from-[var(--jd-red)] to-[#c2410c]">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 lg:gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 max-w-6xl mx-auto">
           {stats.map((s, i) => {
             const inner = (
               <>
@@ -209,13 +219,37 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
       <section id="patents" className="scroll-mt-24 py-20 lg:py-24 px-6 lg:px-14 bg-white">
         <SectionHead icon={<MedalIcon />} title={c.patentTitle} />
         <p className="text-gray-600 text-lg max-w-3xl mb-12">{c.patentIntro}</p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[c.patentDesign, c.patentUtility, c.patentPending, c.patentInvention].map((item, i) => (
-            <div key={i} className="border border-gray-200 p-6 rounded-lg hover:border-[var(--jd-red)]/40 hover:shadow-[0_10px_30px_rgba(30,41,59,0.08)] transition-all">
-              <div className="w-10 h-10 bg-gray-100 text-[var(--jd-red)] rounded-full flex items-center justify-center font-bold text-sm mb-4">{i + 1}</div>
-              <p className="text-gray-600">{item}</p>
+        <div className="grid sm:grid-cols-3 gap-6 mb-10">
+          {(["invention", "utility", "design"] as const).map((type) => (
+            <div key={type} className="border border-gray-200 p-6 rounded-lg">
+              <div className="text-4xl font-black text-[var(--jd-red)] leading-none">{patentCounts[type]}</div>
+              <p className="text-gray-600 font-semibold mt-2">{patentTypeLabel[type]}</p>
             </div>
           ))}
+        </div>
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.colNo}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.patentColTitle}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.patentColPub}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.patentColType}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.patentColDate}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PATENTS.map((p, i) => (
+                <tr key={p.pub} className="border-t border-gray-200">
+                  <td className="px-4 py-3 text-gray-500">{i + 1}</td>
+                  <td className="px-4 py-3 text-gray-900 min-w-[14rem]">{p.title}</td>
+                  <td className="px-4 py-3 text-gray-600 font-mono whitespace-nowrap">{p.pub}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{patentTypeLabel[p.type]}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{p.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -233,13 +267,29 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
             </div>
           ))}
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {trademarks.map((tm, i) => (
-            <div key={i} className="bg-white border border-gray-200 p-6 rounded-lg">
-              <span className="text-[var(--jd-red)] font-extrabold text-xs uppercase tracking-[0.15em] block mb-2">TM {i + 1}</span>
-              <p className="text-gray-600 text-sm">{tm}</p>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.colNo}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.tmColName}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.tmColReg}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.tmColClass}</th>
+                <th className="text-left font-bold text-gray-900 px-4 py-3 whitespace-nowrap">{c.tmColDate}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TRADEMARKS.map((tm, i) => (
+                <tr key={tm.reg} className="border-t border-gray-200">
+                  <td className="px-4 py-3 text-gray-500">{i + 1}</td>
+                  <td className="px-4 py-3 text-gray-900 font-medium min-w-[12rem]">{tm.name === "图形" ? c.tmFigurative : tm.name}</td>
+                  <td className="px-4 py-3 text-gray-600 font-mono whitespace-nowrap">{tm.reg}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{tmClassLabel[tm.cls]}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{tm.applied}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

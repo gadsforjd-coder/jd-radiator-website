@@ -8,11 +8,15 @@
 // - ®清单v2 (2026-10-08 店小二+运营 对齐定稿): exactly THREE marks may carry ®:
 //   九鼎散热器®(71721073, 至2033-12-13) / 阳光九鼎®(8464198, 至2031-07-20) /
 //   圆形徽标图形商标®(13503043, 续展至2035-04-13). 九鼎(13502959) /
-//   蒙特利尔 MENGTELAIER(6311833) are stated as "持有" + 注册号 only, no ®
-//   (续展核实中). 新鼎徽 must NOT appear with ®.
-// - ASHAP: shown as brand mark, NO ® and NO "注册商标" wording on the zh site
-//   until CN application 65404971 is verified registered (DE reg 30 2022 222 295
-//   is verified but only supports ® in DE/EU/export contexts, not here).
+//   MENGTELAIER MRT(6311833) are stated as "持有" + 注册号 only, no ®.
+//   新鼎徽 must NOT appear with ®.
+// - This page highlights key marks only; tmOthers states the full count (19)
+//   and points to /trademarks + /credentials, which list every trademark of
+//   the 2026-12-16 enterprise report (lib/ip-records.ts; owner 珊 2026-12-16:
+//   按照报告为准，不考虑是否到期). Names follow the report (6311833 =
+//   "MENGTELAIER MRT"). Nothing here may contradict that list.
+// - ASHAP (65404971 / 65404971A, listed in the 2026-12-16 report): no ® on
+//   this page; it appears in the report-based lists with its reg. number.
 // - Scope per Lu 2026-10-09: statement + correct-logo education ONLY. No 防伪标/
 //   刮码/zx3315.cn verification mechanics anywhere on the site.
 // - No 防伪标 wording (removed 2026-12-16).
