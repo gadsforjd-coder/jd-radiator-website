@@ -1,5 +1,6 @@
 "use client";
 
+import PrivacyConsent from "@/components/PrivacyConsent";
 import { gaEvent } from "@/lib/ga";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
@@ -507,6 +508,7 @@ export function ContactForm({
         {status === "sending" ? t.formSending : t.formSubmit}
       </button>
       <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
+      <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
           {t.formError}{" "}
