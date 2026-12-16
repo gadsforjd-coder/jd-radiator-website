@@ -28,9 +28,12 @@ import {
 import { FILES_RATE_MAX, allowHit, clientIp, retryAfterSec } from "@/lib/rate-limit";
 
 // Worst case with every upstream timing out: token + 台账 search + image upload
-// retried as file (2 × 20 s) + header (×2, retried) + file send + 台账 re-read +
-// 已收附件 update ≈ 7 × 8 s + 40 s.
+// retried as file (2 × 20 s) + header (×2) + file send (×2) + 已收附件 first try
+// (re-read + update + verify) ≈ 9 × 8 s + 40 s = 112 s. Further 已收附件 tries
+// only start while under MARK_RETRY_BUDGET_MS, so they fit when upstream is
+// merely slow-ish and are skipped when it is timing out.
 export const maxDuration = 120;
+const MARK_RETRY_BUDGET_MS = 85_000;
 
 // Accept files only for inquiries created recently — the id encodes its UTC
 // creation time, so a stale or forged id is rejected without any lookup.
@@ -136,47 +139,72 @@ async function inquiryRecord(
 
 // Record index n in 已收附件 — called only AFTER the group send succeeded (X1),
 // so a failed upload/send never leaves a mark that would reject the visitor's
-// retry as a duplicate. Re-reads the record first so uploads of other indexes
-// that landed meanwhile are kept. Returns false if the write fails (logged; the
-// file is already in the group, so the upload still counts as delivered).
+// retry as a duplicate. The 台账 has no compare-and-swap, so this is a
+// read-merge-write that verifies itself: re-read, merge, PUT, re-read again and
+// confirm the index is there; if a concurrent upload of another index
+// overwrote it, wait a random 200–700 ms and merge again (≤3 tries). Returns
+// false if it never sticks (logged; the file is already in the group, so the
+// upload still counts as delivered).
 async function markReceived(
   token: string,
   id: string,
   rec: InquiryRec,
   index: number,
+  deadline: number,
 ): Promise<boolean> {
   const [appToken, tableId] = bitableEnv();
   if (!appToken || !tableId) return false;
-  const fresh = (await inquiryRecord(token, id)) ?? rec;
-  const list = [...new Set([...fresh.received, index])]
-    .sort((a, b) => a - b)
-    .join(",");
-  try {
-    const res = await fetchT(
-      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${rec.recordId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ fields: { 已收附件: list } }),
-      },
-    );
-    const data = (await res.json()) as { code?: number; msg?: string };
-    if (data.code !== 0) {
-      console.warn(
-        `[inquiry/files] 已收附件 update failed for ${id} #${index}: code=${data.code} msg=${data.msg || ""}`,
-      );
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    // Each try is up to 3 upstream calls; don't start one we can't finish
+    // inside maxDuration (the file is already delivered either way).
+    if (attempt > 1 && Date.now() > deadline) {
+      console.warn(`[inquiry/files] 已收附件 retry skipped for ${id} #${index}: time budget used`);
+      return false;
     }
-    return data.code === 0;
-  } catch (e) {
-    console.warn(
-      `[inquiry/files] 已收附件 update error for ${id} #${index}: ${(e as Error).message || "unknown"}`,
-    );
-    return false;
+    if (attempt > 1) await new Promise((r) => setTimeout(r, 200 + Math.random() * 500));
+    const fresh = (await inquiryRecord(token, id)) ?? rec;
+    if (attempt > 1 && fresh.received.includes(index)) return true;
+    const list = [...new Set([...fresh.received, index])]
+      .sort((a, b) => a - b)
+      .join(",");
+    try {
+      const res = await fetchT(
+        `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${rec.recordId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ fields: { 已收附件: list } }),
+        },
+      );
+      const data = (await res.json()) as { code?: number; msg?: string };
+      if (data.code !== 0) {
+        console.warn(
+          `[inquiry/files] 已收附件 update failed for ${id} #${index} (try ${attempt}): code=${data.code} msg=${data.msg || ""}`,
+        );
+        continue;
+      }
+    } catch (e) {
+      console.warn(
+        `[inquiry/files] 已收附件 update error for ${id} #${index} (try ${attempt}): ${(e as Error).message || "unknown"}`,
+      );
+      continue;
+    }
+    const check = await inquiryRecord(token, id);
+    if (check?.received.includes(index)) return true;
+    console.warn(`[inquiry/files] 已收附件 lost #${index} for ${id} (try ${attempt}); re-merging`);
   }
+  return false;
 }
+
+// Same-instance guard against a double submit of the same attachment (e.g. a
+// retry fired while the first request is still uploading): the second request
+// gets 409 in_progress instead of posting the file twice. In-memory only — two
+// requests landing on different serverless instances can still both pass; the
+// 已收附件 check catches that only once the first one has finished.
+const inFlight = new Set<string>();
 
 // Upload once; returns the message type + content to send, or null on failure.
 async function uploadToFeishu(
@@ -289,6 +317,7 @@ async function sendToChat(
 }
 
 export async function POST(request: Request) {
+  const startedAt = Date.now();
   let fd: FormData;
   try {
     fd = await request.formData();
@@ -359,45 +388,69 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "not_expected" }, { status: 409 });
   }
 
-  const uploaded = await uploadToFeishu(token, file, name, ext);
-  if (!uploaded) {
-    // Nothing marked yet → the visitor's retry of this index is accepted.
-    return Response.json(
-      { ok: false, error: "upload_failed", group: false },
-      { status: 502 },
-    );
+  const flightKey = `${id}#${index}`;
+  if (inFlight.has(flightKey)) {
+    return Response.json({ ok: false, error: "in_progress" }, { status: 409 });
   }
+  inFlight.add(flightKey);
+  try {
+    const uploaded = await uploadToFeishu(token, file, name, ext);
+    if (!uploaded) {
+      // Nothing marked yet → the visitor's retry of this index is accepted.
+      return Response.json(
+        { ok: false, error: "upload_failed", group: false },
+        { status: 502 },
+      );
+    }
 
-  const who = [str(fd, "name"), str(fd, "email")].filter(Boolean).join(" ");
-  const caption =
-    `询盘 ${id} 附件 ${index}/${total}: ${name}` + (who ? `\n客户: ${who}` : "");
+    const who = [str(fd, "name"), str(fd, "email")].filter(Boolean).join(" ");
+    const caption =
+      `询盘 ${id} 附件 ${index}/${total}: ${name}` + (who ? `\n客户: ${who}` : "");
 
-  // Header line (inquiry id + customer) first; retry once. If it still fails,
-  // do NOT send the file — a drawing without its header would be an orphan in
-  // the group. The form shows its usual "attachment not delivered" notice.
-  const captionMsg = JSON.stringify({ text: caption });
-  const captionOk =
-    (await sendToChat(token, chatId, "text", captionMsg)) ||
-    (await sendToChat(token, chatId, "text", captionMsg));
-  if (!captionOk) {
-    console.warn(`[inquiry/files] header send failed twice for ${id} #${index}; file not sent`);
+    // Header line (inquiry id + customer) first; retry once. If it still fails,
+    // do NOT send the file — a drawing without its header would be an orphan in
+    // the group. The form shows its usual "attachment not delivered" notice.
+    const captionMsg = JSON.stringify({ text: caption });
+    const captionOk =
+      (await sendToChat(token, chatId, "text", captionMsg)) ||
+      (await sendToChat(token, chatId, "text", captionMsg));
+    if (!captionOk) {
+      console.warn(`[inquiry/files] header send failed twice for ${id} #${index}; file not sent`);
+      return Response.json(
+        { ok: false, error: "header_failed", group: false },
+        { status: 502 },
+      );
+    }
+
+    // File after its header; retry once. If it still fails, the header is
+    // already in the group, so post a follow-up line saying this attachment did
+    // not arrive — otherwise the header would look like a delivered file. Nothing
+    // is marked, so the visitor's retry is accepted (a new header + file).
+    const sent =
+      (await sendToChat(token, chatId, uploaded.msg_type, uploaded.content)) ||
+      (await sendToChat(token, chatId, uploaded.msg_type, uploaded.content));
+    if (!sent) {
+      console.warn(`[inquiry/files] file send failed twice for ${id} #${index} after header`);
+      await sendToChat(
+        token,
+        chatId,
+        "text",
+        JSON.stringify({ text: `↑ 询盘 ${id} 附件 ${index}/${total} 发送失败（客户可能重试）` }),
+      );
+    }
+    // Mark 已收附件 only after Feishu confirmed the file message (X1).
+    if (sent) await markReceived(token, id, rec, index, startedAt + MARK_RETRY_BUDGET_MS);
     return Response.json(
-      { ok: false, error: "header_failed", group: false },
-      { status: 502 },
+      {
+        ok: sent,
+        id,
+        file: name,
+        kind: uploaded.msg_type,
+        group: sent,
+      },
+      { status: sent ? 200 : 502 },
     );
+  } finally {
+    inFlight.delete(flightKey);
   }
-
-  const sent = await sendToChat(token, chatId, uploaded.msg_type, uploaded.content);
-  // Mark 已收附件 only after Feishu confirmed the file message (X1).
-  if (sent) await markReceived(token, id, rec, index);
-  return Response.json(
-    {
-      ok: sent,
-      id,
-      file: name,
-      kind: uploaded.msg_type,
-      group: sent,
-    },
-    { status: sent ? 200 : 502 },
-  );
 }

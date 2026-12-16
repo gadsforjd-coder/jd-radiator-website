@@ -83,8 +83,12 @@ document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest && e.target.closest('[data-umami-event]');
     if (!el) return;
     var p = {};
-    var w = el.getAttribute('data-umami-event-who'); if (w) p.who = w;
-    var s = el.getAttribute('data-umami-event-src'); if (s) p.src = s;
+    // Copy every data-umami-event-<key> param (who, src, mode ...) so GA gets
+    // the same dimensions Umami does.
+    for (var i = 0; i < el.attributes.length; i++) {
+      var a = el.attributes[i];
+      if (a.name.indexOf('data-umami-event-') === 0) p[a.name.slice(17).replace(/-/g, '_')] = a.value;
+    }
     gtag('event', el.getAttribute('data-umami-event'), p);
   } catch (_) {}
 }, true);`}

@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { SUPPLY_PRESETS, HEAT_PUMP_SUPPLY, DELTA_RATED, outputAtSupply } from "@/lib/sizing";
+import { SUPPLY_PRESETS, HEAT_PUMP_SUPPLY, RATED_SUPPLY, outputAtSupply } from "@/lib/sizing";
 import type { PanelSize } from "@/lib/panelSizes";
 
-// The rated basis: flow 75 °C (return modelled as flow − 10) → ΔT50, factor 1.
-const RATED_SUPPLY = DELTA_RATED + 25;
 
 // Calculator P1 (owner 2026-12-16): per-size table whose output column follows
 // the chosen flow temperature. Converted from the EN 442 ΔT50 rating with the
