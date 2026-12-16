@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { OTHER_FACTOR, countryName, type Country } from "@/lib/countries";
 import {
@@ -9,6 +9,10 @@ import {
   SUPPLY_PRESETS,
   SUPPLY_DEFAULT,
   computeSizing,
+  computeFromWatts,
+  KNOWN_WATTS_MIN,
+  KNOWN_WATTS_MAX,
+  type SizingMode,
   parseRange,
   parseHeights,
   designerRec,
@@ -29,6 +33,8 @@ import type { PanelSize } from "@/lib/panelSizes";
 import type { Product } from "@/lib/products";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
+import SizingModeSwitch from "@/components/SizingModeSwitch";
+import { OPEN_SIZER_EVENT } from "./SizerEntry";
 
 // Recommendation shapes per product family.
 type Rec =
@@ -71,6 +77,32 @@ export default function ProductSizer({
         : heightList[Math.floor(heightList.length / 2)];
 
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<SizingMode>("room");
+  const [knownWatts, setKnownWatts] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const knownWattsRef = useRef<HTMLInputElement>(null);
+
+  // Calculator P1: the first-screen SizerEntry (event) and #sizer / #sizer-watts
+  // links (initial load, hashchange) open the sizer in the requested mode.
+  useEffect(() => {
+    const openIn = (m: SizingMode) => {
+      setMode(m);
+      setOpen(true);
+      requestAnimationFrame(() => rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+    const fromHash = () => {
+      if (location.hash === "#sizer") openIn("room");
+      else if (location.hash === "#sizer-watts") openIn("watts");
+    };
+    const onEvent = (e: Event) => openIn((e as CustomEvent<SizingMode>).detail === "watts" ? "watts" : "room");
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    window.addEventListener(OPEN_SIZER_EVENT, onEvent);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener(OPEN_SIZER_EVENT, onEvent);
+    };
+  }, []);
   const [sectionHeight, setSectionHeight] = useState(defaultHeight);
   // Dimensions as raw strings so inputs can be cleared / typed freely.
   const [length, setLength] = useState("");
@@ -120,6 +152,7 @@ export default function ProductSizer({
   }
 
   function reset() {
+    setKnownWatts("");
     setLength("");
     setWidth("");
     setHeight("2.7");
@@ -202,15 +235,28 @@ export default function ProductSizer({
   const supplyCustomNum = parseFloat(supplyCustom);
   const badSupply = isCustomSupply && !(Number.isFinite(supplyCustomNum) && supplyCustomNum >= 45 && supplyCustomNum <= 95);
   const errSupply = submitted && badSupply;
-  const requiredChecks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
-    [!posNum(length), lengthRef],
-    [!posNum(width), widthRef],
-    [!posNum(height), heightRef],
-    [!posNum(installH), installHRef],
-    [!posNum(installW), installWRef],
-    [heating === "", heatingRef],
-    [badSupply, supplyCustomRef],
-  ];
+  const isWatts = mode === "watts";
+  const knownWattsNum = parseFloat(knownWatts);
+  const badKnownWatts = !(Number.isFinite(knownWattsNum) && knownWattsNum >= KNOWN_WATTS_MIN && knownWattsNum <= KNOWN_WATTS_MAX);
+  const errKnownWatts = submitted && badKnownWatts;
+  // Watts mode skips the room estimate (dims / type / insulation / heating /
+  // country); install slot + flow temperature still apply.
+  const requiredChecks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = isWatts
+    ? [
+        [badKnownWatts, knownWattsRef],
+        [!posNum(installH), installHRef],
+        [!posNum(installW), installWRef],
+        [badSupply, supplyCustomRef],
+      ]
+    : [
+        [!posNum(length), lengthRef],
+        [!posNum(width), widthRef],
+        [!posNum(height), heightRef],
+        [!posNum(installH), installHRef],
+        [!posNum(installW), installWRef],
+        [heating === "", heatingRef],
+        [badSupply, supplyCustomRef],
+      ];
   const complete = requiredChecks.every(([bad]) => !bad);
 
   // v1.2 (owner 12-16): after the first Calculate, the result is derived from
@@ -226,18 +272,21 @@ export default function ProductSizer({
     }
   }
 
+  const supplyTemp = isCustomSupply ? supplyCustomNum : parseFloat(supplyPreset);
   const result: SizingResult | null =
-    submitted && complete
-      ? computeSizing({
+    !(submitted && complete)
+      ? null
+      : isWatts
+        ? computeFromWatts(knownWattsNum, supplyTemp)
+        : computeSizing({
           length: parseFloat(length),
           width: parseFloat(width),
           height: parseFloat(height),
           room,
           insulation,
           climateFactor,
-          supplyTemp: isCustomSupply ? supplyCustomNum : parseFloat(supplyPreset),
-        })
-      : null;
+          supplyTemp,
+        });
   const rec: Rec | null = result ? buildRec(result.qRatedNeed) : null;
   // v1.3: when one unit is not enough — largest size in the slot, how far
   // short, and "how many / where is the installer's call". No count, no total.
@@ -278,7 +327,7 @@ export default function ProductSizer({
   const Req = () => <span className="text-[var(--jd-red)]"> *</span>;
 
   return (
-    <div className="w-full">
+    <div ref={rootRef} id="sizer" className="w-full scroll-mt-24">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -290,6 +339,17 @@ export default function ProductSizer({
 
       {open && (
         <div className="mt-6 border border-gray-200 rounded-lg bg-gray-50 p-6 lg:p-8 animate-in">
+          <SizingModeSwitch mode={mode} onChange={(m) => { setMode(m); setSubmitted(false); }} labels={t} src="sizer" />
+          {isWatts ? (
+            <>
+              <label className="block mb-2">
+                <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.knownWatts}<Req /></span>
+                <input ref={knownWattsRef} type="number" min={KNOWN_WATTS_MIN} max={KNOWN_WATTS_MAX} step="10" value={knownWatts} onChange={(e) => setKnownWatts(e.target.value)} placeholder={`${KNOWN_WATTS_MIN}–${KNOWN_WATTS_MAX}`} className={reqCls(errKnownWatts)} />
+              </label>
+              <p className="text-xs text-gray-500 leading-relaxed mb-4">{t.knownWattsHint}</p>
+            </>
+          ) : (
+          <>
           <div className="grid grid-cols-2 gap-4 mb-4">
             <label className="block">
               <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.roomLength}<Req /></span>
@@ -304,6 +364,8 @@ export default function ProductSizer({
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.roomHeight}<Req /></span>
             <input ref={heightRef} type="number" min="2" max="6" step="0.1" value={height} onChange={(e) => setHeight(e.target.value)} className={reqCls(errHeight)} />
           </label>
+          </>
+          )}
           <div className="grid grid-cols-2 gap-4 mb-2">
             <label className="block">
               <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.installHeight}<Req /></span>
@@ -315,6 +377,8 @@ export default function ProductSizer({
             </label>
           </div>
           <p className="text-xs text-gray-500 leading-relaxed mb-4">{t.installHint}</p>
+          {!isWatts && (
+          <>
           <label className="block mb-4">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.roomType}</span>
             <select value={room} onChange={(e) => setRoom(e.target.value as RoomType)} className={selectCls}>
@@ -333,6 +397,8 @@ export default function ProductSizer({
               <option value="poor">{t.insulationPoor}</option>
             </select>
           </label>
+          </>
+          )}
           {(category === "column" || category === "bimetal") && availHeights.length > 0 && (
             <label className="block mb-4">
               <span className="text-sm font-semibold text-gray-700 mb-1 block">{p.sectionHeight}</span>
@@ -348,6 +414,8 @@ export default function ProductSizer({
             </label>
           )}
 
+          {!isWatts && (
+          <>
           <label className="block mb-2">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.heatingMethod}<Req /></span>
             <select ref={heatingRef} value={heating} onChange={(e) => changeHeating(e.target.value as Heating | "")} className={reqSelCls(errHeating)}>
@@ -365,6 +433,8 @@ export default function ProductSizer({
             <CountryPicker value={country} onChange={setCountry} locale={locale} dict={t} className={selectCls} />
           </div>
           <p className="text-xs text-gray-500 leading-relaxed mb-4">{t.countryHint}</p>
+          </>
+          )}
 
           <label className="block mb-2">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.waterTemp}</span>
@@ -517,12 +587,18 @@ export default function ProductSizer({
               <div className="bg-white border border-gray-200 rounded-lg p-5">
                 <h4 className="text-base font-bold mb-3">{t.howTitle}</h4>
                 <ul className="space-y-2 text-sm text-gray-600 leading-relaxed">
-                  <li>{fmt(t.howVolume, { v: result.volume.toFixed(2) })}</li>
-                  <li>{t.howFormula}</li>
-                  <li>{fmt(t.howInsulation, { level: insulationLabel[insulation], q: INSULATION_COEFF[insulation] })}</li>
-                  <li>{fmt(t.howRoom, { room: roomLabel[room], f: ROOM_FACTOR[room] })}</li>
-                  <li>{fmt(t.howClimate, { country: climateLabel, f: climateFactor })}</li>
-                  <li className="font-semibold text-gray-800">{fmt(t.howRoomLoad, { watts: result.qRoom.toLocaleString() })}</li>
+                  {isWatts ? (
+                    <li className="font-semibold text-gray-800">{fmt(t.howKnownWatts, { watts: result.qRoom.toLocaleString() })}</li>
+                  ) : (
+                    <>
+                      <li>{fmt(t.howVolume, { v: result.volume.toFixed(2) })}</li>
+                      <li>{t.howFormula}</li>
+                      <li>{fmt(t.howInsulation, { level: insulationLabel[insulation], q: INSULATION_COEFF[insulation] })}</li>
+                      <li>{fmt(t.howRoom, { room: roomLabel[room], f: ROOM_FACTOR[room] })}</li>
+                      <li>{fmt(t.howClimate, { country: climateLabel, f: climateFactor })}</li>
+                      <li className="font-semibold text-gray-800">{fmt(t.howRoomLoad, { watts: result.qRoom.toLocaleString() })}</li>
+                    </>
+                  )}
                   <li className="pt-2 border-t border-gray-100">{fmt(t.howDeltaT, { supply: result.supply, dt: result.deltaT })}</li>
                   <li>{fmt(t.howFactor, { f: result.F.toFixed(2) })}</li>
                   <li className="font-semibold text-gray-800">{fmt(t.howRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</li>
