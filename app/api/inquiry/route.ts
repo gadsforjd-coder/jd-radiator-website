@@ -58,37 +58,6 @@ function shownSales(b: InquiryBody, request: Request): string {
   return m ? SALES_NAMES[Number(m[1])] : "";
 }
 
-// Compliance watch-list: when the inquiry's country/region matches any of these
-// (sanctions / high-risk trade regions), the Feishu alert flags the line so the
-// sales team routes it to Lu for a compliance check BEFORE quoting. Matching is
-// case-insensitive substring over the combined country + region text.
-const COMPLIANCE_TERMS = [
-  "united kingdom",
-  "uk",
-  "gb",
-  "英国",
-  "turkey",
-  "土耳其",
-  "crimea",
-  "克里米亚",
-  "donbas",
-  "donetsk",
-  "luhansk",
-  "顿巴斯",
-];
-
-function complianceHit(country?: string, region?: string): boolean {
-  const hay = `${country || ""} ${region || ""}`.toLowerCase();
-  // Word-ish boundary for the short codes "uk"/"gb" to avoid false positives
-  // inside other words; full names use plain substring.
-  return COMPLIANCE_TERMS.some((term) => {
-    if (term === "uk" || term === "gb") {
-      return new RegExp(`\\b${term}\\b`).test(hay);
-    }
-    return hay.includes(term);
-  });
-}
-
 // Compose the displayed phone: "+{dial_code} {phone}" when a dial code is
 // present, else just the raw phone. Digits-only guard on the dial code.
 function fmtPhone(b: InquiryBody): string {
@@ -333,7 +302,6 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
 // response is readable — but we never let its failure fail the request, because
 // Feishu is the guaranteed channel).
 async function sendEmail(b: InquiryBody): Promise<boolean> {
-  const flagged = complianceHit(b.country, b.region);
   const phoneOnly = !b.email && !!b.phone;
   try {
     const res = await fetch(
@@ -358,17 +326,14 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
           region: b.region || "",
           postal_code: b.postal_code || "",
           message: b.message || "",
-          // Carry the same compliance / phone-only cues as the Feishu card, so
-          // a reader working only from the email backup still sees them.
-          compliance: flagged
-            ? "⚠️ 合规核查 · 先报鲁总 (compliance review — notify Lu first)"
-            : "",
+          // Carry the same phone-only cue as the Feishu card, so a reader
+          // working only from the email backup still sees it.
           contact_type: phoneOnly ? "仅电话·无邮箱 (phone only, no email)" : "",
           // 展示销售 (shown sales): which salesperson this visitor actually saw.
           shown_sales: b.shown_sales || "",
           // Which form produced the lead (e.g. "collaborate", "product_quick:…").
           source: b.source || "",
-          _subject: `${flagged ? "⚠️合规 " : ""}${
+          _subject: `${
             isCollaborate(b)
               ? "官网合作伙伴询盘 / Partnership inquiry [collaborate]"
               : "官网询盘 / Website inquiry"
@@ -418,11 +383,9 @@ function isCollaborate(b: InquiryBody): boolean {
 function fmtAlert(b: InquiryBody, iso: string, id: string): string {
   const phoneOnly = !b.email && !!b.phone;
   const phoneLine = fmtPhone(b);
-  // Country / region line, flagged when it hits the compliance watch-list.
-  const flagged = complianceHit(b.country, b.region);
   const countryLine =
     b.country || b.region
-      ? `${flagged ? "⚠️合规核查·先报鲁总 " : ""}国家: ${b.country || "未填"}${
+      ? `国家: ${b.country || "未填"}${
           b.region ? ` / ${b.region}` : ""
         }`
       : null;
@@ -452,9 +415,7 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     "留言:",
     (b.message || "(无留言)").trim(),
     "———",
-    flagged
-      ? "待办: ⚠️ 命中合规观察区——@销售助理 先报鲁楠核查、暂不报价;请登记,24小时内无人认领日报标「待跟进」。"
-      : "待办: @销售助理 请登记并通知鲁楠;24小时内无人认领,日报标「待跟进」。",
+    "待办: @销售助理 请登记并通知鲁楠;24小时内无人认领,日报标「待跟进」。",
   ].filter(Boolean);
   return lines.join("\n");
 }
@@ -518,11 +479,9 @@ export async function POST(request: Request) {
   ]);
 
   // Write the delivery outcome back to the 台账 record (best-effort; never gates
-  // the response). Mirrors the ⚠️合规 flag so the台账 row is self-explanatory.
+  // the response).
   if (bitableRecordId && token) {
-    const flagged = complianceHit(b.country, b.region);
     const summary =
-      `${flagged ? "⚠️合规核查 " : ""}` +
       `飞书${feishuOk || webhookOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
       (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
     await bitableUpdateDelivery(token, bitableRecordId, summary);
