@@ -16,6 +16,7 @@ import {
   parseRange,
   parseHeights,
   designerRec,
+  untabledHeightsInSlot,
   towelRec,
   pickPanel,
   surplusPct,
@@ -42,15 +43,16 @@ import { OPEN_SIZER_EVENT } from "./SizerEntry";
 type Rec =
   | { kind: "size"; size: PanelSize; out: number; enough: boolean } // panel: one concrete size (largest in slot if not enough); out = unrounded output at the flow temperature (audit B01)
   | { kind: "sectionsAtHeight"; sections: number; per: number; height: number; beyond: boolean } // column / bimetal: N sections at chosen height (beyond = over MAX_SECTIONS_PER_RADIATOR → no count shown)
-  | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
+  | { kind: "designer"; pick: DesignerPick; askHeights: number[] } // welded designer: real SD/DD SKU from the catalog; askHeights = taller listed heights with no catalog data (audit B06)
   | { kind: "towel"; pick: TowelPick } // towel rail with passport data: real height × width size
   | { kind: "unitByHeight"; height: number; q: number; enough: boolean } // towel: one unit at best-fit (else tallest) height
-  | { kind: "noFit" }; // nothing fits the install slot → ask the buyer to contact sales
+  | { kind: "noFit"; askHeights?: number[] }; // nothing fits the install slot → ask the buyer to contact sales; askHeights (audit B06) → "contact sales for this height's output"
 
 // Per-product room-sizing widget. Replaces the "download spec sheet" button:
 // the buyer describes their room and gets a concrete spec for THIS product.
 export default function ProductSizer({
   slug,
+  model,
   category,
   heatRange,
   heights,
@@ -60,6 +62,7 @@ export default function ProductSizer({
   dict,
 }: {
   slug: string;
+  model: string; // for the B06 inquiry prefill
   category: Product["category"];
   heatRange: string;
   heights: string;
@@ -224,7 +227,8 @@ export default function ProductSizer({
     // Welded designer: pick a real SD/DD SKU from the catalog heat table.
     if (category === "designer" && HEAT_TABLE[slug]?.length) {
       const pick = designerRec(HEAT_TABLE[slug], qNeed, installHmm, installWmm);
-      return pick ? { kind: "designer", pick } : { kind: "noFit" };
+      const askHeights = untabledHeightsInSlot(HEAT_TABLE[slug], heightList, installHmm);
+      return pick ? { kind: "designer", pick, askHeights } : { kind: "noFit", askHeights };
     }
     // Towel rail with per-size passport data: pick a real height × width size.
     if (category === "towel" && TOWEL_TABLE[slug]?.length) {
@@ -325,6 +329,9 @@ export default function ProductSizer({
 
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+  // Audit B06: inquiry link prefilled with model + the height(s) to quote.
+  const askHref = (hs: number[]) =>
+    `/${locale}/contact?msg=${encodeURIComponent(fmt(t.quoteMsg, { plan: `${model} H ${hs.join(" / ")} mm`, watts: result?.qRatedNeed.toLocaleString() ?? "" }))}`;
 
   const roomLabel: Record<RoomType, string> = {
     living: t.roomTypeLiving,
@@ -504,12 +511,12 @@ export default function ProductSizer({
             <div className="mt-6 animate-in">
               {rec?.kind === "noFit" && (
                 <div className="border-2 border-[var(--jd-orange)] bg-[#FFF7ED] p-6 rounded-lg mb-6">
-                  <p className="text-base font-bold text-[#1E293B] leading-snug">⚠️ {t.noFit}</p>
+                  <p className="text-base font-bold text-[#1E293B] leading-snug">⚠️ {rec.askHeights?.length ? fmt(t.askHeight, { heights: rec.askHeights.join(" / ") }) : t.noFit}</p>
                   <p className="text-sm text-gray-600 mt-2">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                   <Link
-                    href={`/${locale}/contact`}
+                    href={rec.askHeights?.length ? askHref(rec.askHeights) : `/${locale}/contact`}
                     data-umami-event="contact_click"
-                    data-umami-event-src="sizer_nofit"
+                    data-umami-event-src={rec.askHeights?.length ? "sizer_ask_height" : "sizer_nofit"}
                     className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
                   >
                     {t.noFitCta} →
@@ -576,6 +583,9 @@ export default function ProductSizer({
                         })}
                       </p>
                       <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      {!enough && rec.askHeights.length > 0 && (
+                        <p className="text-sm mt-2 text-gray-600">{fmt(t.askHeight, { heights: rec.askHeights.join(" / ") })}</p>
+                      )}
                     </>
                   )}
                   {rec.kind === "towel" && (
@@ -609,9 +619,9 @@ export default function ProductSizer({
                       <>
                         <p className="text-sm text-[var(--jd-orange-dark)] font-semibold mt-2">{shortLine(unitQ)}</p>
                         <Link
-                          href={`/${locale}/contact`}
+                          href={rec.kind === "designer" && rec.askHeights.length > 0 ? askHref(rec.askHeights) : `/${locale}/contact`}
                           data-umami-event="contact_click"
-                          data-umami-event-src="sizer_short"
+                          data-umami-event-src={rec.kind === "designer" && rec.askHeights.length > 0 ? "sizer_ask_height" : "sizer_short"}
                           className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
                         >
                           {t.noFitCta} →

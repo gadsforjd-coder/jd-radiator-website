@@ -394,6 +394,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="product" className="inline-flex h-12 items-center px-6 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors">{d.products.inquiry}</Link>
             <ProductSizer
               slug={slug}
+              model={product.model}
               category={product.category}
               heatRange={product.specs.heatRange}
               heights={product.specs.heights}

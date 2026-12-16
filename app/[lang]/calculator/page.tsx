@@ -22,6 +22,7 @@ import {
   pickPanel,
   recommendPanels,
   designerRec,
+  untabledHeightsInSlot,
   towelRec,
   surplusPct,
   sectionsFor,
@@ -67,7 +68,8 @@ const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heat
 //             temperature vs the room load, same basis as the size table;
 //             designer / towel: rated output vs rated need.
 type Card =
-  | { kind: "plan"; h: number; l: number; d: number; unit: number; exact: number; need: number; atSupply: boolean; enough: boolean }
+  | { kind: "plan"; h: number; l: number; d: number; unit: number; exact: number; need: number; atSupply: boolean; enough: boolean; askHeights?: number[] }
+  | { kind: "ask"; heights: number[] } // audit B06: listed height(s) fit the slot but have no catalog data → contact sales for output
   | { kind: "sections"; n: number; h?: number; perSection: number; beyond: boolean } // beyond: n > MAX_SECTIONS_PER_RADIATOR → no count shown
   | { kind: "range"; min: number; max: number };
 type Rec = { p: Ranked; card: Card };
@@ -87,7 +89,9 @@ function cardFor(p: Ranked, need: Need, slot: Slot): Card | null {
   const designer = p.category === "designer" ? HEAT_TABLE[p.slug] : undefined;
   if (designer?.length) {
     const r = designerRec(designer, q, installH, installW);
-    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, exact: r.watt, need: q, atSupply: false, enough: r.enough } : null;
+    const ask = untabledHeightsInSlot(designer, p.heightList, installH);
+    if (!r) return ask.length ? { kind: "ask", heights: ask } : null;
+    return { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, exact: r.watt, need: q, atSupply: false, enough: r.enough, askHeights: ask };
   }
   const towel = p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
   if (towel?.length) {
@@ -112,7 +116,8 @@ function sectionsCard(q: number, perSection: number, h?: number): Card {
 // Rank key inside one family (v1.3): a single unit that covers the need first,
 // least oversizing; otherwise the biggest single output first.
 const rankKey = (c: Card, q: number): [number, number] =>
-  c.kind === "plan" ? (c.enough ? [0, c.unit] : [1, -c.unit])
+  c.kind === "ask" ? [2, 0]
+  : c.kind === "plan" ? (c.enough ? [0, c.unit] : [1, -c.unit])
   : c.kind === "sections" ? (c.beyond ? [1, -c.perSection] : [0, c.n * c.perSection])
   : c.max >= q ? [0, c.max] : [1, -c.max];
 
@@ -323,21 +328,27 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   const W = (n: number) => `${n.toLocaleString()} ${t.watts}`;
   // Headline figure on the right of each card.
   const outputText = (c: Card) =>
-    c.kind === "plan" ? W(c.unit)
+    c.kind === "ask" ? t.askHeightShort
+    : c.kind === "plan" ? W(c.unit)
     : c.kind === "sections" ? (c.beyond ? t.sectionsBeyondShort : c.h !== undefined ? fmt(t.sectionsEstAtHeight, { n: c.n, h: c.h }) : fmt(t.sectionsEst, { n: c.n }))
     : `${c.min.toLocaleString()}–${W(c.max)}`;
   // Plain-text plan for the inquiry message: lead model + size only (v1.3: no count).
   const planText = (r: Rec) =>
-    r.card.kind === "plan"
+    r.card.kind === "ask"
+      ? `${r.p.model} H ${r.card.heights.join(" / ")} mm`
+      : r.card.kind === "plan"
       ? `${r.p.model} ${r.card.h}×${r.card.l}×${r.card.d} mm`
       : r.card.kind === "sections"
         ? (r.card.h !== undefined ? `${r.p.model} ${d.products.sectionHeight} ${r.card.h} mm` : r.p.model)
         : r.p.model;
-  const isShort = (c: Card) => (c.kind === "plan" && !c.enough) || (c.kind === "sections" && c.beyond) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
+  const isShort = (c: Card) => c.kind === "ask" || (c.kind === "plan" && !c.enough) || (c.kind === "sections" && c.beyond) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
   const quoteHref = (r: Rec) => `/${locale}/contact?msg=${encodeURIComponent(fmt(t.quoteMsg, { plan: planText(r), watts: result?.ratedNeed.toLocaleString() ?? "" }))}`;
   // Detail lines under the headline. "✓ covers" only when total ≥ rated need.
   function cardDetail(c: Card, primary = false) {
     const need = result?.ratedNeed ?? 0;
+    if (c.kind === "ask") {
+      return <p className="text-sm text-[var(--jd-orange-dark)] font-semibold mt-2">{fmt(t.askHeight, { heights: c.heights.join(" / ") })}</p>;
+    }
     if (c.kind === "plan") {
       return (
         <div className="text-sm text-gray-600 mt-2 space-y-1">
@@ -348,6 +359,9 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
             <p className="text-[var(--jd-orange-dark)] font-semibold">{fmt(t.planShort, { q: c.unit.toLocaleString(), need: c.need.toLocaleString(), gap: Math.ceil(c.need - c.exact).toLocaleString() })}</p>
           ) : (
             <p className="text-gray-500">{t.planMaxInSlot}</p>
+          )}
+          {!c.enough && c.askHeights && c.askHeights.length > 0 && (
+            <p className="text-gray-600">{fmt(t.askHeight, { heights: c.askHeights.join(" / ") })}</p>
           )}
           {c.atSupply && result && (
             <p className="text-xs text-gray-500">{fmt(t.planAtTemp, { supply: result.supply, ret: result.supply - 10 })}</p>
@@ -586,7 +600,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                       <a
                         href={quoteHref(rec.primary)}
                         data-umami-event="contact_click"
-                        data-umami-event-src={isShort(rec.primary.card) ? "calculator_short" : "calculator_quote"}
+                        data-umami-event-src={rec.primary.card.kind === "ask" ? "calculator_ask_height" : isShort(rec.primary.card) ? "calculator_short" : "calculator_quote"}
                         className="inline-flex h-11 items-center px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
                       >
                         {isShort(rec.primary.card) ? t.noFitCta : t.quoteCta} →
@@ -608,6 +622,16 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                           <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(r.card)}</span>
                         </a>
                         {cardDetail(r.card)}
+                        {r.card.kind === "ask" && (
+                          <a
+                            href={quoteHref(r)}
+                            data-umami-event="contact_click"
+                            data-umami-event-src="calculator_ask_height"
+                            className="inline-flex h-11 items-center mt-2 text-[var(--jd-red)] font-bold text-sm"
+                          >
+                            {t.noFitCta} →
+                          </a>
+                        )}
                       </div>
                     ))}
                   </div>
