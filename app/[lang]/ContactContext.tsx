@@ -428,8 +428,8 @@ function WaDesktopModal() {
   const enc = encodeURIComponent(st.text);
   const appHref = `whatsapp://send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
   const webHref = `https://web.whatsapp.com/send?phone=${st.number}${st.text ? `&text=${enc}` : ""}`;
-  const ev = (name: string) => {
-    const data: Record<string, string> = {};
+  const ev = (name: string, extra?: Record<string, string>) => {
+    const data: Record<string, string> = { ...extra };
     if (st.who) data.who = st.who;
     if (st.src) data.src = st.src;
     track(name, data);
@@ -480,7 +480,7 @@ function WaDesktopModal() {
                 }}
                 onError={() => {
                   setQrStatus("failed");
-                  ev("wa_qr_failed");
+                  ev("wa_qr_failed", { reason: "error" });
                 }}
               />
             ) : qrStatus === "failed" ? (
