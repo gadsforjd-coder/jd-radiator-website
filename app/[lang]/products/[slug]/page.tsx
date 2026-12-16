@@ -191,9 +191,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const heatOutputDt30 = !fd ? heatOutputAtDt30(product.specs.heatRange, slug) : null;
   const heatedArea = locale === "mn" ? heatedAreaFrom(product.specs.heatRange) : null;
 
-  const productDocs = getDocumentsForProduct(slug);
+  const productDocs = getDocumentsForProduct(slug, locale);
   const docTitle = (doc: SiteDocument) =>
-    doc.type === "catalog"
+    doc.titleKey
+      ? (d.documents as Record<string, string>)[doc.titleKey]
+      : doc.type === "catalog"
       ? d.documents.catalogTitle
       : doc.type === "passport"
         ? formatDocTitle(d.documents.passportTitle, doc.model)

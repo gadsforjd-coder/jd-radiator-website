@@ -264,6 +264,7 @@
     "blockTitle": "Татаж авах",
     "catalogTitle": "Jiuding бүтээгдэхүүний каталог",
     "panelCatalogTitle": "Ган хавтан радиатор",
+    "panelCatalogDocTitle": "Ган хавтан радиаторын каталог",
     "hotSellingTitle": "Эрэлттэй бүтээгдэхүүн",
     "passportTitle": "Бүтээгдэхүүний паспорт — {model}",
     "manualTitle": "Суурилуулах заавар — {model}",
