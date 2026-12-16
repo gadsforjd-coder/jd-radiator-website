@@ -174,9 +174,11 @@ export default async function LangLayout({
             <div className="relative group">
               <Link href={`/${locale}/products`} className="whitespace-nowrap hover:text-[var(--jd-red)] transition-colors inline-flex items-center gap-1">
                 {d.nav.products}
-                <svg className="w-3 h-3 opacity-60 transition-transform group-hover:rotate-180" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg className="w-3 h-3 opacity-60 transition-transform group-hover:rotate-180 group-has-[:focus-visible]:rotate-180" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </Link>
-              <div className="absolute left-0 top-full pt-3 w-56 invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150">
+              {/* Opens on hover AND on keyboard focus (:focus-visible inside, so a mouse click does not leave it open), so Tab
+                  from "Products" walks into the category links (audit F6-P1-15). */}
+              <div className="absolute left-0 top-full pt-3 w-56 invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-y-0 transition-all duration-150">
                 <div className="bg-white rounded-lg shadow-xl border border-[#F1E7DC] py-2">
                   {PRODUCT_CATS.map((cat) => (
                     <Link key={cat} href={`/${locale}/products#${cat}`} className="block px-4 py-2.5 text-sm text-[#1E293B]/80 hover:text-[var(--jd-red)] hover:bg-[#FFF7ED] transition-colors">

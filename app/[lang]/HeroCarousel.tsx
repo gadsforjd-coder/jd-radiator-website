@@ -82,8 +82,13 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(mq.matches);
     update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    // Safari < 14 only has the legacy addListener API (audit F5-P1-16).
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    mq.addListener?.(update);
+    return () => mq.removeListener?.(update);
   }, []);
 
   // Auto-advance timer — disabled when paused, reduced-motion, or single slide.
