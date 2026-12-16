@@ -262,19 +262,18 @@
     "catalogTitle": "Catálogo de productos Jiuding",
     "panelCatalogTitle": "Radiador de panel de acero",
     "hotSellingTitle": "Productos más vendidos",
-    "en442Title": "Informe de ensayo EN 442 — {model}",
-    "cprTitle": "Certificado de constancia de prestaciones (CPR) — {model}",
     "passportTitle": "Pasaporte de producto — {model}",
     "manualTitle": "Manual de instalación — {model}",
     "pdfLabel": "PDF",
     "kicker": "Documentación",
     "title": "Centro de documentación técnica.",
-    "intro": "Catálogos de producto, informes de ensayo CE/EN 442 y certificados de constancia de prestaciones (CPR): todo lo que ingenieros, prescriptores y distribuidores necesitan para homologar a Jiuding como proveedor.",
+    "intro": "Catálogos de producto para ingenieros, prescriptores y distribuidores. Los pasaportes de producto y los manuales de instalación están en la página de cada producto. Los certificados e informes de ensayo (CE / EN 442, CPR, UKCA) están disponibles bajo solicitud.",
     "sectionCatalog": "Catálogo de productos",
-    "sectionEn442": "Informes de ensayo CE / EN 442",
-    "sectionCpr": "Certificados CPR (constancia de prestaciones)",
-    "metaTitle": "Documentación — catálogos, informes EN 442 y certificados CPR",
-    "metaDescription": "Documentación técnica de Jiuding Radiator: catálogo de productos, informes de ensayo CE/EN 442 y certificados de constancia de prestaciones CPR (Reglamento UE 305/2011)."
+    "certsOnRequestTitle": "Certificados e informes de ensayo",
+    "certsOnRequestText": "Los informes de ensayo CE / EN 442, los certificados de constancia de prestaciones CPR y los informes UKCA se facilitan bajo solicitud. Indíquenos el modelo y su proyecto y le enviaremos los documentos que necesite.",
+    "certsOnRequestCta": "Solicitar certificados",
+    "metaTitle": "Documentación — catálogos de producto y certificados bajo solicitud",
+    "metaDescription": "Documentación técnica de Jiuding Radiator: catálogos de producto para descargar; informes de ensayo CE / EN 442 y certificados CPR (Reglamento UE 305/2011) bajo solicitud."
   },
   "calculator": {
     "roomType": "Tipo de habitación",
@@ -483,7 +482,7 @@
     "ukcaHeldIntro": "Jiuding cuenta con UKCA para el mercado del Reino Unido en sus modelos de radiadores multicolumna de acero ensayados por BSRIA. Su emisión térmica ha sido ensayada de forma independiente según BS EN 442-2 por BSRIA (Building Services Research and Information Association, Reino Unido). UKCA se aplica solo a los modelos multicolumna de acero ensayados por BSRIA; otros modelos de columnas y los radiadores de panel de acero (tipo 11/21/22/33) se suministran con marcado CE. Documentación disponible bajo petición.",
     "ukcaHeldReport1": "Informe de ensayo BSRIA — 4 modelos de radiadores multicolumna (marzo de 2023)",
     "ukcaHeldReport2": "Informe de ensayo BSRIA — 3 modelos de radiadores multicolumna (diciembre de 2023)",
-    "ukcaViewReport": "Ver informe (PDF)"
+    "ukcaViewReport": "Solicitar el informe completo"
   },
   "faq": {
     "kicker": "FAQ",
@@ -528,7 +527,7 @@
     "q19": "¿Cuál es la temperatura máxima del agua para los radiadores Jiuding?",
     "a19": "Todos los radiadores Jiuding con certificación CE se ensayan a una temperatura de entrada del agua de 100 °C según EN 442-1:2014, y están diseñados para sistemas estándar de calefacción urbana y central que operan entre 60 °C y 90 °C de temperatura de suministro. Para sistemas que operan por encima de 90 °C, confirme la compatibilidad con la clasificación MOP del modelo específico y consulte al equipo técnico de Jiuding para la selección de válvulas y accesorios adecuados.",
     "qUkca": "¿Tienen los radiadores Jiuding UKCA para el mercado del Reino Unido?",
-    "aUkca": "Sí, para nuestros radiadores multicolumna de acero ensayados por BSRIA. Jiuding cuenta con UKCA para estos modelos; su emisión térmica fue ensayada de forma independiente según BS EN 442-2 por BSRIA en el Reino Unido, en dos informes de ensayo (marzo de 2023, 4 modelos; diciembre de 2023, 3 modelos). UKCA se aplica solo a los modelos multicolumna de acero ensayados por BSRIA y no se extiende a modelos de columnas no ensayados; los radiadores de panel de acero (tipo 11/21/22/33) llevan marcado CE. Los informes BSRIA pueden consultarse en jdradiator.com/es/credentials; más documentación bajo petición en lunan@jdradiator.com."
+    "aUkca": "Sí, para nuestros radiadores multicolumna de acero ensayados por BSRIA. Jiuding cuenta con UKCA para estos modelos; su emisión térmica fue ensayada de forma independiente según BS EN 442-2 por BSRIA en el Reino Unido, en dos informes de ensayo (marzo de 2023, 4 modelos; diciembre de 2023, 3 modelos). UKCA se aplica solo a los modelos multicolumna de acero ensayados por BSRIA y no se extiende a modelos de columnas no ensayados; los radiadores de panel de acero (tipo 11/21/22/33) llevan marcado CE. Los informes BSRIA y demás certificados se facilitan bajo petición en lunan@jdradiator.com; resumen en jdradiator.com/es/credentials."
   },
   "collaborate": {
     "kicker": "Profesionales",

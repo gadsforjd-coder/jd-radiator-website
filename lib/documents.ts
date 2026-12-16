@@ -1,27 +1,25 @@
 /**
- * Registry of downloadable technical documents (public/assets/certs/).
+ * Registry of downloadable technical documents (catalogs, passports, manuals).
  *
- * Certificate documents are matched to products by the model code in the
- * original certificate file name (e.g. JDDH_D_5025 → JD50/25 double panel).
- * The general product catalog applies to every product.
+ * Certificates / test reports are NOT downloadable (owner 2026-12-16: provided
+ * on request only). The general product catalog applies to every product.
  */
 
-export type DocumentType = "catalog" | "en442" | "cpr" | "passport" | "manual";
+export type DocumentType = "catalog" | "passport" | "manual";
 
 export interface SiteDocument {
   id: string;
   type: DocumentType;
   /** Public URL path of the PDF. */
   href: string;
-  /** Model designation as written on the certificate (derived from the file name). */
+  /** Model designation (e.g. JD-22K). */
   model?: string;
-  /** Product slugs this document applies to (certificates only). */
+  /** Product slugs this document applies to (passports / manuals). */
   slugs?: string[];
   /** Optional dictionary key (under `documents`) overriding the default title. */
   titleKey?: string;
 }
 
-const CERTS = "/assets/certs";
 const CATALOGS = "/catalogs";
 const PASSPORTS = "/assets/passports";
 const MANUALS = "/assets/manuals";
@@ -58,24 +56,8 @@ export const documents: SiteDocument[] = [
   // the English edition by default; the documents page swaps in the locale edition.
   { id: "panel-catalog", type: "catalog", href: PANEL_CATALOG_BY_LOCALE.en, titleKey: "panelCatalogTitle" },
 
-  // CE / EN 442 test reports (HEATEST s.r.o., EU Notified Body).
-  // JDDH D/S = welded designer radiators, double/single panel;
-  // 5025 = Φ50×25 profile, 7015 = Φ70×15 profile.
-  { id: "en442-jddh-d-5025", type: "en442", href: `${CERTS}/en442-test-report-jddh-d-5025.pdf`, model: "JDDH D 5025", slugs: ["jd50-25"] },
-  { id: "en442-jddh-s-5025", type: "en442", href: `${CERTS}/en442-test-report-jddh-s-5025.pdf`, model: "JDDH S 5025", slugs: ["jd50-25", "jd50-25jz"] },
-  { id: "en442-jddh-d-7015", type: "en442", href: `${CERTS}/en442-test-report-jddh-d-7015.pdf`, model: "JDDH D 7015", slugs: ["jd70-15"] },
-  { id: "en442-jddh-s-7015", type: "en442", href: `${CERTS}/en442-test-report-jddh-s-7015.pdf`, model: "JDDH S 7015", slugs: ["jd70-15"] },
-  { id: "en442-jdwy-ch-22y", type: "en442", href: `${CERTS}/en442-test-report-jdwy-ch-22y.pdf`, model: "JDWY CH 22Y", slugs: ["jdwy-c"] },
-  { id: "en442-jdwy-dhe-6015", type: "en442", href: `${CERTS}/en442-test-report-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
-
-  // CPR certificates of constancy of performance (EU Regulation 305/2011,
-  // one per model).
-  { id: "cpr-jddh-d-5025", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-d-5025.pdf`, model: "JDDH D 5025", slugs: ["jd50-25"] },
-  { id: "cpr-jddh-s-5025", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-s-5025.pdf`, model: "JDDH S 5025", slugs: ["jd50-25", "jd50-25jz"] },
-  { id: "cpr-jddh-d-7015", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-d-7015.pdf`, model: "JDDH D 7015", slugs: ["jd70-15"] },
-  { id: "cpr-jddh-s-7015", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-s-7015.pdf`, model: "JDDH S 7015", slugs: ["jd70-15"] },
-  { id: "cpr-jdwy-ch-22y", type: "cpr", href: `${CERTS}/cpr-certificate-jdwy-ch-22y.pdf`, model: "JDWY CH 22Y", slugs: ["jdwy-c"] },
-  { id: "cpr-jdwy-dhe-6015", type: "cpr", href: `${CERTS}/cpr-certificate-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
+  // CE / EN 442 test reports, CPR certificates and UKCA reports are no longer
+  // published as downloads (2026-12-16, owner): originals are sent on request.
 
   // Product passports (产品护照) — per-model spec/quality booklets provided by
   // the factory: steel panel series + the 2026-12 new designer / towel models.
@@ -123,7 +105,7 @@ export const documents: SiteDocument[] = [
   { id: "manual-jd80-80", type: "manual", href: `${MANUALS}/jiuding-manual-jd80-80.pdf`, model: "JD80/80", slugs: ["jd80-80"] },
 ];
 
-/** Documents shown on a product detail page: model certificates + the main catalog. */
+/** Documents shown on a product detail page: model passport/manual + the main catalog. */
 export function getDocumentsForProduct(slug: string): SiteDocument[] {
   return documents.filter((doc) => doc.id === "catalog" || doc.slugs?.includes(slug));
 }

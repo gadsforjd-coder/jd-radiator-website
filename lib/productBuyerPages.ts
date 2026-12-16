@@ -99,7 +99,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     certification: {
       h2: "Which certifications does the JD-22K have?",
       paragraphs: [
-        "Copies of the certificates and the JD-22K passport are available on request or in the downloads below; see also our [credentials page](/en/credentials).",
+        "Copies of the certificates are available on request; the JD-22K product passport is in the downloads below. See also our [credentials page](/en/credentials).",
       ],
       items: [
         { name: "CE", text: "CE marking for the EU market." },
@@ -202,7 +202,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     certification: {
       h2: "Какие сертификаты есть у JD-22K?",
       paragraphs: [
-        "Имеются сертификаты CE / EN 442, ISO 9001 / ISO 14001. Копии документов и паспорт JD-22K — по запросу или в разделе загрузок ниже; см. также страницу [«Сертификаты»](/ru/credentials).",
+        "Имеются сертификаты CE / EN 442, ISO 9001 / ISO 14001. Копии сертификатов — по запросу; паспорт изделия JD-22K — в разделе загрузок ниже. См. также страницу [«Сертификаты»](/ru/credentials).",
       ],
       items: [
         { name: "CE", text: "Маркировка CE для рынка ЕС." },

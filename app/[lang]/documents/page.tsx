@@ -33,7 +33,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ lang
       ? docStrings[doc.titleKey]
       : doc.type === "catalog"
         ? d.documents.catalogTitle
-        : formatDocTitle(doc.type === "en442" ? d.documents.en442Title : d.documents.cprTitle, doc.model);
+        : formatDocTitle(doc.type === "passport" ? d.documents.passportTitle : d.documents.manualTitle, doc.model);
 
   // The panel-radiator catalog links to the edition matching the current locale;
   // the full product catalog is a single edition shown as-is.
@@ -43,8 +43,6 @@ export default async function DocumentsPage({ params }: { params: Promise<{ lang
 
   const sections: { heading: string; docs: SiteDocument[] }[] = [
     { heading: d.documents.sectionCatalog, docs: catalogDocs },
-    { heading: d.documents.sectionEn442, docs: getDocumentsByType("en442") },
-    { heading: d.documents.sectionCpr, docs: getDocumentsByType("cpr") },
   ];
 
   return (
@@ -75,6 +73,20 @@ export default async function DocumentsPage({ params }: { params: Promise<{ lang
             </div>
           </section>
         ))}
+
+        {/* Certificates / test reports are provided on request only (owner 2026-12-16). */}
+        <section className="border border-gray-200 bg-gray-50 p-8">
+          <h2 className="text-2xl font-bold mb-3">{d.documents.certsOnRequestTitle}</h2>
+          <p className="text-gray-600 leading-relaxed mb-6 max-w-3xl">{d.documents.certsOnRequestText}</p>
+          <a
+            href={`/${locale}/contact`}
+            data-umami-event="contact_click"
+            data-umami-event-src="documents_certs_request"
+            className="inline-block bg-[var(--jd-red)] text-white font-semibold px-6 py-3 hover:opacity-90 transition-opacity"
+          >
+            {d.documents.certsOnRequestCta} →
+          </a>
+        </section>
       </div>
     </div>
   );

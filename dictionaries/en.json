@@ -215,19 +215,18 @@
     "catalogTitle": "Jiuding Product Catalog",
     "panelCatalogTitle": "Steel Panel Radiator",
     "hotSellingTitle": "Hot-Selling Products",
-    "en442Title": "EN 442 Test Report — {model}",
-    "cprTitle": "CPR Certificate of Constancy of Performance — {model}",
     "passportTitle": "Product Passport — {model}",
     "manualTitle": "Installation Manual — {model}",
     "pdfLabel": "PDF",
     "kicker": "Documentation",
     "title": "Technical documentation center.",
-    "intro": "Product catalogs, CE/EN 442 test reports and CPR certificates of constancy of performance — everything engineers, specifiers and distributors need to qualify Jiuding as a supplier.",
+    "intro": "Product catalogs for engineers, specifiers and distributors. Product passports and installation manuals are on each product page. Certificates and test reports (CE / EN 442, CPR, UKCA) are available on request.",
     "sectionCatalog": "Product Catalog",
-    "sectionEn442": "CE / EN 442 Test Reports",
-    "sectionCpr": "CPR Declarations of Performance",
-    "metaTitle": "Documents — Catalogs, EN 442 Test Reports & CPR Certificates",
-    "metaDescription": "Download Jiuding Radiator technical documentation: product catalog, CE/EN 442 test reports and EU CPR (305/2011) certificates of constancy of performance."
+    "certsOnRequestTitle": "Certificates & test reports",
+    "certsOnRequestText": "CE / EN 442 test reports, CPR certificates of constancy of performance and UKCA test reports are provided on request. Tell us the model and your project and we will send the documents you need.",
+    "certsOnRequestCta": "Request certificates",
+    "metaTitle": "Documents — Product Catalogs & Certificates on Request",
+    "metaDescription": "Jiuding Radiator technical documentation: product catalogs to download; CE / EN 442 test reports and EU CPR (305/2011) certificates available on request."
   },
   "calculator": {
     "roomType": "Room type",
@@ -483,7 +482,7 @@
     "ukcaHeldIntro": "Jiuding holds UKCA for the UK market for its BSRIA-tested steel multi-column radiator models. Their heat output has been independently tested to BS EN 442-2 by BSRIA (Building Services Research and Information Association, UK). UKCA applies to our BSRIA-tested steel multi-column radiator models only; other column models and steel panel radiators (Type 11/21/22/33) are supplied with CE marking. Documents are available on request.",
     "ukcaHeldReport1": "BSRIA test report — 4 multi-column radiator models (March 2023)",
     "ukcaHeldReport2": "BSRIA test report — 3 multi-column radiator models (December 2023)",
-    "ukcaViewReport": "View report (PDF)"
+    "ukcaViewReport": "Request the full report"
   },
   "faq": {
     "kicker": "FAQ",
@@ -528,7 +527,7 @@
     "q19": "What is the maximum water temperature for Jiuding radiators?",
     "a19": "All CE-certified Jiuding radiators are tested at inlet water temperature of 100 °C per EN 442-1:2014, and are designed for standard district heating and central heating systems operating between 60 °C and 90 °C supply temperature. For systems operating above 90 °C, confirm compatibility with the specific model's MOP rating and consult Jiuding's technical team for appropriate valve and fitting specifications.",
     "qUkca": "Do Jiuding radiators have UKCA for the UK market?",
-    "aUkca": "Yes, for our BSRIA-tested steel multi-column radiators. Jiuding holds UKCA for these models; their heat output was independently tested to BS EN 442-2 by BSRIA in the UK in two test reports (March 2023, 4 models; December 2023, 3 models). UKCA applies to our BSRIA-tested steel multi-column radiator models only — it does not extend to untested column models, and steel panel radiators (Type 11/21/22/33) carry CE marking. The BSRIA reports can be viewed at jdradiator.com/en/credentials; further documents are available on request from lunan@jdradiator.com."
+    "aUkca": "Yes, for our BSRIA-tested steel multi-column radiators. Jiuding holds UKCA for these models; their heat output was independently tested to BS EN 442-2 by BSRIA in the UK in two test reports (March 2023, 4 models; December 2023, 3 models). UKCA applies to our BSRIA-tested steel multi-column radiator models only — it does not extend to untested column models, and steel panel radiators (Type 11/21/22/33) carry CE marking. The BSRIA test reports and other certificates are available on request from lunan@jdradiator.com; an overview is at jdradiator.com/en/credentials."
   },
   "collaborate": {
     "kicker": "Business Partnerships",

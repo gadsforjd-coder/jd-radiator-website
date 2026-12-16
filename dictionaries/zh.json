@@ -194,19 +194,18 @@
     "catalogTitle": "九鼎产品目录",
     "panelCatalogTitle": "板式散热器",
     "hotSellingTitle": "热销产品",
-    "en442Title": "EN 442 检测报告 — {model}",
-    "cprTitle": "CPR 性能稳定性证书 — {model}",
     "passportTitle": "产品护照 — {model}",
     "manualTitle": "安装说明书 — {model}",
     "pdfLabel": "PDF",
     "kicker": "技术文档",
     "title": "技术文档中心。",
-    "intro": "产品目录、CE/EN 442 检测报告及 CPR 性能稳定性证书 — 为工程师、规格设计人员与经销商提供将九鼎认定为合格供应商所需的全部资料。",
+    "intro": "面向工程师、规格设计人员与经销商的产品目录。产品护照与安装说明书见各产品页。CE/EN 442 检测报告、CPR 证书及 UKCA 报告可应要求提供。",
     "sectionCatalog": "产品目录",
-    "sectionEn442": "CE / EN 442 检测报告",
-    "sectionCpr": "CPR 性能声明",
-    "metaTitle": "技术文件 — 产品目录、EN 442 检测报告及 CPR 证书",
-    "metaDescription": "下载九鼎散热器技术文档：产品目录、CE/EN 442 检测报告及欧盟 CPR（305/2011）性能稳定性证书。"
+    "certsOnRequestTitle": "证书与检测报告",
+    "certsOnRequestText": "CE/EN 442 检测报告、CPR 性能稳定性证书及 UKCA 检测报告均可应要求提供。请告诉我们型号和项目情况，我们会把所需文件发给您。",
+    "certsOnRequestCta": "索取证书",
+    "metaTitle": "技术文件 — 产品目录及证书（应要求提供）",
+    "metaDescription": "九鼎散热器技术文档：产品目录可下载；CE/EN 442 检测报告及欧盟 CPR（305/2011）证书可应要求提供。"
   },
   "calculator": {
     "roomType": "房间类型",
@@ -462,7 +461,7 @@
     "ukcaHeldIntro": "九鼎经 BSRIA 实测的钢制多柱散热器型号持有面向英国市场的 UKCA，其散热量已由英国 BSRIA（英国建筑设备研究与信息协会）按 BS EN 442-2 独立检测。UKCA 仅适用于经 BSRIA 实测的钢制多柱散热器型号；其他柱式型号及钢制板式散热器（11/21/22/33 型）为 CE 标志。相关文件可应要求提供。",
     "ukcaHeldReport1": "BSRIA 检测报告 — 4 款多柱式散热器（2023 年 3 月）",
     "ukcaHeldReport2": "BSRIA 检测报告 — 3 款多柱式散热器（2023 年 12 月）",
-    "ukcaViewReport": "查看报告（PDF）"
+    "ukcaViewReport": "索取完整报告"
   },
   "faq": {
     "kicker": "常见问题",
@@ -509,7 +508,7 @@
     "q20": "九鼎暖气片多少钱一片？",
     "a20": "天津市九鼎阳光暖通有限公司是九鼎散热器的生产企业。散热器属于按需定制产品，地区、订单量、管型、钢材厚度、配件配置、包装方式都会影响最终价格，不存在统一标价。网络上第三方标注的'九鼎'价格均非我司官方报价；早年国内销售使用过的「鼎诚」「鼎立」「鼎铭」「鼎艺」等系列名称已停用，网上流传的相关旧价目表不是现行报价。准确报价请通过官方电话022-69189950或邮箱lunan@jdradiator.com获取。",
     "qUkca": "九鼎散热器有英国市场的 UKCA 吗？",
-    "aUkca": "有，适用于经 BSRIA 实测的钢制多柱散热器型号。这些型号持有 UKCA，其散热量已由英国 BSRIA 按 BS EN 442-2 独立检测，共两份检测报告（2023 年 3 月，4 款；2023 年 12 月，3 款）。UKCA 仅适用于经 BSRIA 实测的钢制多柱散热器型号，未经实测的柱式型号不在范围内，钢制板式散热器（11/21/22/33 型）为 CE 标志。BSRIA 报告可在 jdradiator.com/zh/credentials 查看，其他文件可发邮件至 lunan@jdradiator.com 索取。"
+    "aUkca": "有，适用于经 BSRIA 实测的钢制多柱散热器型号。这些型号持有 UKCA，其散热量已由英国 BSRIA 按 BS EN 442-2 独立检测，共两份检测报告（2023 年 3 月，4 款；2023 年 12 月，3 款）。UKCA 仅适用于经 BSRIA 实测的钢制多柱散热器型号，未经实测的柱式型号不在范围内，钢制板式散热器（11/21/22/33 型）为 CE 标志。BSRIA 检测报告及其他证书可发邮件至 lunan@jdradiator.com 索取，概览见 jdradiator.com/zh/credentials。"
   },
   "collaborate": {
     "kicker": "商务合作",
