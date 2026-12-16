@@ -91,7 +91,7 @@
     "sizerEntryWatts": "已知瓦数？直接选型",
     "sizerEntryHint": "输入房间尺寸或所需瓦数，给出这款的单台规格。",
     "sizeTableTemp": "按进水温度显示散热量",
-    "sizeTableDynNote": "按 EN 442 实测指数换算，仅供参考。"
+    "sizeTableNoteAt": "散热量按进/回水 {supply}/{ret} °C 显示，由 EN 442 ΔT50 额定值按实测指数换算（600 mm 高为 EN 442 实测，其他高度按 600 mm 实测比例换算），仅供参考。可按需定制长度。"
   },
   "tech": {
     "kicker": "核心技术",
@@ -294,6 +294,8 @@
     "planShort": "这个尺寸内单台最大约 {q} W，比需要的 {need} W 少 {gap} W。一台不够时，需要几台、装在哪里，请由安装师傅根据现场确定。",
     "planMaxInSlot": "该尺寸内最大规格",
     "sectionsNote": "片宽待确认，安装位置请由安装师傅现场确定。",
+    "sectionsBeyond": "超出单组散热器范围——请分成多组安装，或联系销售",
+    "sectionsBeyondShort": "需分多组",
     "rangeNote": "具体规格请联系销售确认；安装位置请由安装师傅现场确定。",
     "quoteCta": "带这个方案询价",
     "quoteMsg": "我想询价：{plan}（需额定 ≥ {watts} W）",

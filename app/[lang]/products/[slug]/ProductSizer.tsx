@@ -21,6 +21,7 @@ import {
   surplusPct,
   HEAT_PUMP_SUPPLY,
   clamp,
+  sectionsBeyondSingle,
   type RoomType,
   type Insulation,
   type Heating,
@@ -33,13 +34,13 @@ import type { PanelSize } from "@/lib/panelSizes";
 import type { Product } from "@/lib/products";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
-import SizingModeSwitch from "@/components/SizingModeSwitch";
+import SizingModeSwitch, { trackSizingModeEntry } from "@/components/SizingModeSwitch";
 import { OPEN_SIZER_EVENT } from "./SizerEntry";
 
 // Recommendation shapes per product family.
 type Rec =
   | { kind: "size"; size: PanelSize; enough: boolean } // panel: one concrete size (largest in slot if not enough)
-  | { kind: "sectionsAtHeight"; sections: number; per: number; height: number } // column / bimetal: N sections at chosen height
+  | { kind: "sectionsAtHeight"; sections: number; per: number; height: number; beyond: boolean } // column / bimetal: N sections at chosen height (beyond = over MAX_SECTIONS_PER_RADIATOR → no count shown)
   | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
   | { kind: "towel"; pick: TowelPick } // towel rail with passport data: real height × width size
   | { kind: "unitByHeight"; height: number; q: number; enough: boolean } // towel: one unit at best-fit (else tallest) height
@@ -81,6 +82,7 @@ export default function ProductSizer({
   const [knownWatts, setKnownWatts] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const knownWattsRef = useRef<HTMLInputElement>(null);
+  const deepLinkTracked = useRef(false);
 
   // Calculator P1: the first-screen SizerEntry (event) and #sizer / #sizer-watts
   // links (initial load, hashchange) open the sizer in the requested mode.
@@ -92,7 +94,15 @@ export default function ProductSizer({
     };
     const fromHash = () => {
       if (location.hash === "#sizer") openIn("room");
-      else if (location.hash === "#sizer-watts") openIn("watts");
+      else if (location.hash === "#sizer-watts") {
+        openIn("watts");
+        // Deep-link entry straight into watts mode: no switch click happens,
+        // so log sizing_mode here — once per page view.
+        if (!deepLinkTracked.current) {
+          deepLinkTracked.current = true;
+          trackSizingModeEntry("watts", "sizer");
+        }
+      }
     };
     const onEvent = (e: Event) => openIn((e as CustomEvent<SizingMode>).detail === "watts" ? "watts" : "room");
     fromHash();
@@ -196,13 +206,16 @@ export default function ProductSizer({
       if (availHeights.length === 0) return { kind: "noFit" };
       const h = availHeights.includes(sectionHeight) ? sectionHeight : availHeights[availHeights.length - 1];
       const per = outputAtHeight(h);
-      if (per > 0)
+      if (per > 0) {
+        const sections = Math.max(1, Math.ceil(qNeed / per));
         return {
           kind: "sectionsAtHeight",
-          sections: Math.max(1, Math.ceil(qNeed / per)),
+          sections,
           per: Math.round(per),
           height: h,
+          beyond: sectionsBeyondSingle(sections),
         };
+      }
       return null;
     }
     // Welded designer: pick a real SD/DD SKU from the catalog heat table.
@@ -296,6 +309,7 @@ export default function ProductSizer({
   const enough =
     rec?.kind === "size" || rec?.kind === "unitByHeight" ? rec.enough
     : rec?.kind === "designer" || rec?.kind === "towel" ? rec.pick.enough
+    : rec?.kind === "sectionsAtHeight" ? !rec.beyond
     : true;
   const unitQ =
     rec?.kind === "size" ? rec.size.q
@@ -512,7 +526,21 @@ export default function ProductSizer({
                       <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
                     </>
                   )}
-                  {rec.kind === "sectionsAtHeight" && (
+                  {rec.kind === "sectionsAtHeight" && rec.beyond && (
+                    <>
+                      <p className="text-lg font-black leading-snug">{t.sectionsBeyond}</p>
+                      <p className="text-sm mt-2 text-gray-600">{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      <Link
+                        href={`/${locale}/contact`}
+                        data-umami-event="contact_click"
+                        data-umami-event-src="sizer_beyond"
+                        className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
+                      >
+                        {t.noFitCta} →
+                      </Link>
+                    </>
+                  )}
+                  {rec.kind === "sectionsAtHeight" && !rec.beyond && (
                     <>
                       <p className="text-lg font-black leading-snug">
                         {fmt(p.recSectionsAtHeight, {

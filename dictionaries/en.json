@@ -112,7 +112,7 @@
     "sizerEntryWatts": "Know the watts? Pick directly",
     "sizerEntryHint": "Enter your room size or the watts you need and get a single size of this model.",
     "sizeTableTemp": "Show output at flow temperature",
-    "sizeTableDynNote": "Converted from EN 442 ΔT50 using the tested exponent, for reference only."
+    "sizeTableNoteAt": "Heat output shown at {supply}/{ret} °C, converted from the EN 442 ΔT50 rating with the tested exponent (600 mm height tested to EN 442; other heights scaled from the 600 mm test ratio), for reference only. Custom lengths available on request."
   },
   "tech": {
     "kicker": "Core Technology",
@@ -315,6 +315,8 @@
     "planShort": "The largest single unit that fits this space gives about {q} W — {gap} W short of the {need} W you need. If one unit is not enough, how many units and where to mount them should be decided by your installer on site.",
     "planMaxInSlot": "Largest size that fits this space",
     "sectionsNote": "Section width to be confirmed; the mounting position should be decided by your installer on site.",
+    "sectionsBeyond": "Beyond a single radiator's range — install as several radiators or contact sales",
+    "sectionsBeyondShort": "Several radiators needed",
     "rangeNote": "Please contact our sales team to confirm the exact size; the mounting position should be decided by your installer on site.",
     "quoteCta": "Request a quote for this plan",
     "quoteMsg": "I'd like a quote for: {plan} (rated output needed ≥ {watts} W)",

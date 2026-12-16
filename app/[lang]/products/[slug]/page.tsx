@@ -251,7 +251,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <>
     <ProductJsonLd product={product} lang={locale} />
     <BreadcrumbJsonLd lang={locale} model={product.model} slug={product.slug} homeName={d.nav.home} productsName={d.nav.products} />
-    <div className="py-24 px-6 lg:px-14">
+    <div className="pt-6 pb-24 lg:pt-24 px-6 lg:px-14">
       <Link href={`/${locale}/products`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.products.backToProducts}</Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
@@ -262,6 +262,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span className="text-6xl font-black text-gray-200">{product.model}</span>
           </div>
         )}
+        {/* Mobile: the sizer entry sits right under the main image so it is
+            inside the first viewport (the title block starts below it). */}
+        <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
         <div>
           <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-1">{labels[product.category]}</p>
@@ -296,7 +299,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {/* Calculator P1: first-screen sizing entry → opens the sizer below */}
-          <SizerEntry t={d.products} />
+          <SizerEntry t={d.products} className="hidden lg:block mb-6" />
           {/* First-screen one-step quick inquiry: minimal fields, submits in
               place (no page jump). The full attachment-capable form stays linked
               inside it and via the CTA below. */}
@@ -336,7 +339,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.sizeTableTitle}</h2>
               <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
               <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
-              <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
             </div>
           )}
 

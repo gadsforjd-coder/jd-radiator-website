@@ -84,6 +84,14 @@ export function computeFromWatts(watts: number, supplyTemp: number): SizingResul
   return { volume: 0, ...ratedFromLoad(Math.round(watts), supplyTemp) };
 }
 
+// Column / bimetal: the most sections we will quote as ONE radiator group.
+// Above this the need is beyond a single radiator — no count is shown; the
+// buyer is told to split it over several radiators or contact sales.
+// 临时值·待技术部确认; later switch to install-width based check when
+// per-section width data exists.
+export const MAX_SECTIONS_PER_RADIATOR = 30;
+export const sectionsBeyondSingle = (n: number) => n > MAX_SECTIONS_PER_RADIATOR;
+
 // Calculator P1 dynamic size table: EN442 ΔT50 rated output → output at the
 // chosen flow temperature, Φ = Φ50 × (ΔT/50)^n. n = the model's tested
 // exponent (else 1.3). When the row declares its ΔT30 output (DoP), n is

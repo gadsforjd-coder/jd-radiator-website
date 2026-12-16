@@ -21,7 +21,7 @@ export default function PanelSizeTable({
   sizes: PanelSize[];
   exponent?: number;
   u: { mm: string; w: string; kg: string; l: string };
-  t: { height: string; length: string; depth: string; heatOutput: string; weight: string; waterContent: string; sizeTableTemp: string; sizeTableDynNote: string };
+  t: { height: string; length: string; depth: string; heatOutput: string; weight: string; waterContent: string; sizeTableTemp: string; sizeTableNote: string; sizeTableNoteAt: string };
   heatPumpLabel: string;
 }) {
   const [supply, setSupply] = useState<number>(RATED_SUPPLY);
@@ -73,7 +73,13 @@ export default function PanelSizeTable({
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-500 mt-2">{t.sizeTableDynNote}</p>
+      {/* Basis note follows the selected flow temperature, so it never
+          contradicts the column header (ΔT50 rating vs converted value). */}
+      <p className="text-xs text-gray-500 mt-2">
+        {supply === RATED_SUPPLY
+          ? t.sizeTableNote
+          : t.sizeTableNoteAt.replace("{supply}", String(supply)).replace("{ret}", String(supply - 10))}
+      </p>
     </>
   );
 }

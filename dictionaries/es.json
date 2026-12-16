@@ -112,7 +112,7 @@
     "sizerEntryWatts": "¿Sabe los vatios? Elija directamente",
     "sizerEntryHint": "Introduzca el tamaño de la habitación o los vatios necesarios y obtenga un único tamaño de este modelo.",
     "sizeTableTemp": "Potencia según temperatura de impulsión",
-    "sizeTableDynNote": "Convertido desde EN 442 ΔT50 con el exponente medido, solo como referencia."
+    "sizeTableNoteAt": "Potencia mostrada a {supply}/{ret} °C, convertida desde la potencia nominal EN 442 ΔT50 con el exponente medido (altura de 600 mm ensayada según EN 442; las demás alturas, proporcionales al ensayo de 600 mm), solo como referencia. Longitudes personalizadas bajo pedido."
   },
   "tech": {
     "kicker": "Tecnología",
@@ -362,6 +362,8 @@
     "planShort": "La unidad más potente que cabe en este espacio da unos {q} W, {gap} W menos de los {need} W necesarios. Si una unidad no basta, cuántas unidades y dónde colocarlas lo debe decidir su instalador en obra.",
     "planMaxInSlot": "Medida más grande que cabe en este espacio",
     "sectionsNote": "Ancho del elemento por confirmar; la posición de montaje la debe decidir su instalador en obra.",
+    "sectionsBeyond": "Supera la capacidad de un solo radiador: instale varios radiadores o contacte con ventas",
+    "sectionsBeyondShort": "Se necesitan varios radiadores",
     "rangeNote": "Consulte con nuestro equipo comercial la medida exacta; la posición de montaje la debe decidir su instalador en obra.",
     "quoteCta": "Pedir presupuesto para esta opción",
     "quoteMsg": "Quiero un presupuesto para: {plan} (potencia nominal necesaria ≥ {watts} W)",
