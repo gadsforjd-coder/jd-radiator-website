@@ -334,9 +334,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/25 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5">
+              <div className="absolute bottom-0 left-0 right-0 p-4 lg:p-5">
                 <b className="block text-white/60 mb-1 jd-index">0{i + 1}</b>
-                <span className="text-white jd-card">{m.label}</span>
+                {/* Long single words (mn "хэлбэржүүлэлт") must wrap inside the
+                    half-width mobile card instead of being clipped. */}
+                <span className="block text-white jd-card hyphens-auto [overflow-wrap:anywhere]">{m.label}</span>
               </div>
             </div>
           ))}
