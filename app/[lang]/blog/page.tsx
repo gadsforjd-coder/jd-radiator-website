@@ -42,7 +42,7 @@ export default async function BlogPage({ params }: { params: Promise<{ lang: str
       {/* Hero */}
       <section className="py-24 px-6 lg:px-14 bg-gray-50">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.blog.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight max-w-3xl text-balance">{d.blog.title}</h1>
+        <h1 className="jd-title max-w-3xl text-balance">{d.blog.title}</h1>
         <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">{d.blog.intro}</p>
       </section>
 

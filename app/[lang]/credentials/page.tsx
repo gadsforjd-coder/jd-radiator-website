@@ -117,7 +117,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{c.kicker}</p>
-            <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">{c.title}</h1>
+            <h1 className="jd-title text-balance">{c.title}</h1>
             <p className="text-xl text-gray-500 leading-relaxed mt-7 text-pretty">{c.intro}</p>
             <div className="flex flex-wrap gap-2.5 mt-8">
               {TRUST_BADGES.map((b) => (

@@ -193,7 +193,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
         <div className="max-w-3xl mx-auto">
           <Link href={`/${locale}/blog`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.blog.back}</Link>
           <time dateTime={post.date} className="block text-sm text-gray-400 font-semibold mt-8">{formatPostDate(post.date, locale)}</time>
-          <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight mt-3">{c.title}</h1>
+          <h1 className="jd-title mt-3">{c.title}</h1>
           <div className="mt-10">
             {c.body
               // A body entry may hold a "## heading" plus its section text
