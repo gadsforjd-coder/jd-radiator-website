@@ -41,6 +41,7 @@ const organizationJsonLd = (locale: Locale) => ({
     "@type": "PostalAddress",
     streetAddress: "No.9, Wuwei Road, Economic Development Zone",
     addressLocality: "Ninghe District, Tianjin",
+    postalCode: "301500",
     addressCountry: "CN",
   },
   // Organization has no `geo`; coordinates go on its Place (factory pin on Google Maps).
@@ -50,6 +51,7 @@ const organizationJsonLd = (locale: Locale) => ({
       "@type": "PostalAddress",
       streetAddress: "No.9, Wuwei Road, Economic Development Zone",
       addressLocality: "Ninghe District, Tianjin",
+      postalCode: "301500",
       addressCountry: "CN",
     },
     geo: { "@type": "GeoCoordinates", latitude: 39.3038, longitude: 117.8007 },
