@@ -732,28 +732,6 @@ export function localizeSpecValue(value: string, locale: string): string {
   return value;
 }
 
-/** Formats a heated-area figure: whole м² above 2, one decimal below. */
-function formatArea(a: number): string {
-  return a >= 2 ? String(Math.round(a)) : a.toFixed(1);
-}
-
-/**
- * Heated area (Халаах талбай) derived from the heat-output range at the
- * Mongolian design basis of 150 W/m² (severe-climate sizing convention
- * used by the local market — see Aqua Therm). Keeps the "Per section:"
- * prefix when the source range is per section; localizeSpecValue()
- * translates prefix and units.
- */
-export function heatedAreaFrom(heatRange: string): string | null {
-  const nums = (heatRange.match(/\d+(?:\.\d+)?/g) || []).map(Number);
-  if (nums.length === 0) return null;
-  const min = Math.min(...nums) / 150;
-  const max = Math.max(...nums) / 150;
-  const prefix = /Per section:/.test(heatRange) ? "Per section: " : "";
-  const range = min === max ? formatArea(max) : `${formatArea(min)}–${formatArea(max)}`;
-  return `${prefix}≈ ${range} m²`;
-}
-
 /**
  * Heat-output exponent n per product, from the EN 442 test reports
  * (HEATEST 012-015/2024). Products without an entry use n = 1.3, the
