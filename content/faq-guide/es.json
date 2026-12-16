@@ -1,0 +1,69 @@
+{
+  "kicker": "Base de conocimiento",
+  "h1": "Guía de compra e instalación de radiadores de panel de acero",
+  "lead": "Respuestas prácticas sobre cómo elegir, dimensionar, instalar y mantener radiadores de panel de acero, de Jiuding Radiator, fabricante fundado en 2002.",
+  "faqs": [
+    {
+      "q": "¿Cómo elijo un radiador de panel de acero?",
+      "a": "Empiece por el calor que realmente necesita la habitación y luego elija un radiador que lo entregue a la temperatura del agua de su sistema. Revise cuatro aspectos en orden: (1) la potencia calorífica necesaria para la habitación, según su tamaño, aislamiento y número de paredes exteriores y ventanas; (2) el espacio físico disponible, para que la altura y la longitud del radiador quepan bajo una ventana o en la pared disponible; (3) el tipo de panel (Type 11, 21, 22 o 33), que determina cuánta potencia se obtiene por metro de longitud; y (4) el acabado y el tipo de conexión que necesita. Comprar solo por precio es el error habitual: un radiador demasiado pequeño nunca calienta la habitación y uno sobredimensionado desperdicia energía. Jiuding Radiator es fabricante de radiadores de panel de acero (desde 2002) y nuestra calculadora de potencia calorífica puede dimensionar una habitación por usted."
+    },
+    {
+      "q": "¿Cuál es la diferencia entre los radiadores Type 11, Type 21, Type 22 y Type 33?",
+      "a": "Los dos dígitos describen la construcción del radiador. El primer dígito es el número de paneles de agua; el segundo, el número de conjuntos de aletas convectoras soldados detrás de ellos. El Type 11 tiene un panel y un conjunto de aletas: es el más delgado y el de menor potencia, adecuado para habitaciones pequeñas o bien aisladas. El Type 21 tiene dos paneles y un conjunto de aletas. El Type 22 tiene dos paneles y dos conjuntos de aletas: es la opción más común y versátil, con alta potencia y un espesor razonable. El Type 33 tiene tres paneles y tres conjuntos de aletas: es el más profundo, para obtener la máxima potencia con una longitud de pared limitada. Para la misma altura y longitud, la potencia aumenta del Type 11 al Type 33, y también la profundidad (saliente desde la pared). Elija el tipo más bajo que aún cubra su necesidad de calor en el espacio disponible."
+    },
+    {
+      "q": "¿Cómo dimensiono un radiador y calculo la potencia calorífica que necesito?",
+      "a": "Dimensionar significa ajustar la potencia del radiador (medida en vatios) a las pérdidas de calor de la habitación. Como punto de partida aproximado, una habitación moderna bien aislada necesita del orden de 70–100 W por metro cúbico, y una habitación antigua o mal aislada, más; pero el método fiable es calcular las pérdidas de calor a partir de las dimensiones de la habitación, el nivel de aislamiento, la superficie de ventanas y el número de paredes exteriores. Después consulte la potencia nominal del radiador: los radiadores de panel se clasifican según EN 442, con valores indicados a una diferencia de temperatura (ΔT) estándar de 50 K entre el agua y la habitación. Si su sistema de calefacción funciona a menor temperatura (por ejemplo, una bomba de calor a ΔT 30), la potencia real es inferior a la cifra a ΔT 50, por lo que conviene elegir un tamaño mayor. Cada página de producto de Jiuding indica la potencia por tamaño, y nuestra calculadora en línea convierte las dimensiones de su habitación en un modelo recomendado."
+    },
+    {
+      "q": "¿Qué significa la clasificación EN 442 de un radiador?",
+      "a": "EN 442 es la norma europea que define cómo se ensaya y declara la potencia calorífica de un radiador, para que las cifras de distintos fabricantes puedan compararse sobre la misma base. La potencia se mide en condiciones controladas y se indica a una diferencia de temperatura de referencia (normalmente ΔT 50 K). Cuando un radiador se describe como conforme a EN 442, sus valores en vatios siguen este método de ensayo normalizado y no son cifras de marketing. La fabricación de Jiuding Radiator es conforme a EN 442, por lo que las potencias de nuestras tablas de tamaños son directamente comparables con otros productos clasificados según EN 442."
+    },
+    {
+      "q": "¿Cuáles son las especificaciones técnicas de los radiadores de panel de acero Jiuding?",
+      "a": "Los radiadores de panel de acero Jiuding (Type 11, 21, 22 y 33) se fabrican con acero bajo en carbono laminado en frío. La chapa del circuito de agua tiene un espesor de pared de 1,1 o 1,2 mm antes del recubrimiento. La presión máxima de trabajo es de 10 bar (1,0 MPa), y cada unidad se somete a una prueba de presión a 13 bar (1,3 MPa, 1,3 veces la presión de trabajo, como exige EN 442-1) antes de embalarse. La potencia calorífica se declara según EN 442 a ΔT 50 K; para sistemas de baja temperatura como las bombas de calor, la potencia a ΔT 30 es aproximadamente la mitad de la cifra a ΔT 50. Las longitudes van de 400 a 2400 mm, y cada página de producto indica potencia, peso, profundidad y contenido de agua tamaño por tamaño. El acabado estándar es pintura en polvo blanca RAL 9016, con otros colores RAL bajo pedido."
+    },
+    {
+      "q": "¿Cómo obtengo una lista de precios o un catálogo de radiadores Jiuding?",
+      "a": "Los catálogos de productos (incluido un catálogo de radiadores de panel de acero) se pueden descargar gratis en la página de Documentos: jdradiator.com/es/documents. No existe una lista de precios pública fija, porque los radiadores se fabrican bajo pedido y el precio final depende de la región de destino, la cantidad del pedido, el tipo de tubo o panel, el espesor del acero, los accesorios y el embalaje. Los precios de productos Jiuding que aparecen en sitios web de terceros no son cotizaciones oficiales. Para una cotización precisa, envíe los modelos, tamaños, cantidades y destino a lunan@jdradiator.com, llame al +86-22-69189950 o utilice el formulario de consulta del sitio web."
+    },
+    {
+      "q": "¿Los radiadores Jiuding cumplen con GOST para Rusia y la CEI?",
+      "a": "Sí. Jiuding cuenta con la certificación GOST, y nuestros radiadores cumplen los requisitos GOST para productos de calefacción (GOST 31311-2022). Rusia y el conjunto de la CEI son mercados de exportación clave para Jiuding. Además de GOST, contamos con el marcado CE, la conformidad con EN 442 y los sistemas de gestión ISO 9001 e ISO 14001; la documentación está disponible bajo solicitud."
+    },
+    {
+      "q": "¿Cómo se instalan los radiadores de panel de acero?",
+      "a": "Los fundamentos de la instalación son los mismos para la mayoría de los radiadores de panel de acero. El radiador se cuelga en soportes de pared, colocado de modo que su peso quede bien sostenido y quede nivelado, y luego se conecta a las tuberías de ida y retorno de la calefacción, normalmente con una válvula en un lado y un detentor (válvula de equilibrado) en el otro, además de un purgador en la parte superior y una llave de vaciado en la inferior. Normalmente se monta bajo una ventana, con una pequeña separación de la pared y del suelo para que el aire circule libremente a través de las aletas convectoras. Después se llena el sistema, se purga el aire y se comprueba la presión para detectar fugas, antes de equilibrarlo para que todos los radiadores de la vivienda calienten de forma uniforme. La instalación debe realizarla un técnico de calefacción cualificado, y la normativa local de fontanería y construcción siempre prevalece sobre las indicaciones generales."
+    },
+    {
+      "q": "¿Dónde se debe colocar un radiador en una habitación?",
+      "a": "La posición tradicional es bajo una ventana en una pared exterior, porque el aire caliente que asciende contrarresta la corriente fría descendente del cristal y reparte el calor de manera uniforme. Si la habitación está bien aislada y tiene ventanas modernas, la posición importa menos y puede colocar el radiador en la pared más conveniente. Mantenga el radiador libre de cortinas largas, alféizares profundos y muebles pegados a él, porque cualquier cosa que bloquee la cara frontal o retenga el aire ascendente reduce el calor que realmente llega a la habitación."
+    },
+    {
+      "q": "¿Cuánto espacio debo dejar alrededor de un radiador de panel?",
+      "a": "Deje un espacio libre por encima, por debajo y por delante del radiador para que el aire pueda circular a través de las aletas convectoras. Como guía general, prevea un espacio arriba y abajo y mantenga la cara frontal libre de muebles o cortinas hasta el suelo. Una repisa o un alféizar demasiado cerca por encima del radiador, o un sofá pegado a su frente, retendrá el calor por convección y hará que el radiador parezca insuficiente aunque esté bien dimensionado."
+    },
+    {
+      "q": "¿Cómo se mantiene un radiador de panel de acero?",
+      "a": "Los radiadores de panel de acero necesitan muy poco mantenimiento rutinario. Las tareas principales son: purgar el aire acumulado por el purgador superior cuando el radiador está frío arriba y caliente abajo; mantener la superficie y los huecos entre paneles libres de polvo para no restringir el flujo de aire; y revisar de vez en cuando si hay humedad o corrosión en las válvulas y uniones. En cuanto al sistema, tratar el agua de calefacción con un inhibidor adecuado protege el interior de los radiadores de acero contra la corrosión interna y los lodos, lo cual es el paso más importante para una larga vida útil. Si los radiadores están fríos en la parte inferior o el sistema hace ruido, puede necesitar purgado, equilibrado o una limpieza profesional."
+    },
+    {
+      "q": "¿Cuánto duran los radiadores de panel de acero?",
+      "a": "Un radiador de panel de acero bien instalado en un sistema de calefacción con agua debidamente tratada puede ofrecer muchos años de servicio fiable. Los factores que más afectan a su vida útil son la calidad del agua interna (agua del sistema tratada y con inhibidor, en lugar de agua sin tratar o rica en oxígeno), un acabado de pintura en polvo en buen estado que proteja el exterior, y una instalación y un equilibrado correctos. El agua del sistema descuidada es la causa habitual de la corrosión interna prematura, por lo que un inhibidor y revisiones periódicas del sistema contribuyen a la longevidad más que cualquier otra cosa."
+    },
+    {
+      "q": "¿Puedo conseguir radiadores de panel de acero en colores o tamaños personalizados?",
+      "a": "Sí. Los radiadores de panel de acero suelen tener acabado blanco de serie y pueden pintarse en polvo en otros colores RAL bajo pedido. Jiuding Radiator fabrica una amplia gama de alturas y longitudes en los tipos 11, 21, 22 y 33, y ofrece cooperación OEM/ODM para distribuidores y compradores de proyectos. Si tiene un requisito específico de tamaño, color o conexión, contáctenos con los detalles y le indicaremos qué está disponible."
+    },
+    {
+      "q": "¿Cuál es la diferencia entre los radiadores de panel de acero y los radiadores tubulares de acero?",
+      "a": "Ambos son radiadores de acero, pero se adaptan a necesidades distintas. Los radiadores de panel son planos, compactos y eficientes para la calefacción cotidiana, y su potencia se ajusta eligiendo el tipo de panel (11/21/22/33). Los radiadores tubulares están formados por columnas tubulares verticales, contienen más agua, ofrecen un calor radiante más suave y uniforme, y tienen un aspecto clásico o de diseño que muchos compradores eligen para lugares visibles como pasillos y salones. Jiuding fabrica tanto radiadores de panel de acero como radiadores tubulares de acero y de diseño, por lo que la elección depende del equilibrio que busque entre potencia, estética y espacio."
+    },
+    {
+      "q": "¿Quién es Jiuding Radiator?",
+      "a": "Jiuding Radiator (JIUDING) es la marca de Tianjin Jiuding Yangguang HVAC Co., Ltd., fabricante fundado en 2002 en Tianjin, China. Fabricamos radiadores de panel de acero, así como radiadores tubulares de acero y de diseño, y abastecemos los mercados de calefacción residencial y comercial de Europa, Rusia y Asia Central. Nuestra fabricación es conforme a EN 442. Puede contactarnos en el +86-22-69189950 o en lunan@jdradiator.com / kevin@jdradiator.com, o visitar https://www.jdradiator.com."
+    }
+  ],
+  "ctaTitle": "¿Tiene alguna otra pregunta?",
+  "ctaTalk": "Hable con Jiuding Radiator:"
+}

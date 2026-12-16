@@ -205,7 +205,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
         <p className="text-gray-600 text-lg max-w-3xl mb-12">{c.ukcaIntro}</p>
         <div className="grid md:grid-cols-2 gap-8">
           <div className="border border-gray-200 bg-white p-8 rounded-lg">
-            <span className="text-[var(--jd-red)] font-extrabold text-sm uppercase tracking-[0.2em] block mb-3">Russia &amp; Central Asia</span>
+            <span className="text-[var(--jd-red)] font-extrabold text-sm uppercase tracking-[0.2em] block mb-3">{c.ukcaRegionLabel}</span>
             <p className="text-gray-600 text-lg">{c.ukcaReport1}</p>
           </div>
           <div className="border border-gray-200 bg-white p-8 rounded-lg">

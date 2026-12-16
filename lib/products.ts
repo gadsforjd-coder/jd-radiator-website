@@ -571,6 +571,12 @@ export const PANEL_WALL_THICKNESS = "1.1 / 1.2 mm";
  */
 const specPhrases: Record<string, Record<string, string>> = {
   zh: {
+    "2-Column": "2柱",
+    "3-Column": "3柱",
+    "4-Column": "4柱",
+    "Curved tube": "弯管",
+    "Straight tube": "直管",
+    "Φ35 + special": "Φ35 + 异形管",
     "Type 11 (single panel, single convector)": "11型（单面板单对流片）",
     "Type 21 (double panel, single convector)": "21型（双面板单对流片）",
     "Type 22 (double panel, double convector)": "22型（双面板双对流片）",
@@ -591,6 +597,12 @@ const specPhrases: Record<string, Record<string, string>> = {
     "Powder coated": "静电粉末喷涂",
   },
   ru: {
+    "2-Column": "2-трубчатый",
+    "3-Column": "3-трубчатый",
+    "4-Column": "4-трубчатый",
+    "Curved tube": "Изогнутая труба",
+    "Straight tube": "Прямая труба",
+    "Φ35 + special": "Φ35 + фигурная труба",
     "Type 11 (single panel, single convector)": "Тип 11 (одна панель, один конвектор)",
     "Type 21 (double panel, single convector)": "Тип 21 (две панели, один конвектор)",
     "Type 22 (double panel, double convector)": "Тип 22 (две панели, два конвектора)",
@@ -611,6 +623,12 @@ const specPhrases: Record<string, Record<string, string>> = {
     "Powder coated": "Порошковая окраска",
   },
   mn: {
+    "2-Column": "2 баганат",
+    "3-Column": "3 баганат",
+    "4-Column": "4 баганат",
+    "Curved tube": "Муруй хоолой",
+    "Straight tube": "Шулуун хоолой",
+    "Φ35 + special": "Φ35 + тусгай хэлбэрийн хоолой",
     "Type 11 (single panel, single convector)": "Төрөл 11 (нэг хавтан, нэг конвектор)",
     "Type 21 (double panel, single convector)": "Төрөл 21 (хоёр хавтан, нэг конвектор)",
     "Type 22 (double panel, double convector)": "Төрөл 22 (хоёр хавтан, хоёр конвектор)",
@@ -631,6 +649,12 @@ const specPhrases: Record<string, Record<string, string>> = {
     "Powder coated": "Нунтаг будгаар бүрсэн",
   },
   es: {
+    "2-Column": "2 columnas",
+    "3-Column": "3 columnas",
+    "4-Column": "4 columnas",
+    "Curved tube": "Tubo curvo",
+    "Straight tube": "Tubo recto",
+    "Φ35 + special": "Φ35 + tubo especial",
     "Type 11 (single panel, single convector)": "Tipo 11 (un panel, un convector)",
     "Type 21 (double panel, single convector)": "Tipo 21 (dos paneles, un convector)",
     "Type 22 (double panel, double convector)": "Tipo 22 (dos paneles, dos convectores)",
