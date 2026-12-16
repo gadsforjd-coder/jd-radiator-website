@@ -39,7 +39,7 @@ export default function SizerEntry({
           onClick={(e) => open("room", e)}
           data-umami-event="sizer_entry"
           data-umami-event-src={src}
-          className="inline-flex h-12 items-center gap-2 px-5 bg-white border border-gray-300 text-[#1E293B] font-extrabold rounded hover:border-[var(--jd-red)] hover:text-[var(--jd-red)] transition-colors"
+          className="inline-flex min-h-12 items-center gap-2 px-5 bg-white border border-gray-300 text-[#1E293B] jd-action rounded hover:border-[var(--jd-red)] hover:text-[var(--jd-red)] transition-colors"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="w-5 h-5 shrink-0 text-[var(--jd-red)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z" />
@@ -52,12 +52,12 @@ export default function SizerEntry({
           onClick={(e) => open("watts", e)}
           data-umami-event="sizer_entry"
           data-umami-event-src={`${src}_watts`}
-          className="inline-flex min-h-11 items-center text-sm font-bold text-[var(--jd-red)] hover:underline"
+          className="inline-flex min-h-11 items-center jd-meta text-[var(--jd-red)] hover:underline"
         >
           {t.sizerEntryWatts} →
         </a>
       </div>
-      <p className="text-xs text-gray-500 mt-1">{t.sizerEntryHint}</p>
+      <p className="text-gray-500 mt-1 jd-small">{t.sizerEntryHint}</p>
     </div>
   );
 }

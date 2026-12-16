@@ -47,7 +47,7 @@ export default function BrandProtectionBar() {
           bar incl. the 如何识别正品 button in one. */}
       <div className="relative z-30 flex items-stretch bg-[#FEF0E0] border-b-2 border-[var(--jd-red)]">
         <div className="relative flex-1 overflow-hidden" aria-label={MARQUEE_TEXT}>
-          <div className="animate-marquee-fast flex items-center gap-16 whitespace-nowrap py-2.5 text-[13px] sm:text-sm font-semibold text-[#1E293B] leading-snug w-max">
+          <div className="animate-marquee-fast flex items-center gap-16 whitespace-nowrap py-2.5 text-[#1E293B] jd-small w-max">
             {[0, 1].map((i) => (
               <span key={i} aria-hidden={i === 1} className="flex items-center gap-16">
                 <span>
@@ -67,7 +67,7 @@ export default function BrandProtectionBar() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="shrink-0 flex items-center gap-1.5 bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs sm:text-sm px-3 sm:px-5 cursor-pointer transition-colors"
+          className="shrink-0 flex items-center gap-1.5 bg-[#15803D] hover:bg-[#166534] text-white jd-meta px-3 sm:px-5 cursor-pointer transition-colors"
           aria-haspopup="dialog"
         >
           <svg

@@ -170,7 +170,7 @@ export default async function LangLayout({
               <span className="block text-[var(--jd-orange)] text-[11px] tracking-[0.35em] mt-0.5 whitespace-nowrap">RADIATOR</span>
             </div>
           </Link>
-          <nav className={wideNav ? "hidden 2xl:flex gap-4 font-semibold text-sm text-[#1E293B]/75" : "hidden lg:flex gap-5 xl:gap-7 font-semibold text-sm xl:text-base text-[#1E293B]/75"}>
+          <nav className={wideNav ? "hidden 2xl:flex gap-4 text-[#1E293B]/75 jd-nav" : "hidden lg:flex gap-5 xl:gap-7 text-[#1E293B]/75 jd-nav"}>
             <div className="relative group">
               <Link href={`/${locale}/products`} className="whitespace-nowrap hover:text-[var(--jd-red)] transition-colors inline-flex items-center gap-1">
                 {d.nav.products}
@@ -181,7 +181,7 @@ export default async function LangLayout({
               <div className="absolute left-0 top-full pt-3 w-56 invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-y-0 transition-all duration-150">
                 <div className="bg-white rounded-lg shadow-xl border border-[#F1E7DC] py-2">
                   {PRODUCT_CATS.map((cat) => (
-                    <Link key={cat} href={`/${locale}/products#${cat}`} className="block px-4 py-2.5 text-sm text-[#1E293B]/80 hover:text-[var(--jd-red)] hover:bg-[#FFF7ED] transition-colors">
+                    <Link key={cat} href={`/${locale}/products#${cat}`} className="block px-4 py-2.5 text-[#1E293B]/80 jd-nav hover:text-[var(--jd-red)] hover:bg-[#FFF7ED] transition-colors">
                       {(categoryLabels[locale] ?? categoryLabels.en)[cat]}
                     </Link>
                   ))}
@@ -199,14 +199,14 @@ export default async function LangLayout({
               href={`/${locale}/calculator`}
               aria-label={d.nav.calculator}
               title={d.nav.calculator}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--jd-red)] text-white font-semibold whitespace-nowrap hover:bg-orange-700 transition-colors shadow-[0_2px_10px_rgba(234,88,12,0.35)]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--jd-red)] text-white whitespace-nowrap hover:bg-orange-700 transition-colors shadow-[0_2px_10px_rgba(234,88,12,0.35)]"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
                 <rect x="5" y="3" width="14" height="18" rx="2" />
                 <path d="M8 7h8" />
                 <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01" />
               </svg>
-              <span className="hidden xl:inline text-sm">{d.nav.calculator}</span>
+              <span className="hidden xl:inline jd-meta">{d.nav.calculator}</span>
             </Link>
           </nav>
           <div className="flex items-center gap-2.5 shrink-0">
@@ -233,33 +233,33 @@ export default async function LangLayout({
         <footer className="bg-[#1C1310] text-gray-300 pt-18 pb-7 px-[4vw]">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-14 items-start">
             <div>
-              <h3 className="text-white font-black text-lg mb-6">{d.footer.support}</h3>
-              <Link href={`/${locale}/contact`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.quote}</Link>
-              <Link href={`/${locale}/products`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.productCenter}</Link>
-              <Link href={`/${locale}/calculator`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.thermalTech}</Link>
-              <Link href={`/${locale}/documents`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.mfg}</Link>
-              <Link href={`/${locale}/collaborate`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.nav.collaborate}</Link>
+              <h3 className="text-white mb-6 jd-card">{d.footer.support}</h3>
+              <Link href={`/${locale}/contact`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.quote}</Link>
+              <Link href={`/${locale}/products`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.productCenter}</Link>
+              <Link href={`/${locale}/calculator`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.thermalTech}</Link>
+              <Link href={`/${locale}/documents`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.mfg}</Link>
+              <Link href={`/${locale}/collaborate`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.nav.collaborate}</Link>
             </div>
             <div>
-              <h3 className="text-white font-black text-lg mb-6">{d.footer.aboutJiuding}</h3>
-              <Link href={`/${locale}/about`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.factory}</Link>
-              <Link href={`/${locale}/cases`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.projects}</Link>
-              <Link href={`/${locale}/credentials`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.nav.credentials}</Link>
-              <Link href={`/${locale}/trademarks`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.trademarks}</Link>
-              <Link href={`/${locale}/privacy`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{privacyText(locale).label}</Link>
-              <Link href={`/${locale}/contact`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.contactUs}</Link>
-              <Link href={`/${locale}/products`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.oemOrders}</Link>
+              <h3 className="text-white mb-6 jd-card">{d.footer.aboutJiuding}</h3>
+              <Link href={`/${locale}/about`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.factory}</Link>
+              <Link href={`/${locale}/cases`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.projects}</Link>
+              <Link href={`/${locale}/credentials`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.nav.credentials}</Link>
+              <Link href={`/${locale}/trademarks`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.trademarks}</Link>
+              <Link href={`/${locale}/privacy`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{privacyText(locale).label}</Link>
+              <Link href={`/${locale}/contact`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.contactUs}</Link>
+              <Link href={`/${locale}/products`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.oemOrders}</Link>
             </div>
             <div>
-              <h3 className="text-white font-black text-lg mb-6">{d.footer.productsTitle}</h3>
-              <Link href={`/${locale}/products/jd25y`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.designerRad}</Link>
-              <Link href={`/${locale}/products/jdgz2`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.steelColumn}</Link>
-              <Link href={`/${locale}/products/jd-22k`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.steelPlate}</Link>
-              <Link href={`/${locale}/products/jd30slf`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.electricTowel}</Link>
-              <Link href={`/${locale}/products/jdwy-c`} className="block mb-4 text-white/55 hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.bathroomRad}</Link>
+              <h3 className="text-white mb-6 jd-card">{d.footer.productsTitle}</h3>
+              <Link href={`/${locale}/products/jd25y`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.designerRad}</Link>
+              <Link href={`/${locale}/products/jdgz2`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.steelColumn}</Link>
+              <Link href={`/${locale}/products/jd-22k`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.steelPlate}</Link>
+              <Link href={`/${locale}/products/jd30slf`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.electricTowel}</Link>
+              <Link href={`/${locale}/products/jdwy-c`} className="block mb-4 text-white/55 jd-body hover:text-[var(--jd-orange)] hover:translate-x-1 transition-all">{d.footer.bathroomRad}</Link>
             </div>
             <div>
-              <h3 className="text-white font-black text-lg mb-6">{d.footer.follow}</h3>
+              <h3 className="text-white mb-6 jd-card">{d.footer.follow}</h3>
               <div className="flex gap-4">
                 <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="w-[42px] h-[42px] border border-white/25 bg-white/10 text-white rounded-full inline-grid place-items-center hover:bg-[var(--jd-orange)] hover:border-[var(--jd-orange)] hover:text-white hover:-translate-y-1 transition-all" aria-label="LinkedIn">
                   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.32 8.03h4.36V23H.32V8.03zM8.1 8.03h4.18v2.04h.06c.58-1.1 2-2.26 4.12-2.26 4.4 0 5.22 2.9 5.22 6.67V23h-4.36v-7.56c0-1.8-.03-4.12-2.51-4.12-2.52 0-2.91 1.97-2.91 4V23H8.1V8.03z"/></svg>
@@ -274,12 +274,12 @@ export default async function LangLayout({
               </div>
             </div>
           </div>
-          <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 text-sm flex-col sm:flex-row">
+          <div className="flex justify-between gap-6 text-white/45 border-t border-white/10 mt-14 pt-6 jd-small flex-col sm:flex-row">
             <span>{d.footer.copyright.replace("{year}", String(new Date().getFullYear()))}</span>
             <span>{d.footer.social}</span>
           </div>
           {/* ICP 备案（所有语言照抄不翻译）。公安备案号下来后在此 div 内追加「津公网安备 xxx号」+ 图标 */}
-          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-center text-white/45 text-sm mt-4">
+          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-center text-white/45 jd-small mt-4">
             <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow" className="hover:text-[var(--jd-orange)] transition-colors break-all">津ICP备11001027号-5</a>
           </div>
         </footer>

@@ -41,9 +41,9 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   return (
     <div className="py-24 px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
-        <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.contact.kicker}</p>
-        <h1 className="text-4xl lg:text-6xl font-bold leading-tight tracking-tight text-balance">{d.contact.title}</h1>
-        <p className="text-xl text-gray-500 leading-relaxed mt-7 text-pretty">{d.contact.lead}</p>
+        <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.contact.kicker}</p>
+        <h1 className="jd-title">{d.contact.title}</h1>
+        <p className="text-gray-500 mt-7 jd-lead">{d.contact.lead}</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-12">
@@ -66,7 +66,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
           />
 
           <div className="relative z-10">
-            <h3 className="text-2xl font-bold mb-6">Jiuding Radiator</h3>
+            <h3 className="mb-6 jd-card">Jiuding Radiator</h3>
 
             {/* Sales team — single source of truth, shared with the floating
                 ContactWidget (SALES + WeChatRow). Per-visitor rotation: only the
@@ -74,7 +74,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
                 useAssignedSales), matching the widget/footer.
                 kevin@ is intentionally NOT shown here (Kathy 2026-11-30); the
                 backend still emails kevin@ unchanged. */}
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/70 mb-3">
+            <p className="jd-kicker uppercase text-white/70 mb-3">
               {d.contactWidget.emailLabel}
             </p>
             <SalesContacts t={d.contactWidget} locale={locale} />
@@ -87,7 +87,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
                 event="tel_copy"
                 who="office"
                 src="contact_page"
-                className="ml-2 align-middle rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
+                className="ml-2 align-middle rounded-md border border-white/30 bg-white/15 px-2 py-0.5 jd-meta text-white hover:bg-white/25 transition-colors"
               />
             </p>
             <p><strong className="text-white">{d.contact.addressLabel}</strong> {d.contactWidget.address}{locale === "zh" || locale === "en" ? null : <span className="opacity-80"> (No. 9 Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China)</span>}</p>

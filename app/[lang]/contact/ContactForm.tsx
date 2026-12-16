@@ -76,7 +76,7 @@ function fmtSize(bytes: number) {
 }
 
 // Visible field label (audit B12).
-const labelCls = "block text-sm font-semibold text-gray-700 mb-1.5";
+const labelCls = "block jd-meta text-gray-700 mb-1.5";
 
 export function ContactForm({
   t,
@@ -433,7 +433,7 @@ export function ContactForm({
     return (
       <div className="bg-gray-50 p-8 lg:p-12 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
-          <p role="status" className="text-lg font-semibold text-[var(--jd-dark)]">{t.formSuccess}</p>
+          <p role="status" className="text-[var(--jd-dark)] jd-card">{t.formSuccess}</p>
           {hint && <p className="text-sm text-gray-600 mt-3">{hint}</p>}
           {attachPending && (
             <p role="status" className="text-sm text-gray-600 mt-3">
@@ -501,13 +501,13 @@ export function ContactForm({
       <div className="grid grid-cols-2 gap-5 mb-5 items-end">
         <div>
           <label htmlFor={`${fid}-name`} className={labelCls}>{t.formName}</label>
-          <input id={`${fid}-name`} name="name" required autoComplete="name" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+          <input id={`${fid}-name`} name="name" required autoComplete="name" className="ym-disable-keys p-3 border border-gray-300 rounded w-full jd-input" />
         </div>
         {/* Email is no longer hard-required on its own — email OR phone suffices
             (validated in onSubmit). */}
         <div>
           <label htmlFor={`${fid}-email`} className={labelCls}>{t.formEmail}</label>
-          <input id={`${fid}-email`} name="email" type="email" autoComplete="email" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+          <input id={`${fid}-email`} name="email" type="email" autoComplete="email" className="ym-disable-keys p-3 border border-gray-300 rounded w-full jd-input" />
         </div>
       </div>
 
@@ -527,7 +527,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor={`${fid}-region`} className={labelCls}>{t.formRegion}</label>
-          <input id={`${fid}-region`} name="region" defaultValue="" className="ym-disable-keys p-3 border border-gray-300 rounded w-full h-[50px]" />
+          <input id={`${fid}-region`} name="region" defaultValue="" className="ym-disable-keys p-3 border border-gray-300 rounded w-full h-[50px] jd-input" />
         </div>
       </div>
 
@@ -552,15 +552,15 @@ export function ContactForm({
             />
           </div>
           {/* flex-1 min-w-0 so the number input takes the remaining width. */}
-          <input id={`${fid}-phone`} name="phone" type="tel" autoComplete="tel-national" className="ym-disable-keys flex-1 min-w-0 p-3 border border-gray-300 rounded" />
+          <input id={`${fid}-phone`} name="phone" type="tel" autoComplete="tel-national" className="ym-disable-keys flex-1 min-w-0 p-3 border border-gray-300 rounded jd-input" />
         </div>
         </div>
         <div>
           <label htmlFor={`${fid}-company`} className={labelCls}>{t.formCompany}</label>
-          <input id={`${fid}-company`} name="company" autoComplete="organization" className="ym-disable-keys p-3 border border-gray-300 rounded w-full" />
+          <input id={`${fid}-company`} name="company" autoComplete="organization" className="ym-disable-keys p-3 border border-gray-300 rounded w-full jd-input" />
         </div>
       </div>
-      {dialError && <p id={`${fid}-dial-err`} role="alert" className="text-red-600 text-xs -mt-3 mb-4">{t.formDialRequired}</p>}
+      {dialError && <p id={`${fid}-dial-err`} role="alert" className="text-red-600 jd-small -mt-3 mb-4">{t.formDialRequired}</p>}
 
       {/* Postal / ZIP (optional, IP-prefilled, editable) */}
       <label htmlFor={`${fid}-postal`} className={labelCls}>{t.formPostal}</label>
@@ -569,14 +569,14 @@ export function ContactForm({
         name="postal_code"
         autoComplete="postal-code"
         defaultValue={initialPostal}
-        className="ym-disable-keys p-3 border border-gray-300 rounded w-full mb-5"
+        className="ym-disable-keys p-3 border border-gray-300 rounded w-full mb-5 jd-input"
       />
       <label htmlFor={`${fid}-message`} className={labelCls}>{t.formMessageLabel}</label>
-      <textarea id={`${fid}-message`} ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="ym-disable-keys w-full p-3 border border-gray-300 rounded mb-5" />
+      <textarea id={`${fid}-message`} ref={messageRef} name="message" placeholder={t.formMessage} rows={5} className="ym-disable-keys w-full p-3 border border-gray-300 rounded mb-5 jd-input" />
 
       {/* Images */}
       <div className="mb-5">
-        <label htmlFor={`${fid}-images`} className="block text-sm text-gray-500 mb-2">{t.formImage}</label>
+        <label htmlFor={`${fid}-images`} className="block jd-meta text-gray-500 mb-2">{t.formImage}</label>
         {images.length > 0 && <ul className="space-y-2 mb-2">{images.map((f, i) => fileChip(f, () => removeImage(i)))}</ul>}
         {images.length < MAX_IMAGES && (
           <input
@@ -594,7 +594,7 @@ export function ContactForm({
 
       {/* Documents */}
       <div className="mb-5">
-        <label htmlFor={`${fid}-docs`} className="block text-sm text-gray-500 mb-2">{t.formDocs}</label>
+        <label htmlFor={`${fid}-docs`} className="block jd-meta text-gray-500 mb-2">{t.formDocs}</label>
         {docs.length > 0 && <ul className="space-y-2 mb-2">{docs.map((f, i) => fileChip(f, () => removeDoc(i)))}</ul>}
         {docs.length < MAX_DOCS && (
           <input
@@ -609,7 +609,7 @@ export function ContactForm({
       </div>
 
       {rejected.length > 0 && (
-        <p role="alert" className="text-sm text-red-600 -mt-2 mb-5">
+        <p role="alert" className="jd-small text-red-600 -mt-2 mb-5">
           {t.formAttachLimit.replace("{images}", String(MAX_IMAGES)).replace("{docs}", String(MAX_DOCS))} {rejected.join(", ")}
         </p>
       )}
@@ -617,7 +617,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={!mounted || status === "sending" || processing > 0}
-        className="w-full h-12 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
+        className="w-full min-h-12 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
       >
         {status === "sending" ? t.formSending : t.formSubmit}
       </button>
@@ -625,7 +625,7 @@ export function ContactForm({
       <NoJsInquiryHelp mounted={mounted} locale={locale} from="contact" label={t.formNoJsHelp} />
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
-        <p role="alert" className="text-red-600 text-sm mt-3 text-center">
+        <p role="alert" className="text-red-600 jd-small mt-3 text-center">
           {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
@@ -638,8 +638,8 @@ export function ContactForm({
           ))}
         </p>
       )}
-      {status === "toolarge" && <p role="alert" className="text-red-600 text-sm mt-3 text-center">{t.formTooLarge}</p>}
-      {status === "nocontact" && <p role="alert" className="text-red-600 text-sm mt-3 text-center">{t.formNoContact}</p>}
+      {status === "toolarge" && <p role="alert" className="text-red-600 jd-small mt-3 text-center">{t.formTooLarge}</p>}
+      {status === "nocontact" && <p role="alert" className="text-red-600 jd-small mt-3 text-center">{t.formNoContact}</p>}
     </form>
   );
 }

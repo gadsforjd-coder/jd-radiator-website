@@ -27,7 +27,7 @@ export default function PanelSizeTable({
   const td = "py-2 px-3 text-gray-600";
   return (
     <>
-      <label className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-sm">
+      <label className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 jd-meta">
         <span className="font-semibold text-gray-700">{t.sizeTableTemp}</span>
         <select
           value={String(supply)}
@@ -43,7 +43,7 @@ export default function PanelSizeTable({
         </select>
       </label>
       <div className="max-h-[420px] overflow-auto border border-gray-100 rounded">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left jd-small tabular-nums">
           <thead className="sticky top-0 bg-gray-50">
             <tr>
               <th className={th}>{t.height} ({u.mm})</th>
@@ -73,7 +73,7 @@ export default function PanelSizeTable({
       </div>
       {/* Basis note follows the selected flow temperature, so it never
           contradicts the column header (ΔT50 rating vs converted value). */}
-      <p className="text-xs text-gray-500 mt-2">
+      <p className="text-gray-500 mt-2 jd-small">
         {supply === RATED_SUPPLY
           ? t.sizeTableNote
           : t.sizeTableNoteAt.replace("{supply}", String(supply)).replace("{ret}", String(supply - 10))}

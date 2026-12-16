@@ -78,7 +78,7 @@ export function MobileNav({ locale, nav, wide = false }: { locale: Locale; nav: 
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="py-3.5 border-b border-[#F1E7DC] last:border-b-0 font-semibold text-base text-[#1E293B]/80 hover:text-[var(--jd-red)] transition-colors"
+                className="py-3.5 border-b border-[#F1E7DC] last:border-b-0 text-[#1E293B]/80 jd-nav hover:text-[var(--jd-red)] transition-colors"
               >
                 {l.label}
               </Link>

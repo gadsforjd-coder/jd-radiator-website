@@ -23,7 +23,7 @@ export default function TrademarkTicker({ locale, text }: { locale: Locale; text
       aria-label={text}
       className="relative z-30 block overflow-hidden bg-[#1E293B] hover:bg-[#2A3A52] transition-colors border-b border-white/10"
     >
-      <div className="animate-marquee-fast flex items-center gap-16 whitespace-nowrap py-2 w-max text-[12px] sm:text-[13px] font-semibold text-white/90 leading-snug">
+      <div className="animate-marquee-fast flex items-center gap-16 whitespace-nowrap py-2 w-max text-white/90 jd-small">
         {[0, 1].map((i) => (
           <span key={i} aria-hidden={i === 1} className="flex items-center gap-16">
             <span>

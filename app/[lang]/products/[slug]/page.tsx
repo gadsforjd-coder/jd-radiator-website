@@ -258,7 +258,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <ProductJsonLd product={product} lang={locale} />
     <BreadcrumbJsonLd lang={locale} model={product.model} slug={product.slug} homeName={d.nav.home} productsName={d.nav.products} />
     <div className="pt-6 pb-24 lg:pt-24 px-6 lg:px-14">
-      <Link href={`/${locale}/products`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.products.backToProducts}</Link>
+      <Link href={`/${locale}/products`} className="text-[var(--jd-red)] jd-meta hover:underline">{d.products.backToProducts}</Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
         {images.length > 0 ? (
@@ -273,14 +273,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
         <div>
-          <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-1">{labels[product.category]}</p>
-          <h1 className="text-3xl lg:text-5xl font-bold tracking-tight mb-2">{product.model}</h1>
-          <p className="text-gray-500 text-lg mb-8">{getLocalizedSubtitle(product.slug, locale)}</p>
+          <p className="text-[var(--jd-red)] uppercase mb-1 jd-kicker">{labels[product.category]}</p>
+          <h1 className="mb-2 jd-title">{product.model}</h1>
+          <p className="text-gray-500 mb-8 jd-lead">{getLocalizedSubtitle(product.slug, locale)}</p>
 
           {/* RU market: technical parameters first — key spec table near the top */}
           {locale === "ru" && keySpecRows.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.keySpecs}</h2>
+              <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.keySpecs}</h2>
               <table className="w-full text-left">
                 <tbody>
                   {keySpecRows.map((row) => (
@@ -296,12 +296,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           {/* Market-specific trust block (MN: market presence; ES: compliance/design/ESG; RU: durability) */}
           <div className={`border-l-4 border-[var(--jd-red)] bg-gray-50 px-5 py-4 rounded-r ${locale === "ru" ? "mb-8" : "mb-8 -mt-2"}`}>
-            <p className="font-bold text-gray-900 mb-1">{d.products.marketTitle}</p>
+            <p className="text-gray-900 mb-1 jd-card">{d.products.marketTitle}</p>
             {/* Factory-data models hold no EN 442 report: drop the line claiming it. */}
             {!(fd && /EN ?442/.test(d.products.marketLine1)) && (
-              <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine1}</p>
+              <p className="text-gray-600 jd-body">{d.products.marketLine1}</p>
             )}
-            <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine2}</p>
+            <p className="text-gray-600 jd-body">{d.products.marketLine2}</p>
           </div>
 
           {/* Calculator P1: first-screen sizing entry → opens the sizer below */}
@@ -324,11 +324,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           {description && (
             <div className="mb-8">
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line">{description}</p>
+              <p className="text-gray-600 whitespace-pre-line jd-body">{description}</p>
             </div>
           )}
 
-          <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.specifications}</h2>
+          <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.specifications}</h2>
           <table className="w-full text-left">
             <tbody>
               {specRows.map((row) => (
@@ -343,9 +343,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {/* Full per-size spec table (panel radiators with factory data) */}
           {panelSizes.length > 0 && (
             <div className="mt-8">
-              <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.sizeTableTitle}</h2>
+              <h2 className="mb-4 border-b pb-2 jd-subhead">{d.products.sizeTableTitle}</h2>
               <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
-              <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
+              <p className="text-gray-400 mt-2 jd-small">{d.products.waterContentNote}</p>
             </div>
           )}
 
@@ -354,16 +354,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {extras && (
             <div className="mt-8 space-y-8">
               <div>
-                <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.applicationsTitle}</h2>
-                <p className="text-gray-600 leading-relaxed"><InlineLinks text={extras.applications} /></p>
+                <h2 className="mb-4 border-b pb-2 jd-subhead">{extras.applicationsTitle}</h2>
+                <p className="text-gray-600 jd-body"><InlineLinks text={extras.applications} /></p>
               </div>
               <div>
-                <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.wholesaleTitle}</h2>
-                <p className="text-gray-600 leading-relaxed"><InlineLinks text={extras.wholesale} /></p>
+                <h2 className="mb-4 border-b pb-2 jd-subhead">{extras.wholesaleTitle}</h2>
+                <p className="text-gray-600 jd-body"><InlineLinks text={extras.wholesale} /></p>
               </div>
               {extras.related.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold mb-4 border-b pb-2">{extras.relatedTitle}</h2>
+                  <h2 className="mb-4 border-b pb-2 jd-subhead">{extras.relatedTitle}</h2>
                   <ul className="grid sm:grid-cols-2 gap-3">
                     {extras.related.map((r) => (
                       <li key={r.slug}>
@@ -382,7 +382,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {/* Downloads: catalog + passport/manual matching this model (certificates are on request only) */}
           {productDocs.length > 0 && (
             <div className="mt-8">
-              <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.documents.blockTitle}</h2>
+              <h2 className="mb-4 border-b pb-2 jd-subhead">{d.documents.blockTitle}</h2>
               <ul className="space-y-3">
                 {productDocs.map((doc) => (
                   <li key={doc.id}>
@@ -397,7 +397,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
 
           <div className="flex gap-4 mt-8 flex-wrap items-start">
-            <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="product" className="inline-flex h-12 items-center px-6 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors">{d.products.inquiry}</Link>
+            <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="product" className="inline-flex min-h-12 items-center px-6 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors">{d.products.inquiry}</Link>
             <ProductSizer
               slug={slug}
               model={product.model}

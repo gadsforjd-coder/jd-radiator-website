@@ -63,7 +63,7 @@ export function LangSwitcher({ current, label = "Language" }: { current: Locale;
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`${label}: ${labels[current]}`}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold border border-[var(--jd-red)] text-[var(--jd-red)] hover:bg-[var(--jd-red)]/5 transition-colors"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-full jd-meta border border-[var(--jd-red)] text-[var(--jd-red)] hover:bg-[var(--jd-red)]/5 transition-colors"
       >
         <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current opacity-70" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
         {current.toUpperCase()}
@@ -83,14 +83,14 @@ export function LangSwitcher({ current, label = "Language" }: { current: Locale;
                 lang={l}
                 aria-current={l === current ? "true" : undefined}
                 onClick={(e) => onPick(e, l)}
-                className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors flex items-center justify-between ${
+                className={`w-full text-left px-4 py-2.5 jd-meta transition-colors flex items-center justify-between ${
                   l === current
                     ? "bg-[var(--jd-red)]/5 text-[var(--jd-red)]"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 <span>{labels[l]}</span>
-                <span className="text-xs text-gray-400 font-bold">{l.toUpperCase()}</span>
+                <span className="text-gray-400 jd-small">{l.toUpperCase()}</span>
               </a>
             </li>
           ))}

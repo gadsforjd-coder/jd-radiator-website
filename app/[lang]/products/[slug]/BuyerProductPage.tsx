@@ -38,7 +38,7 @@ function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
 }
 
-const h2Class = "text-xl font-bold mb-4 border-b pb-2";
+const h2Class = "mb-4 border-b pb-2 jd-subhead";
 
 export default function BuyerProductPage({
   product,
@@ -97,7 +97,7 @@ export default function BuyerProductPage({
       <JsonLd data={productLd} />
       <JsonLd data={faqLd} />
       <div className="pt-6 pb-24 lg:pt-24 px-6 lg:px-14">
-        <Link href={`/${locale}/products`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.products.backToProducts}</Link>
+        <Link href={`/${locale}/products`} className="text-[var(--jd-red)] jd-meta hover:underline">{d.products.backToProducts}</Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
           {images.length > 0 ? (
@@ -112,15 +112,15 @@ export default function BuyerProductPage({
           <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
           <div>
-            <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-1">{categoryLabel}</p>
-            <h1 className="text-3xl lg:text-4xl font-bold tracking-tight mb-2">{bp.h1}</h1>
-            <p className="text-gray-500 text-lg mb-8">{bp.tagline}</p>
+            <p className="text-[var(--jd-red)] uppercase mb-1 jd-kicker">{categoryLabel}</p>
+            <h1 className="mb-2 jd-title">{bp.h1}</h1>
+            <p className="text-gray-500 mb-8 jd-lead">{bp.tagline}</p>
 
             {/* 1. What it is — direct answer first */}
             <section className="mb-8">
               <h2 className={h2Class}>{bp.whatItIs.h2}</h2>
               {bp.whatItIs.paragraphs.map((p, i) => (
-                <p key={i} className="text-gray-600 leading-relaxed mb-3"><InlineLinks text={p} /></p>
+                <p key={i} className="text-gray-600 mb-3 jd-body"><InlineLinks text={p} /></p>
               ))}
             </section>
 
@@ -153,19 +153,19 @@ export default function BuyerProductPage({
                   ))}
                 </tbody>
               </table>
-              {bp.specs.note && <p className="text-xs text-gray-400 mt-2">{bp.specs.note}</p>}
+              {bp.specs.note && <p className="text-gray-400 mt-2 jd-small">{bp.specs.note}</p>}
             </section>
 
             {/* 3. Sizes */}
             <section className="mt-8">
               <h2 className={h2Class}>{bp.sizes.h2}</h2>
               {bp.sizes.paragraphs.map((p, i) => (
-                <p key={i} className="text-gray-600 leading-relaxed mb-3"><InlineLinks text={p} /></p>
+                <p key={i} className="text-gray-600 mb-3 jd-body"><InlineLinks text={p} /></p>
               ))}
               {panelSizes.length > 0 && (
                 <>
                   <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
-                  <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
+                  <p className="text-gray-400 mt-2 jd-small">{d.products.waterContentNote}</p>
                 </>
               )}
             </section>
@@ -182,7 +182,7 @@ export default function BuyerProductPage({
                 ))}
               </ul>
               {bp.certification.paragraphs.map((p, i) => (
-                <p key={i} className="text-gray-600 leading-relaxed"><InlineLinks text={p} /></p>
+                <p key={i} className="text-gray-600 jd-body"><InlineLinks text={p} /></p>
               ))}
             </section>
 
@@ -190,7 +190,7 @@ export default function BuyerProductPage({
             <section className="mt-8">
               <h2 className={h2Class}>{bp.moq.h2}</h2>
               {bp.moq.paragraphs.map((p, i) => (
-                <p key={i} className="text-gray-600 leading-relaxed mb-3"><InlineLinks text={p} /></p>
+                <p key={i} className="text-gray-600 mb-3 jd-body"><InlineLinks text={p} /></p>
               ))}
             </section>
 
@@ -200,8 +200,8 @@ export default function BuyerProductPage({
               <div className="space-y-5">
                 {bp.faq.map((f) => (
                   <div key={f.q}>
-                    <h3 className="font-bold text-gray-900 mb-1">{f.q}</h3>
-                    <p className="text-gray-600 leading-relaxed"><InlineLinks text={f.a} /></p>
+                    <h3 className="text-gray-900 mb-1 jd-card">{f.q}</h3>
+                    <p className="text-gray-600 jd-body"><InlineLinks text={f.a} /></p>
                   </div>
                 ))}
               </div>
@@ -241,7 +241,7 @@ export default function BuyerProductPage({
             )}
 
             <div className="flex gap-4 mt-8 flex-wrap items-start">
-              <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="product" className="inline-flex h-12 items-center px-6 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors">{d.products.inquiry}</Link>
+              <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="product" className="inline-flex min-h-12 items-center px-6 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors">{d.products.inquiry}</Link>
               <ProductSizer
                 slug={product.slug}
                 model={product.model}

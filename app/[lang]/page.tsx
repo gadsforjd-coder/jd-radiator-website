@@ -171,11 +171,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <HeroCarousel slides={slides} />
 
         {/* Stats strip at bottom — light bar, each metric paired with an icon */}
-        <div className="absolute bottom-0 left-0 right-0 z-10">
+        <div className="absolute bottom-0 left-0 right-0 z-10 jd-strip">
           {/* zh-only first-screen company summary for Baidu snippet — exact copy
               from owner 珊 (2026-12-03); rendered before the stats block, zh only. */}
           {locale === "zh" && (
-            <p className="border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl px-5 lg:px-9 py-3 text-[#64748B] text-xs lg:text-sm leading-relaxed">
+            <p className="border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl px-5 lg:px-9 py-3 text-[#64748B] jd-small">
               九鼎散热器由天津市九鼎阳光暖通有限公司生产，2002年成立，专业制造钢制散热器，供应欧洲、俄罗斯及中亚市场，支持OEM/ODM。
             </p>
           )}
@@ -185,14 +185,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               { num: d.stats.markets, label: d.stats.marketsLabel, icon: STAT_ICONS.markets },
               { num: d.stats.oem, label: d.stats.oemLabel, icon: STAT_ICONS.oem },
               { num: d.stats.quality, label: d.stats.qualityLabel, icon: STAT_ICONS.quality },
-            ].map((s) => (
+            ].map((s, i) => (
               <div key={s.num} className="py-3.5 px-3 sm:px-5 lg:py-6 lg:px-9 border-r border-[#F1E7DC] last:border-r-0 flex items-center gap-2 sm:gap-2.5 lg:gap-3.5">
                 <span className="shrink-0 w-9 h-9 lg:w-11 lg:h-11 rounded-xl bg-[var(--jd-red)]/10 text-[var(--jd-red)] flex items-center justify-center">{s.icon}</span>
                 <div className="min-w-0">
-                  {/* Long text values (e.g. ru "Европа / Россия / Центральная Азия") must wrap
-                      inside the half-width mobile cell instead of being clipped. */}
-                  <strong className={`block text-[var(--jd-red)] font-black mb-1 break-words ${s.num.length > 8 ? `${s.num.length > 20 ? "text-sm" : "text-base"} leading-tight lg:text-2xl lg:leading-none` : `${s.num.length > 5 ? "text-xl" : "text-2xl"} sm:text-2xl lg:text-3xl leading-none`}`}>{s.num}</strong>
-                  <span className="block text-[#64748B] text-xs lg:text-sm break-words">{s.label}</span>
+                  {/* Type system v1.0 §4: one semantic size for every value. Only the
+                      markets value (2nd cell) is grouped: each "segment /" is kept
+                      together (no slash at a line start, no word split); the
+                      original spaces between segments are re-emitted. */}
+                  <strong className="block text-[var(--jd-red)] mb-1 jd-value">
+                    {i === 1 ? s.num.split(/(?<=\/) /).map((part, j) => (
+                      <span key={j}>{j > 0 && " "}<span className="jd-unit">{part}</span></span>
+                    )) : s.num}
+                  </strong>
+                  <span className="block text-[#64748B] jd-small">{s.label}</span>
                 </div>
               </div>
             ))}
@@ -207,8 +213,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Products — with numbering, hover glow, featured card */}
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.products.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.products.title}</h2>
+          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.products.kicker}</p>
+          <h2 className="jd-section">{d.products.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -227,21 +233,21 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 <span className="absolute top-4 left-5 text-[var(--jd-red)]/80 font-black text-3xl">{p.num}</span>
               </div>
               <div className="p-6 flex-1">
-                <h3 className="text-xl font-bold mb-2 text-[#1E293B] group-hover:text-[var(--jd-red)] transition-colors">{p.title}</h3>
-                <p className="text-[#64748B] text-sm leading-relaxed">{p.desc}</p>
+                <h3 className="mb-2 text-[#1E293B] group-hover:text-[var(--jd-red)] transition-colors jd-card">{p.title}</h3>
+                <p className="text-[#64748B] jd-body">{p.desc}</p>
               </div>
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--jd-red)] scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
             </Link>
           ))}
         </div>
         <div className="mt-12">
-          <Link href={`/${locale}/products`} className="inline-flex h-14 items-center px-8 bg-[var(--jd-red)] text-white font-extrabold rounded-sm hover:bg-orange-700 transition-all hover:shadow-[0_0_30px_rgba(234,88,12,0.4)]">{d.products.viewAll}</Link>
+          <Link href={`/${locale}/products`} className="inline-flex min-h-14 items-center px-8 bg-[var(--jd-red)] text-white rounded-sm jd-action hover:bg-orange-700 transition-all hover:shadow-[0_0_30px_rgba(234,88,12,0.4)]">{d.products.viewAll}</Link>
         </div>
         <Link
           href={`/${locale}/calculator`}
           className="group mt-8 flex items-center justify-between gap-4 rounded-lg border border-[var(--jd-orange)]/40 bg-[#FFF7ED] px-6 py-5 hover:border-[var(--jd-orange)] hover:shadow-[0_0_24px_rgba(234,88,12,0.15)] transition-all"
         >
-          <span className="inline-flex items-center gap-3 font-bold text-base lg:text-lg text-[#1E293B]">
+          <span className="inline-flex items-center gap-3 text-[#1E293B] jd-meta">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-[var(--jd-red)] shrink-0" aria-hidden="true">
               <rect x="5" y="3" width="14" height="18" rx="2" />
               <path d="M8 7h8" />
@@ -271,8 +277,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Applications — use cases */}
       <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.applications.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.applications.title}</h2>
+          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.applications.kicker}</p>
+          <h2 className="jd-section">{d.applications.title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
@@ -297,8 +303,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </div>
               </div>
               <div className="p-6 flex-1">
-                <h3 className="text-xl font-bold text-[#1E293B] mb-1.5 group-hover:text-[var(--jd-red)] transition-colors">{a.title}</h3>
-                <p className="text-[#64748B] text-sm leading-relaxed">{a.desc}</p>
+                <h3 className="text-[#1E293B] mb-1.5 group-hover:text-[var(--jd-red)] transition-colors jd-card">{a.title}</h3>
+                <p className="text-[#64748B] jd-body">{a.desc}</p>
               </div>
             </Link>
           ))}
@@ -308,8 +314,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Manufacturing — light section with white-framed factory photo cards */}
       <section className="bg-white text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
         <div className="max-w-4xl mb-14">
-          <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.manufacturing.kicker}</p>
-          <h2 className="text-4xl lg:text-6xl font-black leading-tight tracking-tight text-balance">{d.manufacturing.title}</h2>
+          <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.manufacturing.kicker}</p>
+          <h2 className="jd-section">{d.manufacturing.title}</h2>
         </div>
         {/* Each manufacturing step shown with its own photo */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
@@ -330,7 +336,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/85 via-[#0B1220]/25 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
                 <b className="block text-white/60 text-sm font-black mb-1">0{i + 1}</b>
-                <span className="text-white text-lg lg:text-xl font-semibold leading-tight">{m.label}</span>
+                <span className="text-white jd-card">{m.label}</span>
               </div>
             </div>
           ))}
@@ -345,12 +351,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[var(--jd-orange)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10">
           <div className="text-center max-w-5xl mx-auto mb-20">
-            <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.oemSupport.kicker}</p>
+            <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.oemSupport.kicker}</p>
             {/* One line on desktop (lg:whitespace-nowrap); on mobile it wraps but
                 text-balance evens the lines so no single word is orphaned. The
                 md step keeps the longer translations (RU/MN) from overflowing
                 before the nowrap kicks in at lg. */}
-            <h2 className="text-4xl md:text-5xl lg:text-6xl lg:whitespace-nowrap text-balance font-black text-[#1E293B] leading-tight tracking-tight">{d.oemSupport.title}</h2>
+            <h2 className="text-[#1E293B] jd-section">{d.oemSupport.title}</h2>
           </div>
           {/* Horizontal process pipeline */}
           <div className="relative max-w-6xl mx-auto">
@@ -376,7 +382,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* Certifications — scrolling strip of real certificate scans (CE / CPR · EN 442) */}
       <section className="py-12 lg:py-16 bg-[#FFF7ED] border-y border-[#F1E7DC] overflow-hidden">
         <div className="text-center mb-8 px-6">
-          <p className="text-[var(--jd-red)] uppercase tracking-[0.25em] font-extrabold text-xs mb-2">{d.certs.kicker}</p>
+          <p className="text-[var(--jd-red)] uppercase mb-2 jd-kicker">{d.certs.kicker}</p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {["CE", "EN 442", "ISO 9001", "ISO 14001", `13 bar ${d.certs.pressure}`].map((c) => (
               <span key={c} className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-[#F1E7DC] text-[var(--jd-red)] font-black text-xs">{c}</span>
@@ -402,8 +408,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-[var(--jd-red)]/5 rounded-full blur-[160px]" />
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.whyChoose.kicker}</p>
-            <h2 className="text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance lg:whitespace-nowrap">{d.whyChoose.title}</h2>
+            <p className="text-[var(--jd-red)] uppercase mb-5 jd-kicker">{d.whyChoose.kicker}</p>
+            <h2 className="text-[#1E293B] jd-section">{d.whyChoose.title}</h2>
           </div>
           <WhyChooseList
             items={[
@@ -435,7 +441,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           location="home". scroll-mt-24 clears the fixed 96px header on landing. */}
       <section id="quick-inquiry" className="scroll-mt-24 py-24 px-6 lg:px-14 bg-white">
         <div className="max-w-2xl mx-auto">
-          <p className="text-center text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-6">{d.contact.kicker}</p>
+          <p className="text-center text-[var(--jd-red)] uppercase mb-6 jd-kicker">{d.contact.kicker}</p>
           <QuickInquiry
             locale={locale}
             model="general"
@@ -457,12 +463,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <div className="grid lg:grid-cols-[200px_1fr] gap-12 items-center relative z-10">
             <img src="/assets/logo.png" alt="Jiuding" className="w-full max-w-[200px] brightness-0 invert" />
             <div>
-              <p className="text-white/80 uppercase tracking-[0.3em] font-extrabold text-sm mb-5">{d.contact.kicker}</p>
-              <h2 className="text-4xl lg:text-5xl font-black text-white tracking-tight text-balance">{d.contact.title}</h2>
-              <p className="text-white/80 leading-relaxed mt-4 mb-8 text-pretty">{d.contact.lead}</p>
+              <p className="text-white/80 uppercase mb-5 jd-kicker">{d.contact.kicker}</p>
+              <h2 className="text-white jd-section">{d.contact.title}</h2>
+              <p className="text-white/80 mt-4 mb-8 jd-lead">{d.contact.lead}</p>
               <div className="flex gap-4 flex-wrap">
-                <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home" className="inline-flex h-14 items-center px-8 bg-white text-[var(--jd-orange)] font-extrabold rounded-sm hover:bg-orange-50 transition-all hover:shadow-[0_0_30px_rgba(255,255,255,0.35)]">{d.contact.email}</Link>
-                <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home_alt" className="inline-flex h-14 items-center px-8 border border-white/60 text-white font-extrabold rounded-sm hover:border-white hover:bg-white/10 transition-all">{d.contact.cta2}</Link>
+                <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home" className="inline-flex min-h-14 items-center px-8 bg-white text-[var(--jd-orange)] rounded-sm jd-action hover:bg-orange-50 transition-all hover:shadow-[0_0_30px_rgba(255,255,255,0.35)]">{d.contact.email}</Link>
+                <Link href={`/${locale}/contact`} data-umami-event="contact_click" data-umami-event-src="home_alt" className="inline-flex min-h-14 items-center px-8 border border-white/60 text-white rounded-sm jd-action hover:border-white hover:bg-white/10 transition-all">{d.contact.cta2}</Link>
               </div>
             </div>
           </div>

@@ -61,8 +61,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         <Image src="/assets/ai-images/stock-panel-radiator.jpg" alt="" aria-hidden="true" fill className="object-cover opacity-40" sizes="100vw" priority />
         <div className="absolute inset-0 flex items-end px-6 lg:px-14 pb-8 lg:pb-12">
           <div className="max-w-4xl w-full">
-            <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-4">{d.products.kicker}</p>
-            <h1 className="text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-white mb-6 text-balance">{d.products.title}</h1>
+            <p className="text-[var(--jd-red)] uppercase mb-4 jd-kicker">{d.products.kicker}</p>
+            <h1 className="text-white mb-6 jd-title">{d.products.title}</h1>
             {/* Above-the-fold inquiry CTA — visible immediately on cold mobile.
                 Reuses existing contact dict strings so no new translation keys.
                 WhatsApp rotates to the visitor's assigned salesperson (SalesWaLink).
@@ -77,7 +77,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
                 href="#quick-inquiry"
                 data-umami-event="contact_click"
                 data-umami-event-src="products_hero"
-                className="inline-flex items-center gap-2 h-11 px-5 bg-[var(--jd-red)] text-white font-extrabold text-sm rounded hover:bg-orange-700 transition-colors shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+                className="inline-flex items-center gap-2 min-h-11 px-5 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -88,7 +88,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
               <SalesWaLink
                 src="products_hero"
                 label="WhatsApp"
-                className="inline-flex items-center gap-2 h-11 px-5 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm rounded transition-colors shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+                className="inline-flex items-center gap-2 min-h-11 px-5 bg-[#25D366] hover:bg-[#1ebe5d] text-white jd-action rounded transition-colors shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 shrink-0" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
@@ -129,7 +129,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
       {/* Native intro text (non-English locales): the listing was a bare model
           grid with no body copy — flagged by Yandex Webmaster as low-value. */}
       {listingIntro[locale] && (
-        <p className="max-w-4xl text-gray-600 leading-relaxed mb-10">{listingIntro[locale]}</p>
+        <p className="max-w-4xl text-gray-600 mb-10 jd-body">{listingIntro[locale]}</p>
       )}
 
       {certStrip && (
@@ -148,9 +148,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         if (catProducts.length === 0) return null;
         return (
           <div key={cat} id={cat} className="mb-16 scroll-mt-28">
-            <h2 className="text-2xl font-bold mb-6 border-b-2 border-[var(--jd-red)] pb-3 inline-block">{labels[cat]} <span className="text-gray-400 text-base font-normal ml-2">{modelsCount(catProducts.length, locale)}</span></h2>
+            <h2 className="jd-subhead mb-6 border-b-2 border-[var(--jd-red)] pb-3 inline-block">{labels[cat]} <span className="text-gray-400 text-base font-normal ml-2">{modelsCount(catProducts.length, locale)}</span></h2>
             {categoryLead[locale]?.[cat] && (
-              <p className="text-gray-600 leading-relaxed max-w-4xl mt-2">{categoryLead[locale][cat].replaceAll("White RAL 9016", d.products.colorWhiteRal9016)}</p>
+              <p className="text-gray-600 max-w-4xl mt-2 jd-body">{categoryLead[locale][cat].replaceAll("White RAL 9016", d.products.colorWhiteRal9016)}</p>
             )}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-6">
               {catProducts.map((p) => {
@@ -168,9 +168,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
                       )}
                     </div>
                     <div className="p-4">
-                      <h3 className="font-bold group-hover:text-[var(--jd-orange)] transition-colors">{p.model}</h3>
-                      <p className="text-gray-500 text-xs mt-1">{getLocalizedSubtitle(p.slug, locale)}</p>
-                      <p className="text-[var(--jd-red)] text-xs mt-1 font-semibold">{localizeSpecValue(p.specs.heatRange, locale)}</p>
+                      <h3 className="group-hover:text-[var(--jd-orange)] transition-colors jd-card">{p.model}</h3>
+                      <p className="text-gray-500 mt-1 jd-small">{getLocalizedSubtitle(p.slug, locale)}</p>
+                      <p className="text-[var(--jd-red)] mt-1 jd-small">{localizeSpecValue(p.specs.heatRange, locale)}</p>
                     </div>
                   </Link>
                 );

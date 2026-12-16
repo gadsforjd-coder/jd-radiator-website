@@ -65,15 +65,15 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
   const shown = !armed || visible;
 
   return (
-    <section ref={sectionRef} className="relative py-28 lg:py-36 px-6 lg:px-14 bg-[#FFF7ED] overflow-hidden">
+    <section ref={sectionRef} className="relative py-28 lg:py-36 px-6 lg:px-14 bg-[#FFF7ED] overflow-hidden jd-tech">
       {/* Ambient background */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-[var(--jd-red)]/[0.06] rounded-full blur-[200px]" />
 
       {/* Header */}
       <div className="relative z-10 text-center mb-20">
-        <p className={`text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5 transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
-        <h2 className={`text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance transition-all duration-700 delay-100 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
-        <p className={`text-[#64748B] text-xl mt-4 max-w-2xl mx-auto text-pretty transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
+        <p className={`text-[var(--jd-red)] uppercase mb-5 jd-kicker transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
+        <h2 className={`text-[#1E293B] jd-section transition-all duration-700 delay-100 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
+        <p className={`text-[#64748B] mt-4 max-w-2xl mx-auto jd-lead transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
       </div>
 
       {/* Main layout: product image center + feature cards */}
@@ -100,11 +100,11 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                     {featureIcons[i]}
                   </div>
                   <div className="flex-1">
-                    <span className={`text-[10px] font-bold tracking-[0.2em] uppercase mb-2 block transition-colors duration-300 ${
+                    <span className={`uppercase mb-2 block jd-index transition-colors duration-300 ${
                       hovered === i ? "text-[var(--jd-red)]" : "text-[#94A3B8]"
                     }`}>{f.num}</span>
-                    <h3 className="text-[#1E293B] font-bold text-lg mb-1.5">{f.title}</h3>
-                    <p className="text-[#64748B] text-sm leading-relaxed">{f.desc}</p>
+                    <h3 className="text-[#1E293B] mb-1.5 jd-card">{f.title}</h3>
+                    <p className="text-[#64748B] jd-body">{f.desc}</p>
                   </div>
                 </div>
                 {/* Active indicator line */}
@@ -168,11 +168,11 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                     {featureIcons[i + 2]}
                   </div>
                   <div className="flex-1">
-                    <span className={`text-[10px] font-bold tracking-[0.2em] uppercase mb-2 block transition-colors duration-300 ${
+                    <span className={`uppercase mb-2 block jd-index transition-colors duration-300 ${
                       hovered === i + 2 ? "text-[var(--jd-red)]" : "text-[#94A3B8]"
                     }`}>{f.num}</span>
-                    <h3 className="text-[#1E293B] font-bold text-lg mb-1.5">{f.title}</h3>
-                    <p className="text-[#64748B] text-sm leading-relaxed">{f.desc}</p>
+                    <h3 className="text-[#1E293B] mb-1.5 jd-card">{f.title}</h3>
+                    <p className="text-[#64748B] jd-body">{f.desc}</p>
                   </div>
                 </div>
                 {/* Active indicator line */}
@@ -191,8 +191,8 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
           <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#F1E7DC] rounded-2xl bg-white shadow-[0_4px_20px_rgba(30,41,59,0.05)]">
             {stats.map((s, i) => (
               <div key={i} className={`py-7 px-8 text-center ${i < stats.length - 1 ? "lg:border-r border-[#F1E7DC]" : ""} ${i < 2 ? "border-b lg:border-b-0 border-[#F1E7DC]" : ""}`}>
-                <strong className="block text-2xl lg:text-3xl text-[var(--jd-red)] font-black">{s.value}</strong>
-                <span className="text-[#64748B] text-xs mt-1.5 block tracking-wide">{s.label}</span>
+                <strong className="block text-[var(--jd-red)] jd-value">{s.value}</strong>
+                <span className="text-[#64748B] mt-1.5 block jd-small">{s.label}</span>
               </div>
             ))}
           </div>

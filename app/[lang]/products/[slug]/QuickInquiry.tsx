@@ -71,7 +71,7 @@ export default function QuickInquiry({
   const [status, setStatus] = useState<Status>("idle");
   // Field ids for the visible labels (audit B12).
   const fid = useId();
-  const labelCls = "block text-xs font-semibold text-gray-600 mb-1";
+  const labelCls = "block jd-meta text-gray-600 mb-1";
   // Server-provided localized text for 429 (rate limit); else the generic error.
   const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
@@ -240,8 +240,8 @@ export default function QuickInquiry({
     >
       {/* Whole form locked while sending. */}
       <fieldset disabled={status === "sending"} className="contents">
-      <p className="font-bold text-[var(--jd-dark)] mb-1">{t.title}</p>
-      <p className="text-sm text-gray-600 mb-4 leading-relaxed">{t.lead}</p>
+      <p className="text-[var(--jd-dark)] mb-1 jd-card">{t.title}</p>
+      <p className="text-gray-600 mb-4 jd-body">{t.lead}</p>
 
       {/* Persistent visible labels (audit B12): placeholders vanished once
           typing started, so a filled form could not be re-checked. */}
@@ -253,7 +253,7 @@ export default function QuickInquiry({
             name="name"
             required
             autoComplete="name"
-            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
+            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white jd-input"
           />
         </div>
         <div>
@@ -262,7 +262,7 @@ export default function QuickInquiry({
             id={`${fid}-contact`}
             name="contact"
             required
-            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white"
+            className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white jd-input"
           />
         </div>
       </div>
@@ -290,7 +290,7 @@ export default function QuickInquiry({
       <input
         id={`${fid}-req`}
         name="requirement"
-        className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white mb-3"
+        className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white mb-3 jd-input"
       />
 
       {/* Honeypot — hidden from humans, catches bots. */}
@@ -314,7 +314,7 @@ export default function QuickInquiry({
               ? "home"
               : "product"
         }
-        className="w-full h-12 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
+        className="w-full min-h-12 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
       >
         {status === "sending" ? t.sending : t.submit}
       </button>
@@ -327,7 +327,7 @@ export default function QuickInquiry({
       <PrivacyConsent locale={locale} />
 
       {status === "error" && (
-        <p role="alert" className="text-red-600 text-sm mt-3">
+        <p role="alert" className="text-red-600 jd-small mt-3">
           {errMsg || t.error}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
@@ -345,7 +345,7 @@ export default function QuickInquiry({
         href={`/${locale}/contact`}
         data-umami-event="contact_click"
         data-umami-event-src="product_quick_full"
-        className="block text-sm text-[var(--jd-red)] font-semibold hover:underline mt-4"
+        className="block jd-meta text-[var(--jd-red)] hover:underline mt-4"
       >
         {t.full}
       </Link>
