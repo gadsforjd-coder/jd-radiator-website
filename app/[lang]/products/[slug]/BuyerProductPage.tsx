@@ -14,6 +14,8 @@ import { BASE_URL } from "@/lib/constants";
 import ProductGallery from "./ProductGallery";
 import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
+import SizerEntry from "./SizerEntry";
+import PanelSizeTable from "./PanelSizeTable";
 
 function InlineLinks({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g);
@@ -118,6 +120,8 @@ export default function BuyerProductPage({
               ))}
             </section>
 
+            {/* Calculator P1: first-screen sizing entry → opens the sizer below */}
+            <SizerEntry t={d.products} />
             {/* First-screen quick inquiry (unchanged component) */}
             <div className="mb-8">
               <QuickInquiry
@@ -155,32 +159,7 @@ export default function BuyerProductPage({
               ))}
               {panelSizes.length > 0 && (
                 <>
-                  <div className="max-h-[420px] overflow-auto border border-gray-100 rounded">
-                    <table className="w-full text-left text-sm">
-                      <thead className="sticky top-0 bg-gray-50">
-                        <tr>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.height} ({u.mm})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.length} ({u.mm})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.depth} ({u.mm})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatOutput} ({u.w})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.weight} ({u.kg})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})*</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {panelSizes.map((s) => (
-                          <tr key={`${s.h}x${s.l}`} className="border-t border-gray-100">
-                            <td className="py-2 px-3 text-gray-600">{s.h}</td>
-                            <td className="py-2 px-3 text-gray-600">{s.l}</td>
-                            <td className="py-2 px-3 text-gray-600">{s.d}</td>
-                            <td className="py-2 px-3 text-gray-600">{s.q}</td>
-                            <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
-                            <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <PanelSizeTable sizes={panelSizes} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
                   <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
                   <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
                 </>

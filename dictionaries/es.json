@@ -107,7 +107,12 @@
     "recTowel": "Recomendado: {h} × {w} mm (fondo {d} mm, {bars} travesaños), ≈{q} W por unidad",
     "designerSD": "Una fila (SD)",
     "designerDD": "Doble fila (DD)",
-    "recHeight": "Recomendado: altura {h} mm"
+    "recHeight": "Recomendado: altura {h} mm",
+    "sizerEntry": "Ayúdame a elegir el tamaño",
+    "sizerEntryWatts": "¿Sabe los vatios? Elija directamente",
+    "sizerEntryHint": "Introduzca el tamaño de la habitación o los vatios necesarios y obtenga un único tamaño de este modelo.",
+    "sizeTableTemp": "Potencia según temperatura de impulsión",
+    "sizeTableDynNote": "Convertido desde EN 442 ΔT50, solo como referencia."
   },
   "tech": {
     "kicker": "Tecnología",
@@ -361,7 +366,12 @@
     "quoteCta": "Pedir presupuesto para esta opción",
     "quoteMsg": "Quiero un presupuesto para: {plan} (potencia nominal necesaria ≥ {watts} W)",
     "heatPump": "bomba de calor",
-    "incomplete": "Complete todos los campos obligatorios"
+    "incomplete": "Complete todos los campos obligatorios",
+    "modeRoom": "Calcular por la habitación",
+    "modeWatts": "Ya sé cuántos vatios necesito",
+    "knownWatts": "Potencia necesaria (W)",
+    "knownWattsHint": "Introduzca la carga térmica de la habitación según su proyecto de calefacción o cálculo de pérdidas (los vatios necesarios a su temperatura real del agua). La convertimos a la potencia nominal EN 442 ΔT50 para su temperatura de impulsión y elegimos un único tamaño.",
+    "howKnownWatts": "Carga térmica conocida de la habitación = {watts} W (sin cálculo por habitación)"
   },
   "contact": {
     "phoneLabel": "Teléfono:",

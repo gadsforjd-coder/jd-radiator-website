@@ -86,7 +86,12 @@
     "recTowel": "推荐规格:高{h} × 宽{w} mm(厚{d} mm,{bars}根横杆),单台散热约{q} W",
     "designerSD": "单排(SD)",
     "designerDD": "双排(DD)",
-    "recHeight": "推荐规格：高 {h} mm"
+    "recHeight": "推荐规格：高 {h} mm",
+    "sizerEntry": "帮我选尺寸",
+    "sizerEntryWatts": "已知瓦数？直接选型",
+    "sizerEntryHint": "输入房间尺寸或所需瓦数，给出这款的单台规格。",
+    "sizeTableTemp": "按进水温度显示散热量",
+    "sizeTableDynNote": "按 EN 442 ΔT50 换算，仅供参考。"
   },
   "tech": {
     "kicker": "核心技术",
@@ -293,7 +298,12 @@
     "quoteCta": "带这个方案询价",
     "quoteMsg": "我想询价：{plan}（需额定 ≥ {watts} W）",
     "heatPump": "热泵",
-    "incomplete": "请补全参数"
+    "incomplete": "请补全参数",
+    "modeRoom": "按房间估算",
+    "modeWatts": "我已知道需要多少瓦",
+    "knownWatts": "所需热量（W）",
+    "knownWattsHint": "填写暖通设计或热损失计算得出的房间热负荷（指你实际水温下需要的瓦数）。我们按进水温度换算成 EN 442 ΔT50 额定值，再选单台规格。",
+    "howKnownWatts": "已知房间热负荷 = {watts} W（跳过房间估算）"
   },
   "applications": {
     "kicker": "应用领域",

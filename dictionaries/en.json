@@ -107,7 +107,12 @@
     "recTowel": "Recommended: {h} × {w} mm (depth {d} mm, {bars} bars), ≈{q} W per unit",
     "designerSD": "Single-row (SD)",
     "designerDD": "Double-row (DD)",
-    "recHeight": "Recommended: {h} mm height"
+    "recHeight": "Recommended: {h} mm height",
+    "sizerEntry": "Help me choose a size",
+    "sizerEntryWatts": "Know the watts? Pick directly",
+    "sizerEntryHint": "Enter your room size or the watts you need and get a single size of this model.",
+    "sizeTableTemp": "Show output at flow temperature",
+    "sizeTableDynNote": "Converted from EN 442 ΔT50, for reference only."
   },
   "tech": {
     "kicker": "Core Technology",
@@ -314,7 +319,12 @@
     "quoteCta": "Request a quote for this plan",
     "quoteMsg": "I'd like a quote for: {plan} (rated output needed ≥ {watts} W)",
     "heatPump": "heat pump",
-    "incomplete": "Please complete all required fields"
+    "incomplete": "Please complete all required fields",
+    "modeRoom": "Estimate from my room",
+    "modeWatts": "I already know the watts",
+    "knownWatts": "Required heat output (W)",
+    "knownWattsHint": "Enter the room heat load from your HVAC design or heat-loss calculation (the watts needed at your actual water temperature). We convert it to the EN 442 ΔT50 rating for your flow temperature, then pick a single size.",
+    "howKnownWatts": "Known room heat load = {watts} W (room estimate skipped)"
   },
   "applications": {
     "kicker": "Applications",

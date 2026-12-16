@@ -55,13 +55,39 @@ export function computeSizing(input: SizingInput): SizingResult {
   const volume = length * width * height;
   const qRoom = round10(volume * INSULATION_COEFF[insulation] * ROOM_FACTOR[room] * climateFactor);
 
-  // ΔT correction: return assumed 10°C below flow, room 20°C → mean water − room.
+  return { volume, ...ratedFromLoad(qRoom, supplyTemp) };
+}
+
+// ΔT correction: return assumed 10°C below flow, room 20°C → mean water − room.
+// F = (ΔT50 / ΔT)^n with the uniform exponent n = 1.3 (per-model tested
+// exponents replace it once the technical department supplies them).
+export function deltaCorrection(supplyTemp: number): { supply: number; deltaT: number; F: number } {
   const supply = clamp(supplyTemp, 45, 95);
   const deltaT = supply - 25;
-  const F = Math.pow(DELTA_RATED / deltaT, EMITTER_EXPONENT);
-  const qRatedNeed = round10(qRoom * F);
+  return { supply, deltaT, F: Math.pow(DELTA_RATED / deltaT, EMITTER_EXPONENT) };
+}
 
-  return { volume, qRoom, supply, deltaT, F, qRatedNeed };
+// Room heat load (W, at the operating flow temperature) → required EN442 ΔT50
+// rated output.
+function ratedFromLoad(qRoom: number, supplyTemp: number): Omit<SizingResult, "volume"> {
+  const { supply, deltaT, F } = deltaCorrection(supplyTemp);
+  return { qRoom, supply, deltaT, F, qRatedNeed: round10(qRoom * F) };
+}
+
+// Calculator P1 "I already know the watts" (owner 2026-12-16): the buyer gives
+// the room heat load directly (from a heat-loss calc / HVAC design), skipping
+// the room estimate. Same ΔT correction and the same single-unit pick rules.
+export type SizingMode = "room" | "watts";
+export const KNOWN_WATTS_MIN = 100;
+export const KNOWN_WATTS_MAX = 20000;
+export function computeFromWatts(watts: number, supplyTemp: number): SizingResult {
+  return { volume: 0, ...ratedFromLoad(Math.round(watts), supplyTemp) };
+}
+
+// Calculator P1 dynamic size table: EN442 ΔT50 rated output → output at the
+// chosen flow temperature (uniform exponent 1.3; reference only).
+export function outputAtSupply(qRated: number, supplyTemp: number): number {
+  return Math.round(qRated / deltaCorrection(supplyTemp).F);
 }
 
 // Parse a spec heatRange string into { min, max, perSection }.
