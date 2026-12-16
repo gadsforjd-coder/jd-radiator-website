@@ -1,46 +1,61 @@
-// Calculator v1.1 acceptance cases (店小二 / owner, 2026-12-16).
+// Calculator acceptance cases (店小二 / owner, 2026-12-16): v1.3 single-unit
+// rule + v1.2 "one snapshot" recompute.
 // Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeSizing, recommendPanels, planPanels, surplusPct, designerRec } from "../lib/sizing.ts";
+import { computeSizing, recommendPanels, pickPanel, surplusPct, designerRec, towelRec } from "../lib/sizing.ts";
 import { panelSizes } from "../lib/panelSizes.ts";
 
-// Room 5×4×2.7, living, average insulation, Russia (1.1), independent,
-// install space 600 (H) × 1000 (W) — filters single sizes only.
-const need = (supply: number) =>
-  computeSizing({ length: 5, width: 4, height: 2.7, room: "living", insulation: "average", climateFactor: 1.1, supplyTemp: supply }).qRatedNeed;
-const labels = (supply: number) =>
-  recommendPanels(panelSizes, need(supply), 600, 1000).map(
-    ({ slug, plan: p }) => `${slug} ${p.size.h}x${p.size.l} x${p.units} = ${p.total}`,
-  );
+// Room 5×4×2.7, living, Russia (1.1), independent heating.
+const need = (supply: number, insulation: "good" | "average" | "poor" = "average") =>
+  computeSizing({ length: 5, width: 4, height: 2.7, room: "living", insulation, climateFactor: 1.1, supplyTemp: supply }).qRatedNeed;
+const labels = (q: number, h: number, l: number) =>
+  recommendPanels(panelSizes, q, h, l).map(({ slug, pick: p }) => `${slug} ${p.size.h}x${p.size.l} ${p.size.q}${p.enough ? "" : " short"}`);
 
-test("75 °C: 22K 500×1000 ×2 first, then 33K, 21K", () => {
-  assert.equal(need(75), 2670);
-  // equal unit counts (2) → 22K before 33K; 21K needs 3 → last
-  assert.deepEqual(labels(75), ["jd-22k 500x1000 x2 = 2796", "jd-33k 600x600 x2 = 2742", "jd-21k 400x1000 x3 = 2721"]);
-  assert.equal(surplusPct(2796, 2670), 5);
+test("75 °C, slot 600×1000: nothing single is enough → largest (33K 600×1000 2,285, short 385) leads", () => {
+  const q = need(75);
+  assert.equal(q, 2670);
+  assert.deepEqual(labels(q, 600, 1000), ["jd-33k 600x1000 2285 short", "jd-22k 600x1000 1614 short", "jd-21k 600x1000 1265 short"]);
+  assert.equal(q - 2285, 385);
 });
 
-test("55 °C: 33K 500×900 ×3 first", () => {
-  assert.equal(need(55), 5190);
-  assert.deepEqual(labels(55), ["jd-33k 500x900 x3 = 5349", "jd-22k 500x1000 x4 = 5592", "jd-21k 500x1000 x5 = 5455"]);
-  assert.equal(surplusPct(5349, 5190), 3);
+test("55 °C, slot 600×1000: 33K 600×1000 2,285, short 2,905", () => {
+  const q = need(55);
+  assert.equal(q, 5190);
+  const [first] = recommendPanels(panelSizes, q, 600, 1000);
+  assert.equal(first.slug, "jd-33k");
+  assert.equal(first.pick.size.q, 2285);
+  assert.equal(first.pick.enough, false);
+  assert.equal(q - first.pick.size.q, 2905);
 });
 
-test("45 °C: 33K 600×1000 ×4 first", () => {
-  assert.equal(need(45), 8790);
-  assert.deepEqual(labels(45), ["jd-33k 600x1000 x4 = 9140", "jd-22k 600x1000 x6 = 9684", "jd-21k 600x1000 x7 = 8855"]);
-  assert.equal(surplusPct(9140, 8790), 4);
+test("75 °C, slot 900×1600: 22K 700×1600 2,901 (+9%) enough → first; 33K 600×1200 next; 21K short last", () => {
+  const q = need(75);
+  assert.deepEqual(labels(q, 900, 1600), ["jd-22k 700x1600 2901", "jd-33k 600x1200 2742", "jd-21k 700x1600 2287 short"]);
+  assert.equal(surplusPct(2901, q), 9);
 });
 
-test("no single size fits the slot → no plan (the only 'does not fit' case)", () => {
+test("no size fits the slot → empty (the only 'does not fit' case)", () => {
   assert.deepEqual(recommendPanels(panelSizes, 1000, 250, 1000), []);
-  assert.equal(planPanels(panelSizes["jd-22k"], 1000, 600, 250), null);
+  assert.equal(pickPanel(panelSizes["jd-22k"], 1000, 600, 250), null);
 });
 
-test("multi-unit designer pick ignores N × width vs slot width", () => {
-  const rows = [{ cfg: "SD" as const, h: 600, w: 500, d: 60, pipes: 10, watt: 800 }];
+test("designer / towel never return a unit count: largest single when short", () => {
+  const rows = [
+    { cfg: "SD" as const, h: 600, w: 500, d: 60, pipes: 10, watt: 800 },
+    { cfg: "SD" as const, h: 600, w: 400, d: 60, pipes: 8, watt: 640 },
+  ];
   const pick = designerRec(rows, 2000, 600, 600);
-  assert.equal(pick?.units, 3);
-  assert.equal(pick?.total, 2400);
+  assert.equal(pick?.watt, 800);
+  assert.equal(pick?.enough, false);
+  assert.ok(!("units" in (pick ?? {})));
+  const towel = towelRec([{ h: 800, w: 400, d: 55, bars: 8, watt: 304 }], 1000, 1000, 1000);
+  assert.equal(towel?.enough, false);
+});
+
+test("v1.2: changing insulation recomputes from the same snapshot (average → poor: 2,670 → 3,270 room load)", () => {
+  const load = (ins: "average" | "poor") =>
+    computeSizing({ length: 5, width: 4, height: 2.7, room: "living", insulation: ins, climateFactor: 1.1, supplyTemp: 75 }).qRoom;
+  assert.equal(load("average"), 2670);
+  assert.equal(load("poor"), 3270);
 });
