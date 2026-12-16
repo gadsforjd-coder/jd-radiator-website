@@ -21,6 +21,9 @@ export const EMITTER_EXPONENT = 1.3;
 // 45 / 35 is the heat-pump preset.
 export const SUPPLY_PRESETS = [95, 80, 75, 70, 60, 55, 45] as const;
 export const HEAT_PUMP_SUPPLY = 45;
+// The rated basis: flow 75 °C (return modelled as flow − 10) → ΔT50, factor 1.
+// Option lists label this preset "(ΔT50)".
+export const RATED_SUPPLY = DELTA_RATED + 25;
 // Default flow temperature when the user leaves it blank: supply 75 / return 60
 // (the standard 75/60 design condition). The ΔT correction below models return
 // as supply−10, so at 75 °C this lands on the EN442 rating basis (ΔT50, F≈1.0).

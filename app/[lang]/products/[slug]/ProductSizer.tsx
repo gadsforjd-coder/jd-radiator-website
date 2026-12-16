@@ -20,6 +20,7 @@ import {
   pickPanel,
   surplusPct,
   HEAT_PUMP_SUPPLY,
+  RATED_SUPPLY,
   clamp,
   sectionsBeyondSingle,
   type RoomType,
@@ -454,7 +455,7 @@ export default function ProductSizer({
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.waterTemp}</span>
             <select value={supplyPreset} onChange={(e) => setSupplyPreset(e.target.value)} className={selectCls}>
               {SUPPLY_PRESETS.map((s) => (
-                <option key={s} value={String(s)}>{s} / {s - 10} °C{s === HEAT_PUMP_SUPPLY ? ` ${t.heatPump}` : ""}</option>
+                <option key={s} value={String(s)}>{s} / {s - 10} °C{s === RATED_SUPPLY ? " (ΔT50)" : ""}{s === HEAT_PUMP_SUPPLY ? ` ${t.heatPump}` : ""}</option>
               ))}
               <option value="custom">{t.waterTempCustom}</option>
             </select>
