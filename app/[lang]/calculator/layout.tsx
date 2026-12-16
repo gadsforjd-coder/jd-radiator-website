@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -17,6 +18,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/calculator`,
       languages: languageAlternates("/calculator"),
     },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/calculator` }),
   };
 }
 
