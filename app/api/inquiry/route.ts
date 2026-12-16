@@ -23,6 +23,7 @@ import {
 import {
   INQUIRY_RATE_MAX,
   allowHit,
+  refundHit,
   clientIp,
   rateLimitMessage,
   retryAfterSec,
@@ -646,6 +647,8 @@ export async function POST(request: Request) {
   if (ok && (ledgerFailed || !groupOk)) {
     after(() => sendChannelAlert(b, iso, inquiryId, token, ledgerFailed, !groupOk));
   }
+  // Every channel failed (502): our outage, not the visitor's — don't count it.
+  if (!ok) refundHit(rlKey);
   return Response.json(
     {
       ok,

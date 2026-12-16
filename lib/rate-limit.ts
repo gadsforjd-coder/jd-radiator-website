@@ -45,6 +45,13 @@ export function allowHit(key: string, max: number, windowMs = RATE_WINDOW_MS): b
   return true;
 }
 
+/** Gives back the most recent hit (used when every delivery channel failed,
+ *  so a visitor retrying after our outage is not counted against). */
+export function refundHit(key: string): void {
+  const hits = buckets.get(key);
+  if (hits && hits.length) hits.pop();
+}
+
 /** Seconds until the oldest hit in the window expires (for Retry-After). */
 export function retryAfterSec(key: string, windowMs = RATE_WINDOW_MS): number {
   const hits = buckets.get(key) || [];

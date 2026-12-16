@@ -33,7 +33,9 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024;
 // Per-attachment request timeout. A hung upload must not leave the visitor
 // waiting forever: on timeout the file counts as not uploaded (same notice +
 // inquiry_attach_failed event as any other attachment failure).
-const FILE_TIMEOUT_MS = 45_000;
+// Server attachment route may run up to maxDuration 120s; wait a bit longer so
+// the browser never reports failure for a file that was actually delivered.
+const FILE_TIMEOUT_MS = 125_000;
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
 type Status = "idle" | "sending" | "error" | "toolarge" | "nocontact" | "success";
