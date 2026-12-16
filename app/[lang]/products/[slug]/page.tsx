@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
-import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
+import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, centerDistanceFor, testPressureFrom, localizeSpecValue, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
 import { getPanelSizes, panelDepth, PANEL_EXPONENT } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
@@ -175,10 +175,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // working/test pressure and heat output near the top of the page.
   // New models with factory heat-output data: no EN442 label and no derived
   // figures (ΔT=30, 1.5× test pressure, H−60) — only factory spec-sheet values.
+  // Panels: centre distance from the product passports (H−50), no estimate.
   const fd = product.factoryData;
   const fl = factoryLabels[locale] || factoryLabels.en;
   const heatLabel = fd ? `${d.products.heatOutput} (ΔT=50°C, ${fl.factory})` : d.products.heatOutput + " (EN442 ΔT=50°)";
-  const centerDistance = fd ? fd.centerDistance ?? null : approxCenterDistance(product.specs.heights);
+  const centerDistance = fd ? fd.centerDistance ?? null : centerDistanceFor(product);
   const testPressure = fd ? fd.testPressure ?? null : testPressureFrom(product.specs.pressure);
   const keySpecRows = [
     centerDistance ? { label: d.products.centerDistance, value: centerDistance } : null,

@@ -535,9 +535,40 @@ export function getLocalizedSubtitle(slug: string, locale: string): string {
 }
 
 /**
+ * Panel radiator connection centre distance (mm) by overall height, as listed
+ * in each model's product passport, "Dimensional Reference" table
+ * (public/assets/passports/jiuding-passport-jd-{11k,21k,22k,33k}.pdf) —
+ * centre distance = height − 50. Audit B03 (12-16): panels no longer use the
+ * generic H−60 estimate; a height the passport does not list (11K / 33K
+ * 900 mm) gets no centre distance.
+ */
+const PANEL_CENTER_DISTANCE: Record<string, Record<number, number>> = {
+  "jd-11k": { 300: 250, 400: 350, 500: 450, 600: 550, 700: 650 },
+  "jd-21k": { 300: 250, 400: 350, 500: 450, 600: 550, 700: 650 },
+  "jd-22k": { 300: 250, 400: 350, 500: 450, 600: 550, 700: 650, 900: 850 },
+  "jd-33k": { 300: 250, 400: 350, 500: 450, 600: 550, 700: 650 },
+};
+
+/**
+ * Centre distance spec value for a product: panels from the passport table
+ * above (null when none of the listed heights has passport data); other
+ * categories keep the approximate H−60 value.
+ */
+export function centerDistanceFor(product: Product): string | null {
+  if (product.category === "panel") {
+    const table = PANEL_CENTER_DISTANCE[product.slug];
+    if (!table) return null;
+    const values = (product.specs.heights.match(/\d+/g) || []).map(Number).flatMap((h) => (table[h] ? [table[h]] : []));
+    return values.length ? `${values.join(" / ")} mm` : null;
+  }
+  return approxCenterDistance(product.specs.heights);
+}
+
+/**
  * Approximate center distance (межосевое расстояние) from the available
  * heights — standard convention for tubular/column radiators is roughly
  * height minus 60 mm. Returned values are marked as approximate ("≈").
+ * Not used for panel radiators (see centerDistanceFor).
  */
 export function approxCenterDistance(heights: string): string | null {
   const values = (heights.match(/\d+/g) || [])
