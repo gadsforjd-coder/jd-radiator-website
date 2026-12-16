@@ -217,6 +217,7 @@
     "blockTitle": "Документация",
     "catalogTitle": "Каталог продукции Jiuding",
     "panelCatalogTitle": "Стальной панельный радиатор",
+    "panelCatalogDocTitle": "Каталог стальных панельных радиаторов",
     "hotSellingTitle": "Популярные товары",
     "passportTitle": "Паспорт изделия — {model}",
     "manualTitle": "Инструкция по установке — {model}",

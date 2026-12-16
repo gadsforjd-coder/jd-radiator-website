@@ -105,9 +105,19 @@ export const documents: SiteDocument[] = [
   { id: "manual-jd80-80", type: "manual", href: `${MANUALS}/jiuding-manual-jd80-80.pdf`, model: "JD80/80", slugs: ["jd80-80"] },
 ];
 
-/** Documents shown on a product detail page: model passport/manual + the main catalog. */
-export function getDocumentsForProduct(slug: string): SiteDocument[] {
-  return documents.filter((doc) => doc.id === "catalog" || doc.slugs?.includes(slug));
+/** Steel panel radiator models whose detail pages also link the panel catalog. */
+const PANEL_SLUGS = ["jd-11k", "jd-21k", "jd-22k", "jd-33k"];
+
+/**
+ * Documents shown on a product detail page: model passport/manual + the main
+ * catalog; panel models also get the panel catalog in the page's language
+ * (English edition where no localized one exists).
+ */
+export function getDocumentsForProduct(slug: string, locale: string = "en"): SiteDocument[] {
+  const docs = documents.filter((doc) => doc.id === "catalog" || doc.slugs?.includes(slug));
+  if (!PANEL_SLUGS.includes(slug)) return docs;
+  const panel = documents.find((doc) => doc.id === "panel-catalog")!;
+  return [{ ...panel, href: panelCatalogHref(locale), titleKey: "panelCatalogDocTitle" }, ...docs];
 }
 
 export function getDocumentsByType(type: DocumentType): SiteDocument[] {
