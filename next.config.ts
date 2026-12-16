@@ -32,10 +32,16 @@ const CSP_REPORT_ONLY = [
   "frame-ancestors 'self'",
 ].join("; ");
 
+const FRAME_ANCESTORS =
+  "frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.com https://metrika.yandex.by https://metrika.yandex.kz https://metrica.yandex.com https://*.webvisor.com https://webvisor.com";
+
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // Clickjacking guard, ENFORCED (unlike the Report-Only CSP above, where
+  // frame-ancestors is ignored by browsers). Not X-Frame-Options: it cannot
+  // allow-list, and Yandex Metrica Webvisor / click map frame the live site.
+  { key: "Content-Security-Policy", value: FRAME_ANCESTORS },
   { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
 ];
 
