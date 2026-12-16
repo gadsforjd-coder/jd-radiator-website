@@ -50,8 +50,21 @@ function leadingCode(digits: string): string {
   return "";
 }
 
-// Digits that must remain after stripping a code typed without "+"/"00".
-const MIN_NATIONAL_AFTER_CODE = 8;
+// Fixed national number length (digits after the country code). A code typed
+// without "+"/"00" is stripped ONLY when exactly this many digits remain, so a
+// national number that happens to start with the code is never eaten (e.g.
+// Kazakhstan mobiles are 10 digits starting 70x–77x under +7). Countries with
+// variable-length numbers (Germany etc.) are not listed → never stripped.
+const NATIONAL_LEN: Record<string, number> = {
+  "7": 10,
+  "86": 11,
+  "976": 8,
+  "998": 9,
+  "996": 9,
+  "992": 9,
+  "375": 9,
+  "380": 9,
+};
 
 // Remove the first `n` digits from `s` (and any separators right after them),
 // keeping the rest of the visitor's spacing.
@@ -82,13 +95,12 @@ export function normalizePhone(
   const m = phone.match(/^(?:\+|00)\s*(.*)$/);
   if (!m) {
     if (!dc) return { display: phone, mismatch: false };
-    // No "+"/"00" but the digits start with the picked code and enough digits
-    // remain for a full national number ("8618612345678" with +86,
-    // "79161234567" with +7) → the code was typed twice; drop it once.
-    // National numbers never start with their own code at that length (+7 local
-    // = 10 digits not starting 7, +86 mobile = 11 digits starting 1, +976 = 8).
+    // No "+"/"00" but the digits are "code + full national number"
+    // ("8618612345678" with +86, "77012345678" with +7) → the code was typed
+    // twice; drop it once. See NATIONAL_LEN.
     const digits = phone.replace(/\D/g, "");
-    if (digits.startsWith(dc) && digits.length - dc.length >= MIN_NATIONAL_AFTER_CODE) {
+    const natLen = NATIONAL_LEN[dc];
+    if (natLen && digits.startsWith(dc) && digits.length - dc.length === natLen) {
       const tail = dropLeadingDigits(phone, dc.length);
       return { display: `+${dc} ${tail}`, mismatch: false };
     }

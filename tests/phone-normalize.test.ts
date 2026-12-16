@@ -25,6 +25,21 @@ test("national numbers are not mistaken for a typed code", () => {
   assert.equal(d("7712345", "7"), "+7 7712345"); // too short to strip
 });
 
+test("strip only when exactly the national length remains (店小二 12-16 #2)", () => {
+  // Kazakhstan mobiles: 10 digits starting 7 under +7 — must not be eaten.
+  assert.equal(d("7012345678", "7"), "+7 7012345678");
+  assert.equal(d("701 234 5678", "7"), "+7 701 234 5678");
+  assert.equal(d("77012345678", "7"), "+7 7012345678");
+  assert.equal(d("97699112345", "976"), "+976 99112345");
+  assert.equal(d("998901234567", "998"), "+998 901234567");
+  assert.equal(d("375291234567", "375"), "+375 291234567");
+  // Variable-length countries (Germany) are never stripped.
+  assert.equal(d("4915112345678", "49"), "+49 4915112345678");
+  // One digit too many / too few → left as typed.
+  assert.equal(d("861861234567", "86"), "+86 861861234567");
+  assert.equal(d("86186123456789", "86"), "+86 86186123456789");
+});
+
 test("number's own code differs → own code wins, with a note", () => {
   const r = normalizePhone("+86 186 1234 5678", "7");
   assert.equal(r.mismatch, true);
