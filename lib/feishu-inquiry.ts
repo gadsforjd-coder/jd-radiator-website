@@ -7,12 +7,27 @@ export const FEISHU_BASE =
     ? "https://open.larksuite.com"
     : "https://open.feishu.cn";
 
+// Per-call timeout for outbound requests (Feishu, 台账, FormSubmit, email):
+// a hung upstream must not stall the whole submission. Each channel is already
+// wrapped in try/catch, so a timeout just counts as that channel failing and
+// the other channels still decide success (audit #6, 2026-12-16).
+export const EXT_TIMEOUT_MS = 8_000;
+// Attachment uploads to Feishu carry up to the file-size cap, so allow longer.
+export const UPLOAD_TIMEOUT_MS = 20_000;
+export function fetchT(
+  input: string,
+  init: RequestInit = {},
+  ms: number = EXT_TIMEOUT_MS,
+): Promise<Response> {
+  return fetch(input, { ...init, signal: AbortSignal.timeout(ms) });
+}
+
 export async function feishuToken(): Promise<string | null> {
   const appId = process.env.FEISHU_APP_ID;
   const appSecret = process.env.FEISHU_APP_SECRET;
   if (!appId || !appSecret) return null;
   try {
-    const res = await fetch(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/auth/v3/tenant_access_token/internal`,
       {
         method: "POST",

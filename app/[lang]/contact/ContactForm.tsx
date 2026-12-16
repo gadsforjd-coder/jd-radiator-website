@@ -33,7 +33,9 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024;
 // Per-attachment request timeout. A hung upload must not leave the visitor
 // waiting forever: on timeout the file counts as not uploaded (same notice +
 // inquiry_attach_failed event as any other attachment failure).
-const FILE_TIMEOUT_MS = 45_000;
+// Server attachment route may run up to maxDuration 120s; wait a bit longer so
+// the browser never reports failure for a file that was actually delivered.
+const FILE_TIMEOUT_MS = 125_000;
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
 type Status = "idle" | "sending" | "error" | "toolarge" | "nocontact" | "success";
@@ -87,6 +89,8 @@ export function ContactForm({
   initialPostal?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Server-provided localized text for 429 (rate limit); else the generic error.
+  const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
   // inquiry card/email records who the lead actually saw (per-visitor rotation).
@@ -286,7 +290,9 @@ export function ContactForm({
         body: JSON.stringify(text),
       });
       httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; id?: string; phoneOnly?: boolean };
+      const j = (await res.json()) as { ok?: boolean; message?: string; id?: string; phoneOnly?: boolean };
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       inquiryId = j.id || "";
       setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
@@ -562,7 +568,7 @@ export function ContactForm({
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
-          {t.formError}{" "}
+          {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}

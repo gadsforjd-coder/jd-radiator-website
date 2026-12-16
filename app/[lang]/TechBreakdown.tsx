@@ -37,6 +37,10 @@ const featureIcons = [
 
 export default function TechBreakdown({ kicker, title, subtitle, features, stats, cutawayAlt, cutawayCaption }: TechBreakdownProps) {
   const [hovered, setHovered] = useState<number | null>(null);
+  // Default-visible (D9): SSR/no-JS/script-failure render everything shown.
+  // Only after hydration, and only if the section is still below the fold,
+  // do we "arm" the entrance animation (hide, then reveal on scroll).
+  const [armed, setArmed] = useState(false);
   const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -44,7 +48,10 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
     const el = sectionRef.current;
     if (!el) return;
     // Old browsers without IntersectionObserver: show content instead of leaving it at opacity 0.
-    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    if (typeof IntersectionObserver === "undefined") return;
+    // Already on screen at hydration: keep it shown, no animation (avoids flashing).
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    setArmed(true);
     // threshold 0: this section is very tall on phones, so a ratio-based threshold
     // could keep everything hidden while the user is already looking at it.
     const obs = new IntersectionObserver(
@@ -55,6 +62,8 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
     return () => obs.disconnect();
   }, []);
 
+  const shown = !armed || visible;
+
   return (
     <section ref={sectionRef} className="relative py-28 lg:py-36 px-6 lg:px-14 bg-[#FFF7ED] overflow-hidden">
       {/* Ambient background */}
@@ -62,9 +71,9 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
 
       {/* Header */}
       <div className="relative z-10 text-center mb-20">
-        <p className={`text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
-        <h2 className={`text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance transition-all duration-700 delay-100 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
-        <p className={`text-[#64748B] text-xl mt-4 max-w-2xl mx-auto text-pretty transition-all duration-700 delay-200 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
+        <p className={`text-[var(--jd-red)] uppercase tracking-[0.3em] font-extrabold text-sm mb-5 transition-all duration-700 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{kicker}</p>
+        <h2 className={`text-4xl lg:text-6xl font-black text-[#1E293B] leading-tight tracking-tight text-balance transition-all duration-700 delay-100 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>{title}</h2>
+        <p className={`text-[#64748B] text-xl mt-4 max-w-2xl mx-auto text-pretty transition-all duration-700 delay-200 ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>{subtitle}</p>
       </div>
 
       {/* Main layout: product image center + feature cards */}
@@ -79,8 +88,8 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                   hovered === i
                     ? "border-[var(--jd-red)]/40 bg-[var(--jd-red)]/[0.06]"
                     : "border-[#F1E7DC] bg-white shadow-[0_4px_16px_rgba(30,41,59,0.05)] hover:border-[var(--jd-orange)]/40"
-                } ${visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}
-                style={{ transitionDelay: visible ? `${400 + i * 150}ms` : "0ms" }}
+                } ${shown ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}
+                style={{ transitionDelay: shown ? `${400 + i * 150}ms` : "0ms" }}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
               >
@@ -107,7 +116,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
           </div>
 
           {/* Center cutaway anatomy diagram with interactive hover zones */}
-          <div className={`relative order-first lg:order-none transition-all duration-1000 delay-300 ${visible ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}>
+          <div className={`relative order-first lg:order-none transition-all duration-1000 delay-300 ${shown ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}>
             {/* Glow behind product */}
             <div className={`absolute -inset-12 rounded-full transition-opacity duration-1000 ${
               hovered !== null ? "opacity-100" : "opacity-60"
@@ -147,8 +156,8 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                   hovered === i + 2
                     ? "border-[var(--jd-red)]/40 bg-[var(--jd-red)]/[0.06]"
                     : "border-[#F1E7DC] bg-white shadow-[0_4px_16px_rgba(30,41,59,0.05)] hover:border-[var(--jd-orange)]/40"
-                } ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}
-                style={{ transitionDelay: visible ? `${400 + (i + 2) * 150}ms` : "0ms" }}
+                } ${shown ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}
+                style={{ transitionDelay: shown ? `${400 + (i + 2) * 150}ms` : "0ms" }}
                 onMouseEnter={() => setHovered(i + 2)}
                 onMouseLeave={() => setHovered(null)}
               >
@@ -178,7 +187,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
 
       {/* Stats bar */}
       {stats && stats.length > 0 && (
-        <div className={`relative z-10 max-w-5xl mx-auto mt-24 transition-all duration-700 delay-[800ms] ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`relative z-10 max-w-5xl mx-auto mt-24 transition-all duration-700 delay-[800ms] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#F1E7DC] rounded-2xl bg-white shadow-[0_4px_20px_rgba(30,41,59,0.05)]">
             {stats.map((s, i) => (
               <div key={i} className={`py-7 px-8 text-center ${i < stats.length - 1 ? "lg:border-r border-[#F1E7DC]" : ""} ${i < 2 ? "border-b lg:border-b-0 border-[#F1E7DC]" : ""}`}>

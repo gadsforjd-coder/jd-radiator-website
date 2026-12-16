@@ -62,6 +62,8 @@ export function CollaborateForm({
   countryDict: { countrySearchPlaceholder: string; countryOther: string };
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Server-provided localized text for 429 (rate limit); else the generic error.
+  const [errMsg, setErrMsg] = useState("");
   const [country, setCountry] = useState<Country | null>(null);
   // `mounted` doubles as the hydration gate: the submit button stays disabled
   // until React has hydrated, so a pre-hydration tap can never fall through to
@@ -130,7 +132,9 @@ export function CollaborateForm({
         body: JSON.stringify(payload),
       });
       httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean };
+      const j = (await res.json()) as { ok?: boolean; message?: string };
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
     } catch {
       captured = false;
@@ -224,7 +228,7 @@ export function CollaborateForm({
       <PrivacyConsent locale={locale} className="text-center" />
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3 text-center">
-          {t.formError}{" "}
+          {errMsg || t.formError}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}

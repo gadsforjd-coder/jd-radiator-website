@@ -23,6 +23,7 @@
 //   EN: No.9 Wuwei Road, Lutai, Ninghe, Tianjin.
 // ============================================================================
 
+import Link from "next/link";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import type { Locale } from "@/lib/i18n";
@@ -60,6 +61,7 @@ type TrademarkContent = {
   marksIntro: string;
   marks: { name: string; reg: string }[];
   cnipaNote: string;
+  fullListLink: string;
   jiudingTitle: string;
   jiudingBody: string[];
   genuineTitle: string;
@@ -78,7 +80,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       "天津市九鼎阳光暖通有限公司关于注册商标、JIUDING 品牌标识与正品辨别的官方说明。",
     marksTitle: "注册商标",
     marksIntro:
-      "下列商标由天津市九鼎阳光暖通有限公司（原天津市九鼎不锈钢制品有限公司，系同一公司更名）注册持有：",
+      "下列商标由天津市九鼎阳光暖通有限公司（原天津市九鼎不锈钢制品有限公司，系同一公司更名）注册持有。此处列出常用的 5 件，完整注册商标清单见资质证书页：",
     marks: [
       { name: "九鼎散热器", reg: "注册号 71721073" },
       { name: "九鼎", reg: "注册号 13502959" },
@@ -87,6 +89,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       { name: "蒙特利尔 MENGTELAIER", reg: "注册号 6311833" },
     ],
     cnipaNote: "以上商标信息以中国国家知识产权局（CNIPA）登记为准。",
+    fullListLink: "查看完整注册商标清单 →",
     jiudingTitle: "关于 JIUDING",
     jiudingBody: [
       "JIUDING 是“九鼎”的拉丁字母书写形式，用于出口产品、产品照片水印及海外宣传，与中文品牌“九鼎”指向同一家工厂、同一个品牌。",
@@ -120,7 +123,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       "An official statement from Tianjin Jiuding Yangguang HVAC Co., Ltd. on our registered trademarks, the JIUDING brand name, and how to identify genuine products.",
     marksTitle: "Registered Trademarks",
     marksIntro:
-      "The following trademarks are registered to Tianjin Jiuding Yangguang HVAC Co., Ltd. (formerly Tianjin Jiuding Stainless Steel Products Co., Ltd. — the same company under its new name):",
+      "The following trademarks are registered to Tianjin Jiuding Yangguang HVAC Co., Ltd. (formerly Tianjin Jiuding Stainless Steel Products Co., Ltd. — the same company under its new name). The 5 most commonly used are listed here; the full list of registered trademarks is on our Certifications page:",
     marks: [
       { name: "九鼎散热器 (Jiuding Radiator)", reg: "Reg. No. 71721073" },
       { name: "九鼎 (Jiuding)", reg: "Reg. No. 13502959" },
@@ -130,6 +133,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     ],
     cnipaNote:
       "Trademark details are subject to the official records of the China National Intellectual Property Administration (CNIPA).",
+    fullListLink: "See the full trademark list →",
     jiudingTitle: "About JIUDING",
     jiudingBody: [
       "JIUDING is the Latin-script form of our Chinese brand name 九鼎 (Jiuding). It is the name you will see on export products, in photo watermarks and across our overseas marketing.",
@@ -163,7 +167,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       "Официальное заявление компании Tianjin Jiuding Yangguang HVAC Co., Ltd. о зарегистрированных товарных знаках, написании JIUDING и признаках оригинальной продукции.",
     marksTitle: "Зарегистрированные товарные знаки",
     marksIntro:
-      "Следующие товарные знаки зарегистрированы на компанию Tianjin Jiuding Yangguang HVAC Co., Ltd. (ранее — Tianjin Jiuding Stainless Steel Products Co., Ltd.; та же компания после смены названия):",
+      "Следующие товарные знаки зарегистрированы на компанию Tianjin Jiuding Yangguang HVAC Co., Ltd. (ранее — Tianjin Jiuding Stainless Steel Products Co., Ltd.; та же компания после смены названия). Здесь приведены 5 основных; полный перечень зарегистрированных товарных знаков — на странице сертификатов:",
     marks: [
       { name: "九鼎散热器 (Jiuding Radiator)", reg: "Рег. № 71721073" },
       { name: "九鼎 (Jiuding)", reg: "Рег. № 13502959" },
@@ -173,6 +177,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     ],
     cnipaNote:
       "Сведения о товарных знаках приведены в соответствии с реестром Государственного управления по интеллектуальной собственности КНР (CNIPA).",
+    fullListLink: "Полный перечень товарных знаков →",
     jiudingTitle: "О названии JIUDING",
     jiudingBody: [
       "JIUDING — это написание латиницей нашего китайского бренда 九鼎 (Jiuding). Именно это название используется на экспортной продукции, в водяных знаках на фотографиях и в зарубежных рекламных материалах.",
@@ -207,7 +212,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       "Tianjin Jiuding Yangguang HVAC Co., Ltd. компанийн бүртгэлтэй барааны тэмдэг, JIUDING нэрийн бичлэг болон жинхэнэ бүтээгдэхүүнийг таних тухай албан мэдэгдэл.",
     marksTitle: "Бүртгэлтэй барааны тэмдгүүд",
     marksIntro:
-      "Дараах барааны тэмдгүүд Tianjin Jiuding Yangguang HVAC Co., Ltd. (хуучин нэр нь Tianjin Jiuding Stainless Steel Products Co., Ltd. — нэрээ өөрчилсөн нэг компани) нэр дээр бүртгэлтэй:",
+      "Дараах барааны тэмдгүүд Tianjin Jiuding Yangguang HVAC Co., Ltd. (хуучин нэр нь Tianjin Jiuding Stainless Steel Products Co., Ltd. — нэрээ өөрчилсөн нэг компани) нэр дээр бүртгэлтэй. Энд түгээмэл хэрэглэгддэг 5-ыг жагсаав; бүртгэлтэй барааны тэмдгийн бүрэн жагсаалтыг гэрчилгээний хуудаснаас үзнэ үү:",
     marks: [
       { name: "九鼎散热器 (Jiuding Radiator)", reg: "Бүртгэлийн № 71721073" },
       { name: "九鼎 (Jiuding)", reg: "Бүртгэлийн № 13502959" },
@@ -217,6 +222,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     ],
     cnipaNote:
       "Барааны тэмдгийн мэдээлэл нь БНХАУ-ын Оюуны өмчийн улсын захиргааны (CNIPA) бүртгэлээр баталгаажна.",
+    fullListLink: "Барааны тэмдгийн бүрэн жагсаалт →",
     jiudingTitle: "JIUDING гэж юу вэ",
     jiudingBody: [
       "JIUDING бол манай хятад брэнд 九鼎 (Jiuding)-ийн латин үсгийн бичлэг юм. Экспортын бүтээгдэхүүн, зургийн усан тэмдэг болон гадаад сурталчилгаанд энэ нэрийг ашигладаг.",
@@ -250,7 +256,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
       "Comunicado oficial de Tianjin Jiuding Yangguang HVAC Co., Ltd. sobre sus marcas registradas, el nombre JIUDING y cómo identificar los productos originales.",
     marksTitle: "Marcas registradas",
     marksIntro:
-      "Las siguientes marcas están registradas a nombre de Tianjin Jiuding Yangguang HVAC Co., Ltd. (anteriormente Tianjin Jiuding Stainless Steel Products Co., Ltd.; la misma empresa tras su cambio de denominación):",
+      "Las siguientes marcas están registradas a nombre de Tianjin Jiuding Yangguang HVAC Co., Ltd. (anteriormente Tianjin Jiuding Stainless Steel Products Co., Ltd.; la misma empresa tras su cambio de denominación). Aquí figuran las 5 de uso más habitual; la lista completa de marcas registradas está en nuestra página de certificaciones:",
     marks: [
       { name: "九鼎散热器 (Jiuding Radiator)", reg: "Registro n.º 71721073" },
       { name: "九鼎 (Jiuding)", reg: "Registro n.º 13502959" },
@@ -260,6 +266,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     ],
     cnipaNote:
       "La información sobre las marcas se rige por el registro oficial de la Administración Nacional de Propiedad Intelectual de China (CNIPA).",
+    fullListLink: "Ver la lista completa de marcas →",
     jiudingTitle: "Sobre JIUDING",
     jiudingBody: [
       "JIUDING es la escritura en alfabeto latino de nuestra marca china 九鼎 (Jiuding). Es el nombre que verá en los productos de exportación, en las marcas de agua de las fotografías y en nuestra comunicación internacional.",
@@ -333,6 +340,11 @@ export default async function TrademarksPage({
               ))}
             </div>
             <p className="text-gray-500 leading-relaxed text-base">{t.cnipaNote}</p>
+            <p className="mt-3 text-base">
+              <Link href={`/${locale}/credentials`} className="text-[var(--jd-red)] font-semibold hover:underline">
+                {t.fullListLink}
+              </Link>
+            </p>
           </article>
 
           {/* b) JIUDING 说明 */}

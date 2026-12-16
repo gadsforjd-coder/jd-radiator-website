@@ -1,14 +1,14 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
-import { COUNTRIES, type Country } from "@/lib/countries";
+import { COUNTRIES, countryByIso, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../../ContactContext";
 import NoJsInquiryHelp from "../../NoJsInquiryHelp";
@@ -63,6 +63,8 @@ export default function QuickInquiry({
   location?: "list" | "detail" | "home";
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Server-provided localized text for 429 (rate limit); else the generic error.
+  const [errMsg, setErrMsg] = useState("");
   const mailto = useMailtoBuilder();
   const [hint, setHint] = useState("");
   // Assigned salesperson shown to this visitor — sent as `shown_sales` so the
@@ -74,6 +76,19 @@ export default function QuickInquiry({
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
       : null,
   );
+  const countryTouched = useRef(false);
+  // No country chosen yet → preselect from the visitor's IP country (edge geo
+  // cookie `jd_cc` set by middleware; bots/unknown IP get none, and a country we
+  // don't carry is ignored) — same source and rule as ContactForm. Read on the
+  // client so the product pages stay statically generated. Editable.
+  useEffect(() => {
+    if (countryTouched.current || country) return;
+    const m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    const ip = m ? countryByIso(m[1]) : null;
+    if (ip) setCountry(ip);
+    // Mount-only: later changes are driven by the visitor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The submit button's data-umami-event="quick_inquiry_submit" counts every
   // TAP, including taps the browser's required-field check or the country
   // check stop before any request is sent (2026-12-12: 10 Yandex taps with no
@@ -146,7 +161,9 @@ export default function QuickInquiry({
         body: JSON.stringify(payload),
       });
       httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; phoneOnly?: boolean };
+      const j = (await res.json()) as { ok?: boolean; message?: string; phoneOnly?: boolean };
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
     } catch {
@@ -228,6 +245,7 @@ export default function QuickInquiry({
         <CountryPicker
           value={country}
           onChange={(c) => {
+            countryTouched.current = true;
             setCountry(c);
           }}
           locale={locale}
@@ -279,7 +297,7 @@ export default function QuickInquiry({
 
       {status === "error" && (
         <p className="text-red-600 text-sm mt-3">
-          {t.error}{" "}
+          {errMsg || t.error}{" "}
           {FALLBACK_EMAILS.map((em, i) => (
             <span key={em}>
               {i > 0 && " / "}
