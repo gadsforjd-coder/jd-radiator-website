@@ -10,6 +10,10 @@ import {
   SUPPLY_PRESETS,
   SUPPLY_DEFAULT,
   computeSizing,
+  computeFromWatts,
+  KNOWN_WATTS_MIN,
+  KNOWN_WATTS_MAX,
+  type SizingMode,
   parseRange,
   parseHeights,
   primaryCategory,
@@ -20,6 +24,7 @@ import {
   designerRec,
   towelRec,
   surplusPct,
+  sectionsBeyondSingle,
   HEAT_PUMP_SUPPLY,
   type RoomType,
   type Insulation,
@@ -29,6 +34,7 @@ import {
 import { panelSizes } from "@/lib/panelSizes";
 import { HEAT_TABLE, TOWEL_TABLE } from "@/lib/heatTable";
 import CountryPicker from "@/components/CountryPicker";
+import SizingModeSwitch, { trackSizingModeEntry } from "@/components/SizingModeSwitch";
 
 const dicts: Record<string, Promise<Record<string, Record<string, string>>>> = {
   en: import("@/dictionaries/en.json").then((m) => m.default as never),
@@ -57,7 +63,7 @@ const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heat
 //  range    → no per-size data: the series range up to the tallest fitting height
 type Card =
   | { kind: "plan"; h: number; l: number; d: number; unit: number; enough: boolean }
-  | { kind: "sections"; n: number; h?: number; perSection: number }
+  | { kind: "sections"; n: number; h?: number; perSection: number; beyond: boolean } // beyond: n > MAX_SECTIONS_PER_RADIATOR → no count shown
   | { kind: "range"; min: number; max: number };
 type Rec = { p: Ranked; card: Card };
 type Slot = { installH: number; installW: number };
@@ -80,19 +86,24 @@ function cardFor(p: Ranked, q: number, slot: Slot): Card | null {
     return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, enough: r.enough } : null;
   }
   if (p.heightList.length === 0) {
-    return p.perSection ? { kind: "sections", n: Math.max(1, Math.ceil(q / p.max)), perSection: p.max } : { kind: "range", min: p.min, max: p.max };
+    return p.perSection ? sectionsCard(q, p.max) : { kind: "range", min: p.min, max: p.max };
   }
   const h = tallestFittingHeight(p.heightList, installH);
   if (h === undefined) return null;
   const atH = Math.round(outputAtHeight(h, p.heightList, p.min, p.max));
-  return p.perSection ? { kind: "sections", n: Math.max(1, Math.ceil(q / atH)), h, perSection: atH } : { kind: "range", min: p.min, max: atH };
+  return p.perSection ? sectionsCard(q, atH, h) : { kind: "range", min: p.min, max: atH };
+}
+
+function sectionsCard(q: number, perSection: number, h?: number): Card {
+  const n = Math.max(1, Math.ceil(q / perSection));
+  return { kind: "sections", n, h, perSection, beyond: sectionsBeyondSingle(n) };
 }
 
 // Rank key inside one family (v1.3): a single unit that covers the need first,
 // least oversizing; otherwise the biggest single output first.
 const rankKey = (c: Card, q: number): [number, number] =>
   c.kind === "plan" ? (c.enough ? [0, c.unit] : [1, -c.unit])
-  : c.kind === "sections" ? [0, c.n * c.perSection]
+  : c.kind === "sections" ? (c.beyond ? [1, -c.perSection] : [0, c.n * c.perSection])
   : c.max >= q ? [0, c.max] : [1, -c.max];
 
 function bestOf(cat: Category, q: number, slot: Slot): Rec | undefined {
@@ -147,6 +158,10 @@ type CalcResult = {
 export default function CalculatorPage({ params }: { params: Promise<{ lang: string }> }) {
   const [locale, setLocale] = useState<Locale>("en");
   const [d, setD] = useState<Record<string, Record<string, string>> | null>(null);
+  // Calculator P1: "I already know the watts" mode (?mode=watts deep link).
+  const [mode, setMode] = useState<SizingMode>("room");
+  const [knownWatts, setKnownWatts] = useState("");
+  const knownWattsRef = useRef<HTMLInputElement>(null);
   // Dimensions stored as raw strings so inputs can be cleared / free of leading zeros.
   const [length, setLength] = useState("5");
   const [width, setWidth] = useState("4");
@@ -181,6 +196,14 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
       dicts[l].then(setD);
     });
   }, [params]);
+  // ?mode=watts deep link: open in watts mode and log sizing_mode once (no
+  // click happens, so the declarative event would never fire).
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("mode") === "watts") {
+      setMode("watts");
+      trackSizingModeEntry("watts", "calculator");
+    }
+  }, []);
 
   if (!d) return null;
   const t = d.calculator;
@@ -194,6 +217,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   }
 
   function reset() {
+    setKnownWatts("");
     setLength("");
     setWidth("");
     setHeight("");
@@ -228,10 +252,20 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   const supplyCustomNum = parseFloat(supplyCustom);
   const badSupply = isCustomSupply && !(Number.isFinite(supplyCustomNum) && supplyCustomNum >= 45 && supplyCustomNum <= 95);
   const errSupply = submitted && badSupply;
+  const isWatts = mode === "watts";
+  const knownWattsNum = parseFloat(knownWatts);
+  const badKnownWatts = !(Number.isFinite(knownWattsNum) && knownWattsNum >= KNOWN_WATTS_MIN && knownWattsNum <= KNOWN_WATTS_MAX);
+  const errKnownWatts = submitted && badKnownWatts;
+  // Watts mode skips the room estimate (dims / insulation / country); heating
+  // method (required) and room type still steer which family is recommended.
   const requiredChecks: [boolean, React.RefObject<HTMLInputElement | HTMLSelectElement | null>][] = [
-    [!posNum(length), lengthRef],
-    [!posNum(width), widthRef],
-    [!posNum(height), heightRef],
+    ...(isWatts
+      ? ([[badKnownWatts, knownWattsRef]] as [boolean, React.RefObject<HTMLInputElement | null>][])
+      : ([
+          [!posNum(length), lengthRef],
+          [!posNum(width), widthRef],
+          [!posNum(height), heightRef],
+        ] as [boolean, React.RefObject<HTMLInputElement | null>][])),
     [!posNum(installH), installHRef],
     [!posNum(installW), installWRef],
     [heating === "", heatingRef],
@@ -267,7 +301,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
       : null;
   const result: CalcResult | null = snap
     ? (() => {
-        const s = computeSizing({ length: parseFloat(length), width: parseFloat(width), height: parseFloat(height), room: snap.room, insulation: snap.insulation, climateFactor: snap.climateFactor, supplyTemp: snap.supplyTemp });
+        const s = isWatts ? computeFromWatts(knownWattsNum, snap.supplyTemp) : computeSizing({ length: parseFloat(length), width: parseFloat(width), height: parseFloat(height), room: snap.room, insulation: snap.insulation, climateFactor: snap.climateFactor, supplyTemp: snap.supplyTemp });
         return { volume: s.volume, roomLoad: s.qRoom, ratedNeed: s.qRatedNeed, supply: s.supply, deltaT: s.deltaT, factor: s.F };
       })()
     : null;
@@ -279,7 +313,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   // Headline figure on the right of each card.
   const outputText = (c: Card) =>
     c.kind === "plan" ? W(c.unit)
-    : c.kind === "sections" ? (c.h !== undefined ? fmt(t.sectionsEstAtHeight, { n: c.n, h: c.h }) : fmt(t.sectionsEst, { n: c.n }))
+    : c.kind === "sections" ? (c.beyond ? t.sectionsBeyondShort : c.h !== undefined ? fmt(t.sectionsEstAtHeight, { n: c.n, h: c.h }) : fmt(t.sectionsEst, { n: c.n }))
     : `${c.min.toLocaleString()}–${W(c.max)}`;
   // Plain-text plan for the inquiry message: lead model + size only (v1.3: no count).
   const planText = (r: Rec) =>
@@ -288,7 +322,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
       : r.card.kind === "sections"
         ? (r.card.h !== undefined ? `${r.p.model} ${d.products.sectionHeight} ${r.card.h} mm` : r.p.model)
         : r.p.model;
-  const isShort = (c: Card) => (c.kind === "plan" && !c.enough) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
+  const isShort = (c: Card) => (c.kind === "plan" && !c.enough) || (c.kind === "sections" && c.beyond) || (c.kind === "range" && c.max < (result?.ratedNeed ?? 0));
   const quoteHref = (r: Rec) => `/${locale}/contact?msg=${encodeURIComponent(fmt(t.quoteMsg, { plan: planText(r), watts: result?.ratedNeed.toLocaleString() ?? "" }))}`;
   // Detail lines under the headline. "✓ covers" only when total ≥ rated need.
   function cardDetail(c: Card, primary = false) {
@@ -308,6 +342,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
       );
     }
     if (c.kind === "sections") {
+      if (c.beyond) return <p className="text-sm text-[var(--jd-orange-dark)] font-semibold mt-2">{t.sectionsBeyond}</p>;
       return <p className="text-sm text-gray-600 mt-2">{t.sectionsNote}</p>;
     }
     return c.max >= need ? (
@@ -350,6 +385,17 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
 
       <div className="grid lg:grid-cols-2 gap-12">
         <div className="bg-gray-50 p-8 lg:p-12 rounded-lg">
+          <SizingModeSwitch mode={mode} onChange={(m) => { setMode(m); setSubmitted(false); }} labels={t as { modeRoom: string; modeWatts: string }} src="calculator" />
+          {isWatts ? (
+            <>
+              <label className="block mb-2">
+                <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.knownWatts}<Req /></span>
+                <input ref={knownWattsRef} type="number" min={KNOWN_WATTS_MIN} max={KNOWN_WATTS_MAX} step="10" value={knownWatts} onChange={(e) => setKnownWatts(e.target.value)} placeholder={`${KNOWN_WATTS_MIN}–${KNOWN_WATTS_MAX}`} className={reqCls(errKnownWatts)} />
+              </label>
+              <p className="text-xs text-gray-500 leading-relaxed mb-5">{t.knownWattsHint}</p>
+            </>
+          ) : (
+          <>
           <div className="grid grid-cols-2 gap-5 mb-5">
             <label className="block">
               <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.roomLength}<Req /></span>
@@ -364,6 +410,8 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.roomHeight}<Req /></span>
             <input ref={heightRef} type="number" min="2" max="6" step="0.1" value={height} onChange={(e) => setHeight(e.target.value)} className={reqCls(errHeight)} />
           </label>
+          </>
+          )}
           <div className="grid grid-cols-2 gap-5 mb-2">
             <label className="block">
               <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.installHeight}<Req /></span>
@@ -385,6 +433,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               <option value="office">{t.roomTypeOffice}</option>
             </select>
           </label>
+          {!isWatts && (
           <label className="block mb-5">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.insulation}</span>
             <select value={insulation} onChange={(e) => setInsulation(e.target.value as Insulation)} className={selectCls}>
@@ -393,6 +442,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               <option value="poor">{t.insulationPoor}</option>
             </select>
           </label>
+          )}
 
           <label className="block mb-2">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.heatingMethod}<Req /></span>
@@ -406,11 +456,15 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
             {heating === "central" ? t.heatingCentralDesc : heating === "independent" ? t.heatingIndependentDesc : t.heatingSelectHint}
           </p>
 
+          {!isWatts && (
+          <>
           <div className="block mb-2">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.country}</span>
             <CountryPicker value={country} onChange={setCountry} locale={locale} dict={t} className={selectCls} />
           </div>
           <p className="text-xs text-gray-500 leading-relaxed mb-5">{t.countryHint}</p>
+          </>
+          )}
 
           <label className="block mb-2">
             <span className="text-sm font-semibold text-gray-700 mb-1 block">{t.waterTemp}</span>
@@ -467,12 +521,18 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
               <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
                 <h3 className="text-lg font-bold mb-4">{t.howTitle}</h3>
                 <ul className="space-y-2 text-sm text-gray-600 leading-relaxed">
-                  <li>{fmt(t.howVolume, { v: result.volume.toFixed(2) })}</li>
-                  <li>{t.howFormula}</li>
-                  <li>{fmt(t.howInsulation, { level: insulationLabel[insulation], q: INSULATION_COEFF[insulation] })}</li>
-                  <li>{fmt(t.howRoom, { room: roomLabel[room], f: ROOM_FACTOR[room] })}</li>
-                  <li>{fmt(t.howClimate, { country: climateLabel, f: climateFactor })}</li>
-                  <li className="font-semibold text-gray-800">{fmt(t.howRoomLoad, { watts: result.roomLoad.toLocaleString() })}</li>
+                  {isWatts ? (
+                    <li className="font-semibold text-gray-800">{fmt(t.howKnownWatts, { watts: result.roomLoad.toLocaleString() })}</li>
+                  ) : (
+                    <>
+                      <li>{fmt(t.howVolume, { v: result.volume.toFixed(2) })}</li>
+                      <li>{t.howFormula}</li>
+                      <li>{fmt(t.howInsulation, { level: insulationLabel[insulation], q: INSULATION_COEFF[insulation] })}</li>
+                      <li>{fmt(t.howRoom, { room: roomLabel[room], f: ROOM_FACTOR[room] })}</li>
+                      <li>{fmt(t.howClimate, { country: climateLabel, f: climateFactor })}</li>
+                      <li className="font-semibold text-gray-800">{fmt(t.howRoomLoad, { watts: result.roomLoad.toLocaleString() })}</li>
+                    </>
+                  )}
                   <li className="pt-2 border-t border-gray-100">{fmt(t.howDeltaT, { supply: result.supply, dt: result.deltaT })}</li>
                   <li>{fmt(t.howFactor, { f: result.factor.toFixed(2) })}</li>
                   <li className="font-semibold text-gray-800">{fmt(t.howRatedNeed, { watts: result.ratedNeed.toLocaleString() })}</li>

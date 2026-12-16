@@ -55,13 +55,55 @@ export function computeSizing(input: SizingInput): SizingResult {
   const volume = length * width * height;
   const qRoom = round10(volume * INSULATION_COEFF[insulation] * ROOM_FACTOR[room] * climateFactor);
 
-  // ΔT correction: return assumed 10°C below flow, room 20°C → mean water − room.
+  return { volume, ...ratedFromLoad(qRoom, supplyTemp) };
+}
+
+// ΔT correction: return assumed 10°C below flow, room 20°C → mean water − room.
+// F = (ΔT50 / ΔT)^n with the uniform exponent n = 1.3 (per-model tested
+// exponents replace it once the technical department supplies them).
+export function deltaCorrection(supplyTemp: number): { supply: number; deltaT: number; F: number } {
   const supply = clamp(supplyTemp, 45, 95);
   const deltaT = supply - 25;
-  const F = Math.pow(DELTA_RATED / deltaT, EMITTER_EXPONENT);
-  const qRatedNeed = round10(qRoom * F);
+  return { supply, deltaT, F: Math.pow(DELTA_RATED / deltaT, EMITTER_EXPONENT) };
+}
 
-  return { volume, qRoom, supply, deltaT, F, qRatedNeed };
+// Room heat load (W, at the operating flow temperature) → required EN442 ΔT50
+// rated output.
+function ratedFromLoad(qRoom: number, supplyTemp: number): Omit<SizingResult, "volume"> {
+  const { supply, deltaT, F } = deltaCorrection(supplyTemp);
+  return { qRoom, supply, deltaT, F, qRatedNeed: round10(qRoom * F) };
+}
+
+// Calculator P1 "I already know the watts" (owner 2026-12-16): the buyer gives
+// the room heat load directly (from a heat-loss calc / HVAC design), skipping
+// the room estimate. Same ΔT correction and the same single-unit pick rules.
+export type SizingMode = "room" | "watts";
+export const KNOWN_WATTS_MIN = 100;
+export const KNOWN_WATTS_MAX = 20000;
+export function computeFromWatts(watts: number, supplyTemp: number): SizingResult {
+  return { volume: 0, ...ratedFromLoad(Math.round(watts), supplyTemp) };
+}
+
+// Column / bimetal: the most sections we will quote as ONE radiator group.
+// Above this the need is beyond a single radiator — no count is shown; the
+// buyer is told to split it over several radiators or contact sales.
+// 临时值·待技术部确认; later switch to install-width based check when
+// per-section width data exists.
+export const MAX_SECTIONS_PER_RADIATOR = 30;
+export const sectionsBeyondSingle = (n: number) => n > MAX_SECTIONS_PER_RADIATOR;
+
+// Calculator P1 dynamic size table: EN442 ΔT50 rated output → output at the
+// chosen flow temperature, Φ = Φ50 × (ΔT/50)^n. n = the model's tested
+// exponent (else 1.3). When the row declares its ΔT30 output (DoP), n is
+// derived from the ΔT50/ΔT30 pair and ΔT30 returns the declared value, so the
+// 55/45 °C column matches the spec row's ΔT30 figures exactly.
+export function outputAtSupply(qRated: number, supplyTemp: number, n: number = EMITTER_EXPONENT, q30?: number): number {
+  const { deltaT } = deltaCorrection(supplyTemp);
+  if (q30) {
+    if (deltaT === 30) return q30;
+    n = Math.log(qRated / q30) / Math.log(DELTA_RATED / 30);
+  }
+  return Math.round(qRated * Math.pow(deltaT / DELTA_RATED, n));
 }
 
 // Parse a spec heatRange string into { min, max, perSection }.

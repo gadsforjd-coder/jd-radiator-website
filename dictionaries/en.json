@@ -107,7 +107,12 @@
     "recTowel": "Recommended: {h} × {w} mm (depth {d} mm, {bars} bars), ≈{q} W per unit",
     "designerSD": "Single-row (SD)",
     "designerDD": "Double-row (DD)",
-    "recHeight": "Recommended: {h} mm height"
+    "recHeight": "Recommended: {h} mm height",
+    "sizerEntry": "Help me choose a size",
+    "sizerEntryWatts": "Know the watts? Pick directly",
+    "sizerEntryHint": "Enter your room size or the watts you need and get a single size of this model.",
+    "sizeTableTemp": "Show output at flow temperature",
+    "sizeTableNoteAt": "Heat output shown at {supply}/{ret} °C, converted from the EN 442 ΔT50 rating with the tested exponent (600 mm height tested to EN 442; other heights scaled from the 600 mm test ratio), for reference only. Custom lengths available on request."
   },
   "tech": {
     "kicker": "Core Technology",
@@ -310,11 +315,18 @@
     "planShort": "The largest single unit that fits this space gives about {q} W — {gap} W short of the {need} W you need. If one unit is not enough, how many units and where to mount them should be decided by your installer on site.",
     "planMaxInSlot": "Largest size that fits this space",
     "sectionsNote": "Section width to be confirmed; the mounting position should be decided by your installer on site.",
+    "sectionsBeyond": "Beyond a single radiator's range — install as several radiators or contact sales",
+    "sectionsBeyondShort": "Several radiators needed",
     "rangeNote": "Please contact our sales team to confirm the exact size; the mounting position should be decided by your installer on site.",
     "quoteCta": "Request a quote for this plan",
     "quoteMsg": "I'd like a quote for: {plan} (rated output needed ≥ {watts} W)",
     "heatPump": "heat pump",
-    "incomplete": "Please complete all required fields"
+    "incomplete": "Please complete all required fields",
+    "modeRoom": "Estimate from my room",
+    "modeWatts": "I already know the watts",
+    "knownWatts": "Required heat output (W)",
+    "knownWattsHint": "Enter the room heat load from your HVAC design or heat-loss calculation (the watts needed at your actual water temperature). We convert it to the EN 442 ΔT50 rating for your flow temperature, then pick a single size.",
+    "howKnownWatts": "Known room heat load = {watts} W (room estimate skipped)"
   },
   "applications": {
     "kicker": "Applications",

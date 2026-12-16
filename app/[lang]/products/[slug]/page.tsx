@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
-import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
+import { getPanelSizes, panelDepth, PANEL_EXPONENT } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
@@ -12,6 +12,8 @@ import { notFound } from "next/navigation";
 import ProductGallery from "./ProductGallery";
 import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
+import SizerEntry from "./SizerEntry";
+import PanelSizeTable from "./PanelSizeTable";
 import { generatedDescription, getProductExtras } from "@/lib/productCopy";
 import { getBuyerPage } from "@/lib/productBuyerPages";
 import BuyerProductPage from "./BuyerProductPage";
@@ -249,7 +251,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <>
     <ProductJsonLd product={product} lang={locale} />
     <BreadcrumbJsonLd lang={locale} model={product.model} slug={product.slug} homeName={d.nav.home} productsName={d.nav.products} />
-    <div className="py-24 px-6 lg:px-14">
+    <div className="pt-6 pb-24 lg:pt-24 px-6 lg:px-14">
       <Link href={`/${locale}/products`} className="text-[var(--jd-red)] font-bold text-sm hover:underline">{d.products.backToProducts}</Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
@@ -260,6 +262,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span className="text-6xl font-black text-gray-200">{product.model}</span>
           </div>
         )}
+        {/* Mobile: the sizer entry sits right under the main image so it is
+            inside the first viewport (the title block starts below it). */}
+        <SizerEntry t={d.products} placement="mobile" className="lg:hidden -mt-8" />
 
         <div>
           <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-1">{labels[product.category]}</p>
@@ -293,6 +298,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p className="text-sm text-gray-600 leading-relaxed">{d.products.marketLine2}</p>
           </div>
 
+          {/* Calculator P1: first-screen sizing entry → opens the sizer below */}
+          <SizerEntry t={d.products} className="hidden lg:block mb-6" />
           {/* First-screen one-step quick inquiry: minimal fields, submits in
               place (no page jump). The full attachment-capable form stays linked
               inside it and via the CTA below. */}
@@ -330,34 +337,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {panelSizes.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.sizeTableTitle}</h2>
-              <div className="max-h-[420px] overflow-auto border border-gray-100 rounded">
-                <table className="w-full text-left text-sm">
-                  <thead className="sticky top-0 bg-gray-50">
-                    <tr>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.height} ({u.mm})</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.length} ({u.mm})</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.depth} ({u.mm})</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatOutput} ({u.w})</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.weight} ({u.kg})</th>
-                      <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})*</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {panelSizes.map((s) => (
-                      <tr key={`${s.h}x${s.l}`} className="border-t border-gray-100">
-                        <td className="py-2 px-3 text-gray-600">{s.h}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.l}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.d}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.q}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.w ?? "—"}</td>
-                        <td className="py-2 px-3 text-gray-600">{s.v ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
               <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
-              <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
             </div>
           )}
 
