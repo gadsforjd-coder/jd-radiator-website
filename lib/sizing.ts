@@ -95,18 +95,36 @@ export function computeFromWatts(watts: number, supplyTemp: number): SizingResul
 export const MAX_SECTIONS_PER_RADIATOR = 30;
 export const sectionsBeyondSingle = (n: number) => n > MAX_SECTIONS_PER_RADIATOR;
 
+// Audit B02 (12-16): ONE section-count rule for the standalone calculator and
+// the product-page sizer. The count comes from the UNROUNDED per-section output
+// (e.g. JDGZ4 at 500 mm = 104.667 W → 3150 W needs 31 sections, not 30 from a
+// pre-rounded 105 W); round the per-section figure only for display. The tiny
+// epsilon keeps an exact multiple (float noise like 30.0000000001) at 30.
+export interface SectionsPlan { n: number; perSection: number; beyond: boolean }
+export function sectionsFor(qNeed: number, perSection: number): SectionsPlan {
+  const n = Math.max(1, Math.ceil(qNeed / perSection - 1e-9));
+  return { n, perSection, beyond: sectionsBeyondSingle(n) };
+}
+
 // Calculator P1 dynamic size table: EN442 ΔT50 rated output → output at the
 // chosen flow temperature, Φ = Φ50 × (ΔT/50)^n. n = the model's tested
 // exponent (else 1.3). When the row declares its ΔT30 output (DoP), n is
 // derived from the ΔT50/ΔT30 pair and ΔT30 returns the declared value, so the
 // 55/45 °C column matches the spec row's ΔT30 figures exactly.
-export function outputAtSupply(qRated: number, supplyTemp: number, n: number = EMITTER_EXPONENT, q30?: number): number {
+// UNROUNDED — audit B01 (12-16): the recommendation compares this exact value
+// with the load; only the displayed figure is rounded (outputAtSupply).
+export function outputAtSupplyExact(qRated: number, supplyTemp: number, n: number = EMITTER_EXPONENT, q30?: number): number {
   const { deltaT } = deltaCorrection(supplyTemp);
+  if (deltaT === DELTA_RATED) return qRated;
   if (q30) {
     if (deltaT === 30) return q30;
     n = Math.log(qRated / q30) / Math.log(DELTA_RATED / 30);
   }
-  return Math.round(qRated * Math.pow(deltaT / DELTA_RATED, n));
+  return qRated * Math.pow(deltaT / DELTA_RATED, n);
+}
+// Displayed (rounded) value — the size table and the recommendation cards.
+export function outputAtSupply(qRated: number, supplyTemp: number, n: number = EMITTER_EXPONENT, q30?: number): number {
+  return Math.round(outputAtSupplyExact(qRated, supplyTemp, n, q30));
 }
 
 // Parse a spec heatRange string into { min, max, perSection }.
@@ -226,22 +244,33 @@ export const surplusPct = (total: number, need: number) => (need > 0 ? Math.roun
 // If one size covers the need we recommend it; if not, we show the largest size
 // that fits and how far short it is — no unit count, no total: how many and
 // where is the installer's call on site.
-export interface PanelSizeRow { h: number; l: number; d: number; w?: number; q: number }
+//
+// Audit B01 (12-16): panels are compared at the ACTUAL water temperature —
+// each row's UNROUNDED output at the flow temperature (model exponent; 22K rows
+// use their declared ΔT30 pair, exactly like the size table) against the room
+// heat load (qRoom), not the rated row output against a rated need converted
+// with the uniform 1.3. So the recommendation and the size table always agree.
+export interface PanelSizeRow { h: number; l: number; d: number; w?: number; q: number; q30?: number }
 export interface PanelPick<S extends PanelSizeRow = PanelSizeRow> {
   size: S;
-  enough: boolean; // size.q ≥ need
+  out: number; // unrounded output at the flow temperature, W
+  enough: boolean; // out ≥ load
 }
 
 // Best single size for ONE panel model (h ≤ maxH, l ≤ maxL; ≤0 = no limit).
-// Enough: smallest surplus → shorter length. Not enough: largest output →
-// shorter length. null only when no size fits the slot.
-export function pickPanel<S extends PanelSizeRow>(sizes: S[], qNeed: number, maxH: number, maxL: number): PanelPick<S> | null {
-  const pool = sizes.filter((s) => fitsInstall(s.h, s.l, maxH, maxL) && s.q > 0);
+// qLoad = heat load at the operating temperature (SizingResult.qRoom);
+// supplyTemp/n = flow temperature and the model's exponent (defaults: rated
+// ΔT50, where out = q). Enough: smallest surplus → shorter length. Not enough:
+// largest output → shorter length. null only when no size fits the slot.
+export function pickPanel<S extends PanelSizeRow>(sizes: S[], qLoad: number, maxH: number, maxL: number, supplyTemp: number = RATED_SUPPLY, n?: number): PanelPick<S> | null {
+  const pool = sizes
+    .filter((s) => fitsInstall(s.h, s.l, maxH, maxL) && s.q > 0)
+    .map((size) => ({ size, out: outputAtSupplyExact(size.q, supplyTemp, n, size.q30) }));
   if (pool.length === 0) return null;
-  const ok = pool.filter((s) => s.q >= qNeed).sort((a, b) => a.q - b.q || a.l - b.l);
-  if (ok.length) return { size: ok[0], enough: true };
-  const best = [...pool].sort((a, b) => b.q - a.q || a.l - b.l)[0];
-  return { size: best, enough: false };
+  const ok = pool.filter((p) => p.out >= qLoad).sort((a, b) => a.out - b.out || a.size.l - b.size.l);
+  if (ok.length) return { ...ok[0], enough: true };
+  const best = [...pool].sort((a, b) => b.out - a.out || a.size.l - b.size.l)[0];
+  return { ...best, enough: false };
 }
 
 // Owner priority for independent heating (2026-07-11): 22K → 21K → 33K;
@@ -252,16 +281,17 @@ export const PANEL_PREF = ["jd-22k", "jd-21k", "jd-33k"] as const;
 // come first, in owner priority 22K > 21K > 33K (surplus NOT compared across
 // models); then models that fall short, largest single output first (so when
 // nothing is enough the lead card is the biggest size that fits, e.g. 33K).
-// Empty when no size of any model fits the slot.
-export function recommendPanels<S extends PanelSizeRow>(sizesBySlug: Record<string, S[]>, qNeed: number, maxH: number, maxL: number): { slug: string; pick: PanelPick<S> }[] {
+// Empty when no size of any model fits the slot. exponents = PANEL_EXPONENT
+// (passed in so this module stays import-free).
+export function recommendPanels<S extends PanelSizeRow>(sizesBySlug: Record<string, S[]>, qLoad: number, maxH: number, maxL: number, supplyTemp: number = RATED_SUPPLY, exponents: Record<string, number> = {}): { slug: string; pick: PanelPick<S> }[] {
   return PANEL_PREF.flatMap((slug, rank) => {
-    const pick = pickPanel(sizesBySlug[slug] ?? [], qNeed, maxH, maxL);
+    const pick = pickPanel(sizesBySlug[slug] ?? [], qLoad, maxH, maxL, supplyTemp, exponents[slug]);
     return pick ? [{ slug, pick, rank }] : [];
   })
     .sort((a, b) =>
       a.pick.enough !== b.pick.enough ? (a.pick.enough ? -1 : 1)
       : a.pick.enough ? a.rank - b.rank
-      : b.pick.size.q - a.pick.size.q || a.rank - b.rank,
+      : b.pick.out - a.pick.out || a.rank - b.rank,
     )
     .map(({ slug, pick }) => ({ slug, pick }));
 }

@@ -24,7 +24,7 @@ import {
   designerRec,
   towelRec,
   surplusPct,
-  sectionsBeyondSingle,
+  sectionsFor,
   HEAT_PUMP_SUPPLY,
   RATED_SUPPLY,
   type RoomType,
@@ -32,7 +32,7 @@ import {
   type Heating,
   type Category,
 } from "@/lib/sizing";
-import { panelSizes } from "@/lib/panelSizes";
+import { panelSizes, PANEL_EXPONENT } from "@/lib/panelSizes";
 import { HEAT_TABLE, TOWEL_TABLE } from "@/lib/heatTable";
 import CountryPicker from "@/components/CountryPicker";
 import SizingModeSwitch, { trackSizingModeEntry } from "@/components/SizingModeSwitch";
@@ -62,42 +62,51 @@ const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heat
 //  sections → column / bimetal sold per section: ≈ N sections at the tallest
 //             listed height that fits (section width not in the data)
 //  range    → no per-size data: the series range up to the tallest fitting height
+//  plan.exact / plan.need: the unit's unrounded output and the need it is
+//             compared with. Panels (audit B01): output at the actual flow
+//             temperature vs the room load, same basis as the size table;
+//             designer / towel: rated output vs rated need.
 type Card =
-  | { kind: "plan"; h: number; l: number; d: number; unit: number; enough: boolean }
+  | { kind: "plan"; h: number; l: number; d: number; unit: number; exact: number; need: number; atSupply: boolean; enough: boolean }
   | { kind: "sections"; n: number; h?: number; perSection: number; beyond: boolean } // beyond: n > MAX_SECTIONS_PER_RADIATOR → no count shown
   | { kind: "range"; min: number; max: number };
 type Rec = { p: Ranked; card: Card };
 type Slot = { installH: number; installW: number };
+// q = rated need (EN442 ΔT50); load + supply = room load at the actual flow
+// temperature (panels are compared on that basis, audit B01).
+type Need = { q: number; load: number; supply: number };
 
-function cardFor(p: Ranked, q: number, slot: Slot): Card | null {
+function cardFor(p: Ranked, need: Need, slot: Slot): Card | null {
   const { installH, installW } = slot;
+  const { q } = need;
   const sizes = panelSizes[p.slug];
   if (p.category === "panel" && sizes?.length) {
-    const pk = pickPanel(sizes, q, installH, installW);
-    return pk ? { kind: "plan", h: pk.size.h, l: pk.size.l, d: pk.size.d, unit: pk.size.q, enough: pk.enough } : null;
+    const pk = pickPanel(sizes, need.load, installH, installW, need.supply, PANEL_EXPONENT[p.slug]);
+    return pk ? { kind: "plan", h: pk.size.h, l: pk.size.l, d: pk.size.d, unit: Math.round(pk.out), exact: pk.out, need: need.load, atSupply: pk.out !== pk.size.q, enough: pk.enough } : null;
   }
   const designer = p.category === "designer" ? HEAT_TABLE[p.slug] : undefined;
   if (designer?.length) {
     const r = designerRec(designer, q, installH, installW);
-    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, enough: r.enough } : null;
+    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, exact: r.watt, need: q, atSupply: false, enough: r.enough } : null;
   }
   const towel = p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
   if (towel?.length) {
     const r = towelRec(towel, q, installH, installW);
-    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, enough: r.enough } : null;
+    return r ? { kind: "plan", h: r.h, l: r.w, d: r.d, unit: r.watt, exact: r.watt, need: q, atSupply: false, enough: r.enough } : null;
   }
   if (p.heightList.length === 0) {
     return p.perSection ? sectionsCard(q, p.max) : { kind: "range", min: p.min, max: p.max };
   }
   const h = tallestFittingHeight(p.heightList, installH);
   if (h === undefined) return null;
-  const atH = Math.round(outputAtHeight(h, p.heightList, p.min, p.max));
-  return p.perSection ? sectionsCard(q, atH, h) : { kind: "range", min: p.min, max: atH };
+  // Unrounded per-section output: the count must not come from a pre-rounded
+  // figure (audit B02) — same lib rule as the product-page sizer.
+  const atH = outputAtHeight(h, p.heightList, p.min, p.max);
+  return p.perSection ? sectionsCard(q, atH, h) : { kind: "range", min: p.min, max: Math.round(atH) };
 }
 
 function sectionsCard(q: number, perSection: number, h?: number): Card {
-  const n = Math.max(1, Math.ceil(q / perSection));
-  return { kind: "sections", n, h, perSection, beyond: sectionsBeyondSingle(n) };
+  return { kind: "sections", h, ...sectionsFor(q, perSection) };
 }
 
 // Rank key inside one family (v1.3): a single unit that covers the need first,
@@ -107,9 +116,10 @@ const rankKey = (c: Card, q: number): [number, number] =>
   : c.kind === "sections" ? (c.beyond ? [1, -c.perSection] : [0, c.n * c.perSection])
   : c.max >= q ? [0, c.max] : [1, -c.max];
 
-function bestOf(cat: Category, q: number, slot: Slot): Rec | undefined {
+function bestOf(cat: Category, need: Need, slot: Slot): Rec | undefined {
+  const q = need.q;
   const recs = RANKED.filter((p) => p.category === cat).flatMap((p) => {
-    const card = cardFor(p, q, slot);
+    const card = cardFor(p, need, slot);
     return card ? [{ p, card }] : [];
   });
   return recs.sort((a, b) => {
@@ -118,21 +128,21 @@ function bestOf(cat: Category, q: number, slot: Slot): Rec | undefined {
   })[0];
 }
 
-function recommend(q: number, room: RoomType, heating: Heating, slot: Slot) {
+function recommend(need: Need, room: RoomType, heating: Heating, slot: Slot) {
   // Panels: 22K / 21K / 33K each with its best single size; enough-first in
   // owner priority 22K > 21K > 33K, then short ones largest first
   // (lib/sizing recommendPanels). 11K never auto.
-  const panels: Rec[] = recommendPanels(panelSizes, q, slot.installH, slot.installW).flatMap(({ slug }) => {
+  const panels: Rec[] = recommendPanels(panelSizes, need.load, slot.installH, slot.installW, need.supply, PANEL_EXPONENT).flatMap(({ slug }) => {
     const p = RANKED.find((r) => r.slug === slug);
-    const card = p && cardFor(p, q, slot);
+    const card = p && cardFor(p, need, slot);
     return p && card ? [{ p, card }] : [];
   });
   const primaryCat = primaryCategory(heating, room);
-  const designer = bestOf("designer", q, slot);
-  const column = bestOf("column", q, slot);
-  const bimetal = bestOf("bimetal", q, slot);
-  const towel = bestOf("towel", q, slot);
-  const primary = primaryCat === "panel" ? panels[0] : primaryCat === "column" ? column : primaryCat === "towel" ? towel : bestOf(primaryCat, q, slot);
+  const designer = bestOf("designer", need, slot);
+  const column = bestOf("column", need, slot);
+  const bimetal = bestOf("bimetal", need, slot);
+  const towel = bestOf("towel", need, slot);
+  const primary = primaryCat === "panel" ? panels[0] : primaryCat === "column" ? column : primaryCat === "towel" ? towel : bestOf(primaryCat, need, slot);
   // Alternatives by context: independent → the other panel types then a welded
   // designer; central → designer, preferred panel, bimetal; bathroom → preferred
   // panel, column, designer.
@@ -306,7 +316,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
         return { volume: s.volume, roomLoad: s.qRoom, ratedNeed: s.qRatedNeed, supply: s.supply, deltaT: s.deltaT, factor: s.F };
       })()
     : null;
-  const rec = snap && result ? recommend(result.ratedNeed, snap.room, snap.heating, snap.slot) : null;
+  const rec = snap && result ? recommend({ q: result.ratedNeed, load: result.roomLoad, supply: result.supply }, snap.room, snap.heating, snap.slot) : null;
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
   const displayName = (p: Ranked) => `${p.model} · ${cat[p.category]}`;
@@ -333,11 +343,14 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
         <div className="text-sm text-gray-600 mt-2 space-y-1">
           <p>{fmt(t.planSize, { h: c.h, l: c.l, d: c.d })}</p>
           {c.enough ? (
-            <p className="text-green-700 font-semibold">✓ {fmt(t.planSingle, { unit: c.unit.toLocaleString(), need: need.toLocaleString(), pct: surplusPct(c.unit, need) })}</p>
+            <p className="text-green-700 font-semibold">✓ {fmt(t.planSingle, { unit: c.unit.toLocaleString(), need: c.need.toLocaleString(), pct: surplusPct(c.exact, c.need) })}</p>
           ) : primary ? (
-            <p className="text-[var(--jd-orange-dark)] font-semibold">{fmt(t.planShort, { q: c.unit.toLocaleString(), need: need.toLocaleString(), gap: (need - c.unit).toLocaleString() })}</p>
+            <p className="text-[var(--jd-orange-dark)] font-semibold">{fmt(t.planShort, { q: c.unit.toLocaleString(), need: c.need.toLocaleString(), gap: Math.ceil(c.need - c.exact).toLocaleString() })}</p>
           ) : (
             <p className="text-gray-500">{t.planMaxInSlot}</p>
+          )}
+          {c.atSupply && result && (
+            <p className="text-xs text-gray-500">{fmt(t.planAtTemp, { supply: result.supply, ret: result.supply - 10 })}</p>
           )}
         </div>
       );
