@@ -58,7 +58,7 @@ export const documents: SiteDocument[] = [
   // the English edition by default; the documents page swaps in the locale edition.
   { id: "panel-catalog", type: "catalog", href: PANEL_CATALOG_BY_LOCALE.en, titleKey: "panelCatalogTitle" },
 
-  // CE / EN 442 test reports (HEATEST s.r.o., Notified Body 2693).
+  // CE / EN 442 test reports (HEATEST s.r.o., EU Notified Body).
   // JDDH D/S = welded designer radiators, double/single panel;
   // 5025 = Φ50×25 profile, 7015 = Φ70×15 profile.
   { id: "en442-jddh-d-5025", type: "en442", href: `${CERTS}/en442-test-report-jddh-d-5025.pdf`, model: "JDDH D 5025", slugs: ["jd50-25"] },
@@ -69,13 +69,13 @@ export const documents: SiteDocument[] = [
   { id: "en442-jdwy-dhe-6015", type: "en442", href: `${CERTS}/en442-test-report-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
 
   // CPR certificates of constancy of performance (EU Regulation 305/2011,
-  // certificate numbers 2693-CPR-0019…0024).
-  { id: "cpr-0019-jddh-d-5025", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0019-jddh-d-5025.pdf`, model: "JDDH D 5025", slugs: ["jd50-25"] },
-  { id: "cpr-0020-jddh-s-5025", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0020-jddh-s-5025.pdf`, model: "JDDH S 5025", slugs: ["jd50-25", "jd50-25jz"] },
-  { id: "cpr-0021-jddh-d-7015", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0021-jddh-d-7015.pdf`, model: "JDDH D 7015", slugs: ["jd70-15"] },
-  { id: "cpr-0022-jddh-s-7015", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0022-jddh-s-7015.pdf`, model: "JDDH S 7015", slugs: ["jd70-15"] },
-  { id: "cpr-0023-jdwy-ch-22y", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0023-jdwy-ch-22y.pdf`, model: "JDWY CH 22Y", slugs: ["jdwy-c"] },
-  { id: "cpr-0024-jdwy-dhe-6015", type: "cpr", href: `${CERTS}/cpr-certificate-2693-0024-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
+  // one per model).
+  { id: "cpr-jddh-d-5025", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-d-5025.pdf`, model: "JDDH D 5025", slugs: ["jd50-25"] },
+  { id: "cpr-jddh-s-5025", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-s-5025.pdf`, model: "JDDH S 5025", slugs: ["jd50-25", "jd50-25jz"] },
+  { id: "cpr-jddh-d-7015", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-d-7015.pdf`, model: "JDDH D 7015", slugs: ["jd70-15"] },
+  { id: "cpr-jddh-s-7015", type: "cpr", href: `${CERTS}/cpr-certificate-jddh-s-7015.pdf`, model: "JDDH S 7015", slugs: ["jd70-15"] },
+  { id: "cpr-jdwy-ch-22y", type: "cpr", href: `${CERTS}/cpr-certificate-jdwy-ch-22y.pdf`, model: "JDWY CH 22Y", slugs: ["jdwy-c"] },
+  { id: "cpr-jdwy-dhe-6015", type: "cpr", href: `${CERTS}/cpr-certificate-jdwy-dhe-6015.pdf`, model: "JDWY DHE 6015", slugs: ["jd60-15df"] },
 
   // Product passports (产品护照) — per-model spec/quality booklets provided by
   // the factory: steel panel series + the 2026-12 new designer / towel models.

@@ -22,6 +22,32 @@ const nextConfig: NextConfig = {
         destination: "https://jdradiator.com/:path*",
         permanent: true,
       },
+      // Certificate files renamed to drop certificate / report numbers (2026-12-16)
+      {
+        source: "/assets/certs/cpr-certificate-2693-:num(\\d{4})-:model",
+        destination: "/assets/certs/cpr-certificate-:model",
+        permanent: true,
+      },
+      {
+        source: "/assets/certs/img/cpr-certificate-2693-:num(\\d{4})-:model",
+        destination: "/assets/certs/img/cpr-certificate-:model",
+        permanent: true,
+      },
+      {
+        source: "/assets/certs/feishu-2026-06-01T08-10-54-393Z-BSRIA_Report_104719-1.pdf",
+        destination: "/assets/certs/ukca-bsria-report-multicolumn-1.pdf",
+        permanent: true,
+      },
+      {
+        source: "/assets/certs/feishu-2026-06-01T08-10-45-925Z-BSRIA_Report_105549-1.pdf",
+        destination: "/assets/certs/ukca-bsria-report-multicolumn-2.pdf",
+        permanent: true,
+      },
+      {
+        source: "/assets/certs/:file(feishu-.*LetterFin-JIUDING\\.pdf)",
+        destination: "/en/credentials",
+        permanent: true,
+      },
       // Legacy downloads page superseded by the documents center
       {
         source: "/:lang(en|ru|mn|es)/downloads",

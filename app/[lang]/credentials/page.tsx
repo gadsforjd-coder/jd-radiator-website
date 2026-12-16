@@ -64,12 +64,12 @@ function SectionHead({ icon, title }: { icon: ReactNode; title: string }) {
 }
 
 const CE_CERTS = [
-  { img: "/assets/certs/img/cpr-certificate-2693-0023-jdwy-ch-22y-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0023-jdwy-ch-22y.pdf", label: "CPR · EN 442 — JDWY-CH 22Y" },
-  { img: "/assets/certs/img/cpr-certificate-2693-0019-jddh-d-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0019-jddh-d-5025.pdf", label: "CPR · EN 442 — JDDH-D 5025" },
-  { img: "/assets/certs/img/cpr-certificate-2693-0020-jddh-s-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0020-jddh-s-5025.pdf", label: "CPR · EN 442 — JDDH-S 5025" },
-  { img: "/assets/certs/img/cpr-certificate-2693-0021-jddh-d-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0021-jddh-d-7015.pdf", label: "CPR · EN 442 — JDDH-D 7015" },
-  { img: "/assets/certs/img/cpr-certificate-2693-0022-jddh-s-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0022-jddh-s-7015.pdf", label: "CPR · EN 442 — JDDH-S 7015" },
-  { img: "/assets/certs/img/cpr-certificate-2693-0024-jdwy-dhe-6015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0024-jdwy-dhe-6015.pdf", label: "CPR · EN 442 — JDWY-DHE 6015" },
+  { img: "/assets/certs/img/cpr-certificate-jdwy-ch-22y-1.jpg", pdf: "/assets/certs/cpr-certificate-jdwy-ch-22y.pdf", label: "CPR · EN 442 — JDWY-CH 22Y" },
+  { img: "/assets/certs/img/cpr-certificate-jddh-d-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-jddh-d-5025.pdf", label: "CPR · EN 442 — JDDH-D 5025" },
+  { img: "/assets/certs/img/cpr-certificate-jddh-s-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-jddh-s-5025.pdf", label: "CPR · EN 442 — JDDH-S 5025" },
+  { img: "/assets/certs/img/cpr-certificate-jddh-d-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-jddh-d-7015.pdf", label: "CPR · EN 442 — JDDH-D 7015" },
+  { img: "/assets/certs/img/cpr-certificate-jddh-s-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-jddh-s-7015.pdf", label: "CPR · EN 442 — JDDH-S 7015" },
+  { img: "/assets/certs/img/cpr-certificate-jdwy-dhe-6015-1.jpg", pdf: "/assets/certs/cpr-certificate-jdwy-dhe-6015.pdf", label: "CPR · EN 442 — JDWY-DHE 6015" },
 ];
 
 const TRADEMARK_IMAGES = [
@@ -187,8 +187,8 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
         <p className="text-gray-600 text-lg max-w-3xl mb-12">{c.ukcaHeldIntro}</p>
         <div className="grid md:grid-cols-2 gap-8">
           {[
-            { text: c.ukcaHeldReport1, href: "/assets/certs/feishu-2026-06-01T08-10-54-393Z-BSRIA_Report_104719-1.pdf" },
-            { text: c.ukcaHeldReport2, href: "/assets/certs/feishu-2026-06-01T08-10-45-925Z-BSRIA_Report_105549-1.pdf" },
+            { text: c.ukcaHeldReport1, href: "/assets/certs/ukca-bsria-report-multicolumn-1.pdf" },
+            { text: c.ukcaHeldReport2, href: "/assets/certs/ukca-bsria-report-multicolumn-2.pdf" },
           ].map((r) => (
             <div key={r.href} className="border border-gray-200 p-8 rounded-lg">
               <div className="w-14 h-12 bg-[var(--jd-red)] text-white rounded-lg flex items-center justify-center font-bold text-sm mb-5">UKCA</div>
