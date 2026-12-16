@@ -10,8 +10,10 @@
 // 名义/核实热线). ASHAP shows as a brand mark with NO ® and NO "注册商标"
 // wording until its CN registration status (65404971) is verified. 九鼎散热器
 // may carry ® (reg. 71721073). Hotline 022-69189950. Never name other brands.
-// The current rising-sun (旭日) logo is not a registered mark (filed 2022, not
-// granted; owner decision 2026-10-10): NO ® and no "已注册" wording on it.
+// The current brand-mark logo: figurative marks 64658297 / 65419005 are
+// registered (class 11, to 2032). NO ® for now — decide on ® only after the
+// page artwork is checked against the registered image and certificate.
+// Owner rule 2026-12-16: never give this logo a descriptive name in any locale.
 // ============================================================================
 
 import { useEffect, useState } from "react";
@@ -136,13 +138,13 @@ export default function BrandProtectionBar() {
               <figure className="border border-[#F1E7DC] rounded-lg p-5 bg-white grid place-items-center">
                 <Image
                   src="/assets/logo-mark.png"
-                  alt="九鼎散热器现用品牌标识（旭日）"
+                  alt="九鼎散热器现用品牌标识"
                   width={220}
                   height={220}
                   className="object-contain h-24 w-auto"
                 />
                 <figcaption className="text-sm text-gray-700 font-bold mt-3 text-center">
-                  现用品牌标识（旭日）
+                  现用品牌标识
                   <span className="block text-xs text-gray-500 font-normal mt-1">
                     产品及包装使用的官方标识
                   </span>

@@ -49,9 +49,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   // matches the homepage CertMarquee (includes ISO 14001). Authored locales only
   // (en/ru/mn); ru/mn use the Cyrillic ГОСТ per the operations copy.
   const certStrips: Partial<Record<Locale, { label: string; badges: string[] }>> = {
-    en: { label: "Certified:", badges: ["CE (EN 442)", "GOST", "ISO 9001", "ISO 14001"] },
-    ru: { label: "Сертификаты:", badges: ["CE (EN 442)", "ГОСТ", "ISO 9001", "ISO 14001"] },
-    mn: { label: "Гэрчилгээ:", badges: ["CE (EN 442)", "ГОСТ", "ISO 9001", "ISO 14001"] },
+    en: { label: "Certified:", badges: ["CE (EN 442)", "GOST", "ISO 9001", "ISO 14001", "UKCA", "SGS", "Sedex"] },
+    ru: { label: "Сертификаты:", badges: ["CE (EN 442)", "ГОСТ", "ISO 9001", "ISO 14001", "UKCA", "SGS", "Sedex"] },
+    mn: { label: "Гэрчилгээ:", badges: ["CE (EN 442)", "ГОСТ", "ISO 9001", "ISO 14001", "UKCA", "SGS", "Sedex"] },
   };
   const certStrip = certStrips[locale];
 
