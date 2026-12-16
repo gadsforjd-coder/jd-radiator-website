@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import CertMarquee from "../CertMarquee";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -23,11 +23,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/credentials`,
       languages: languageAlternates("/credentials"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/credentials`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/credentials` }),
   };
 }
 
@@ -98,20 +94,13 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
     { num: d.stats.markets, label: d.stats.marketsLabel, href: undefined },
   ];
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      { "@type": "Question", name: "What certifications do Jiuding radiators hold?", acceptedAnswer: { "@type": "Answer", text: "Jiuding radiators are CE-certified under EN 442 (EU CPR 305/2011). Both steel panel and column radiators are covered. Jiuding also holds ISO 9001 (quality management) and ISO 14001 (environmental management) certifications." } },
-      { "@type": "Question", name: "Does Jiuding hold patents?", acceptedAnswer: { "@type": "Answer", text: "Yes. Jiuding holds national patents granted by CNIPA, including invention, utility model, and design patents covering radiator structures, manufacturing processes, and product designs." } },
-      { "@type": "Question", name: "Which markets are Jiuding radiators compliant for?", acceptedAnswer: { "@type": "Answer", text: "Jiuding radiators are EN 442 compliant for Europe; Russia and Central Asia are core export markets." } },
-      { "@type": "Question", name: "What testing standards do Jiuding radiators comply with?", acceptedAnswer: { "@type": "Answer", text: "Jiuding radiators comply with EN 442-1:2014, EN 442-2, EN 2808, ISO 2409:2013, and EU Regulation No 305/2011 (Construction Products Regulation)." } },
-    ],
-  };
+  // No FAQPage JSON-LD here (audit F6-P1-09 / S2): the old block was English
+  // on every locale and its Q&A was not visible on the page, which search
+  // engines treat as misleading structured data. The visible FAQ lives at
+  // /faq (with its own FAQPage markup).
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
 
       {/* Hero — text + image */}
       <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">

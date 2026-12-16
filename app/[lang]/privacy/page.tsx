@@ -11,6 +11,7 @@ import type { Locale } from "@/lib/i18n";
 import { isValidLocale, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import { PRIVACY } from "@/lib/privacy-content";
+import { pageOpenGraph } from "@/lib/og";
 
 // Render bare e-mail addresses as mailto links.
 function withMail(text: string) {
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       canonical: `${BASE_URL}/${locale}/privacy`,
       languages: languageAlternates("/privacy"),
     },
-    openGraph: { title, url: `${BASE_URL}/${locale}/privacy` },
+    openGraph: pageOpenGraph({ lang: locale, title, url: `${BASE_URL}/${locale}/privacy` }),
   };
 }
 

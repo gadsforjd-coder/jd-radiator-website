@@ -30,6 +30,7 @@ import type { Locale } from "@/lib/i18n";
 import { isValidLocale, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import { CopyEmailButton } from "../ContactContext";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -45,11 +46,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/trademarks`,
       languages: languageAlternates("/trademarks"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/trademarks`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/trademarks` }),
   };
 }
 
@@ -385,7 +382,7 @@ export default async function TrademarksPage({
               <li>
                 <strong className="text-gray-900">{t.labels.website}:</strong>{" "}
                 <a
-                  href="https://jdradiator.com"
+                  href={`/${locale}`}
                   className="text-[var(--jd-red)] font-semibold underline underline-offset-2"
                 >
                   jdradiator.com

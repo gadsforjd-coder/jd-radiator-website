@@ -14,6 +14,7 @@ import CustomerMap from "./CustomerMap";
 import QuickInquiry from "./products/[slug]/QuickInquiry";
 import TrademarkTicker from "./TrademarkTicker";
 import { OemSteps, WhyChooseList } from "./ExpandList";
+import { pageOpenGraph } from "@/lib/og";
 
 // Small line icons paired with the homepage stat metrics.
 const ICON = "w-5 h-5";
@@ -76,11 +77,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}`,
       languages: languageAlternates(""),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}` }),
   };
 }
 

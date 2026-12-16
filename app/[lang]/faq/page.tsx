@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -20,11 +21,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/faq`,
       languages: languageAlternates("/faq"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/faq`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/faq` }),
   };
 }
 

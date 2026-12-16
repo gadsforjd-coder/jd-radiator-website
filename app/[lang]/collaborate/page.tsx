@@ -6,6 +6,7 @@ import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import Image from "next/image";
 import { CollaborateForm } from "./CollaborateForm";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -21,6 +22,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/collaborate`,
       languages: languageAlternates("/collaborate"),
     },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/collaborate` }),
   };
 }
 

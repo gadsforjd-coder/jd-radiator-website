@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    images: [{ url: "/assets/logo.png", width: 400, height: 400, alt: SITE_NAME }],
+    images: [{ url: "/assets/logo.png", width: 1000, height: 1000, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",

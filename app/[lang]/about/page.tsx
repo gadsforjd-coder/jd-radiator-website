@@ -7,6 +7,7 @@ import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import { VRTour } from "../VRTour";
 import { vrTourUrl } from "@/lib/vr";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -22,11 +23,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/about`,
       languages: languageAlternates("/about"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/about`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/about` }),
   };
 }
 

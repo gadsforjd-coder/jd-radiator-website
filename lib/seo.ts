@@ -252,7 +252,15 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
   },
 };
 
+// Last-resort meta for a page key with no entry at all (audit F3-P1-07: an
+// unknown key used to return undefined and crash generateMetadata).
+const FALLBACK_META: Meta = {
+  title: "Steel Radiator Manufacturer",
+  description:
+    "Jiuding Radiator — family-run manufacturer of steel panel, column and designer radiators since 2002, Tianjin, China.",
+};
+
 export function pageSeo(page: string, locale: string): Meta {
-  const byLocale = PAGE_SEO[page] || {};
-  return byLocale[locale as Locale] || (byLocale.en as Meta);
+  const byLocale = Object.prototype.hasOwnProperty.call(PAGE_SEO, page) ? PAGE_SEO[page] : {};
+  return byLocale[locale as Locale] ?? byLocale.en ?? FALLBACK_META;
 }

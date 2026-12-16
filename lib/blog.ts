@@ -13,6 +13,8 @@ interface BlogPostBase {
   slug: string;
   /** ISO date, e.g. "2026-06-11" */
   date: string;
+  /** ISO date of the last substantive edit (Article dateModified); defaults to `date`. */
+  updated?: string;
 }
 
 /** Published in every locale (the default). */

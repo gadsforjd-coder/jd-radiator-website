@@ -4,6 +4,7 @@ import { getDocumentsByType, panelCatalogHref, formatDocTitle, type SiteDocument
 import type { Locale } from "@/lib/i18n";
 import { languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -19,6 +20,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/documents`,
       languages: languageAlternates("/documents"),
     },
+    openGraph: pageOpenGraph({ lang, title: d.documents.metaTitle, description: d.documents.metaDescription, url: `${BASE_URL}/${lang}/documents` }),
   };
 }
 

@@ -8,6 +8,7 @@ import { ContactForm } from "./ContactForm";
 import SalesContacts from "./SalesContacts";
 import { CopyButton } from "../ContactContext";
 import { officeTelLabel } from "../sales";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -23,11 +24,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/contact`,
       languages: languageAlternates("/contact"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/contact`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/contact` }),
   };
 }
 

@@ -5,6 +5,7 @@ import { languageAlternates } from "@/lib/i18n";
 import { blogPosts, getPostContent, formatPostDate } from "@/lib/blog";
 import { BASE_URL } from "@/lib/constants";
 import Link from "next/link";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -20,11 +21,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/blog`,
       languages: languageAlternates("/blog"),
     },
-    openGraph: {
-      title: d.blog.title,
-      description: d.blog.intro,
-      url: `${BASE_URL}/${lang}/blog`,
-    },
+    openGraph: pageOpenGraph({ lang, title: d.blog.title, description: d.blog.intro, url: `${BASE_URL}/${lang}/blog` }),
   };
 }
 

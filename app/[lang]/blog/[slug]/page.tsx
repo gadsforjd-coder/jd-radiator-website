@@ -5,6 +5,7 @@ import { locales, languageAlternates } from "@/lib/i18n";
 import { blogPosts, getPostBySlug, getPostContent, postLocales, formatPostDate } from "@/lib/blog";
 import { BASE_URL, SITE_NAME } from "@/lib/constants";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { DEFAULT_OG_IMAGE, pageOpenGraph } from "@/lib/og";
 import { safeImageSrc, safeLinkHref } from "@/lib/safe-url";
 import { firstBodyImage, internalizeHref, parsePipeTable } from "@/lib/blog-render";
 import Link from "next/link";
@@ -96,6 +97,17 @@ export function generateStaticParams() {
   return params;
 }
 
+/**
+ * Article / og:image: the post's first body image (absolute URL), else the
+ * site logo (audit F5-P1-11 — every Article used to carry only the logo).
+ */
+function postImage(body: readonly string[]): { url: string; alt: string } | null {
+  const first = firstBodyImage(body);
+  const src = first ? safeImageSrc(first.src) : null;
+  if (!first || !src) return null;
+  return { url: src.startsWith("/") ? `${BASE_URL}${src}` : src, alt: first.alt };
+}
+
 /** hreflang alternates limited to the locales the post is published in. */
 function postAlternates(slug: string, published: readonly Locale[]): Record<string, string> {
   return Object.fromEntries(
@@ -115,6 +127,7 @@ export async function generateMetadata({
   if (!post) return {};
   const c = getPostContent(post, lang as Locale);
   if (!c) return {};
+  const img = postImage(c.body);
   return {
     title: c.metaTitle ? { absolute: c.metaTitle } : c.title,
     description: c.excerpt,
@@ -122,13 +135,16 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/blog/${slug}`,
       languages: postAlternates(slug, postLocales(post)),
     },
-    openGraph: {
+    openGraph: pageOpenGraph({
+      lang,
       title: c.metaTitle ?? c.title,
       description: c.excerpt,
       url: `${BASE_URL}/${lang}/blog/${slug}`,
       type: "article",
       publishedTime: post.date,
-    },
+      modifiedTime: post.updated ?? post.date,
+      images: img ? [img] : undefined,
+    }),
   };
 }
 
@@ -151,8 +167,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
     description: c.excerpt,
     inLanguage: locale,
     datePublished: post.date,
-    dateModified: post.date,
-    image: `${BASE_URL}/assets/logo.png`,
+    dateModified: post.updated ?? post.date,
+    image: postImage(c.body)?.url ?? DEFAULT_OG_IMAGE.url,
     author: {
       "@type": "Organization",
       name: "Tianjin Jiuding Yangguang HVAC Co., Ltd.",

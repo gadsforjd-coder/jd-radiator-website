@@ -21,6 +21,7 @@ import { loadFaqGuide, type FaqGuideContent } from "@/lib/page-content";
 import { languageAlternates } from "@/lib/i18n";
 import { CopyEmailButton } from "../ContactContext";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { pageOpenGraph } from "@/lib/og";
 
 const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
@@ -62,14 +63,15 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/faq-guide`,
       languages: languageAlternates("/faq-guide"),
     },
-    openGraph: {
+    openGraph: pageOpenGraph({
+      lang,
       title,
       description: loc
         ? loc.desc
         :
         "How to choose a steel panel radiator, Type 11/21/22/33 differences, sizing, installation, EN 442, and maintenance — answered.",
       url: `${BASE_URL}/${lang}/faq-guide`,
-    },
+    }),
   };
 }
 

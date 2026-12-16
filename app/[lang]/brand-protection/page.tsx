@@ -25,6 +25,7 @@ import { BASE_URL } from "@/lib/constants";
 import { languageAlternates } from "@/lib/i18n";
 import { loadBrandProtection } from "@/lib/page-content";
 import { CopyEmailButton } from "../ContactContext";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -40,11 +41,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/brand-protection`,
       languages: languageAlternates("/brand-protection"),
     },
-    openGraph: {
-      title: t.metaTitle,
-      description: t.metaDesc,
-      url: `${BASE_URL}/${lang}/brand-protection`,
-    },
+    openGraph: pageOpenGraph({ lang, title: t.metaTitle, description: t.metaDesc, url: `${BASE_URL}/${lang}/brand-protection` }),
   };
 }
 
@@ -153,8 +150,10 @@ export default async function BrandProtectionPage({
             <ul className="text-lg text-gray-600 leading-relaxed space-y-3">
               <li>
                 <strong className="text-gray-900">{t.chSite}</strong>{" "}
+                {/* Visible text keeps the official domain; the link goes straight
+                    to this locale's home (no www→apex→locale hops, audit #26). */}
                 <a
-                  href="https://www.jdradiator.com"
+                  href={`/${lang}`}
                   className="text-[var(--jd-red)] font-semibold underline underline-offset-2"
                 >
                   https://www.jdradiator.com

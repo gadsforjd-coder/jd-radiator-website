@@ -19,6 +19,7 @@ import { getBuyerPage } from "@/lib/productBuyerPages";
 import BuyerProductPage from "./BuyerProductPage";
 import { productMetaDescription, productLdDescription } from "@/lib/productMeta";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { pageOpenGraph } from "@/lib/og";
 
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
@@ -44,6 +45,7 @@ export async function generateMetadata({
   const title = `${product.model} ${localizedSubtitle} — ${categoryName}`;
   const description = productMetaDescription(product, lang, categoryName, localizedSubtitle);
   const images = getProductImages(slug);
+  const ogImages = images.length > 0 ? [{ url: `${BASE_URL}${images[0]}`, alt: `${product.model} ${categoryName}` }] : undefined;
 
   // Buyer-question pages (lib/productBuyerPages.ts): buyer-wording title/description.
   const bp = getBuyerPage(slug, lang);
@@ -55,12 +57,13 @@ export async function generateMetadata({
         canonical: `${BASE_URL}/${lang}/products/${slug}`,
         languages: languageAlternates(`/products/${slug}`),
       },
-      openGraph: {
+      openGraph: pageOpenGraph({
+        lang,
         title: bp.metaTitle,
         description: bp.metaDescription,
         url: `${BASE_URL}/${lang}/products/${slug}`,
-        images: images.length > 0 ? [{ url: `${BASE_URL}${images[0]}`, alt: `${product.model} ${categoryName}` }] : undefined,
-      },
+        images: ogImages,
+      }),
     };
   }
 
@@ -71,12 +74,13 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/products/${slug}`,
       languages: languageAlternates(`/products/${slug}`),
     },
-    openGraph: {
+    openGraph: pageOpenGraph({
+      lang,
       title,
       description,
       url: `${BASE_URL}/${lang}/products/${slug}`,
-      images: images.length > 0 ? [{ url: `${BASE_URL}${images[0]}`, alt: `${product.model} ${categoryName}` }] : undefined,
-    },
+      images: ogImages,
+    }),
   };
 }
 

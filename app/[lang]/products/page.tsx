@@ -11,6 +11,7 @@ import Image from "next/image";
 import QuickInquiry from "./[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
 import { listingIntro, categoryLead, modelsCount } from "@/lib/productsListingCopy";
+import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -26,11 +27,7 @@ export async function generateMetadata({
       canonical: `${BASE_URL}/${lang}/products`,
       languages: languageAlternates("/products"),
     },
-    openGraph: {
-      title: meta.title,
-      description: meta.description,
-      url: `${BASE_URL}/${lang}/products`,
-    },
+    openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/products` }),
   };
 }
 
