@@ -1,3 +1,6 @@
+import mnNames from "./country-names/mn.json";
+import esNames from "./country-names/es.json";
+
 // Heating-market country dataset for the radiator sizing calculator.
 // Scope: northern-hemisphere cold/temperate countries that use hydronic
 // radiators — Jiuding's main export markets. Not a global list.
@@ -7,8 +10,9 @@
 //   1.20 extreme cold · 1.10 cold · 1.05 cooler · 1.00 temperate · 0.90 milder
 //   "Other" fallback = 1.00
 //
-// Names carry zh/en/ru. For mn/es page rendering the English name is used as a
-// fallback (handled in the UI), so those locales are intentionally not listed.
+// Names carry zh/en/ru inline; mn/es names live in lib/country-names/{mn,es}.json
+// (keyed by `code`, 店小二-reviewed v1.0 lists, 2026-12-16) and are resolved by
+// countryName(). A code missing from those files falls back to English.
 
 export type Country = {
   code: string; // ISO-ish short code, also used as React key / stored value
@@ -246,14 +250,43 @@ export const COUNTRIES: Country[] = [
 // Fallback bucket — used when nothing is selected or "Other" is chosen.
 export const OTHER_FACTOR = 1.0;
 
-const DISPLAY_LOCALES = new Set(["zh", "en", "ru"]);
+const DISPLAY_LOCALES = new Set(["zh", "en", "ru", "mn", "es"]);
 
-// Readable name for a country in the current page language. mn/es fall back to
-// the English name (their country names are not maintained separately).
+const MN_NAMES = mnNames as Record<string, string>;
+const ES_NAMES = esNames as Record<string, string>;
+
+// Readable name for a country in the current page language.
 export function countryName(c: Country, locale: string): string {
   if (locale === "zh") return c.zh;
   if (locale === "ru") return c.ru;
-  return c.en; // en, mn, es
+  if (locale === "mn") return MN_NAMES[c.code] ?? c.en;
+  if (locale === "es") return ES_NAMES[c.code] ?? c.en;
+  return c.en;
+}
+
+// Collator for sorting country names in the page language (zh → pinyin order,
+// ru/mn → Cyrillic order, es → Spanish order). Cached per locale.
+const COLLATORS = new Map<string, Intl.Collator>();
+function collatorFor(locale: string): Intl.Collator {
+  const key = DISPLAY_LOCALES.has(locale) ? locale : "en";
+  let col = COLLATORS.get(key);
+  if (!col) {
+    col = new Intl.Collator(key, { sensitivity: "base" });
+    COLLATORS.set(key, col);
+  }
+  return col;
+}
+
+export function compareCountries(a: Country, b: Country, locale: string): number {
+  return collatorFor(locale).compare(countryName(a, locale), countryName(b, locale));
+}
+
+// Every localized name of a country (zh/en/ru/mn/es), for search.
+function allNames(c: Country): string[] {
+  const out = [c.zh, c.en, c.ru];
+  if (MN_NAMES[c.code]) out.push(MN_NAMES[c.code]);
+  if (ES_NAMES[c.code]) out.push(ES_NAMES[c.code]);
+  return out;
 }
 
 // Resolve an ISO-3166 alpha-2 country code (e.g. the "RU" / "GB" value from
@@ -363,7 +396,7 @@ function editDistance(a: string, b: string): number {
 export function matchesCountry(c: Country, query: string): boolean {
   const q = normalizeTerm(query);
   if (!q) return true;
-  const targets = [c.zh, c.en, c.ru, c.code, ...(COUNTRY_ALIASES[c.code] || [])].map(
+  const targets = [...allNames(c), c.code, ...(COUNTRY_ALIASES[c.code] || [])].map(
     normalizeTerm,
   );
   // 1) Substring match — covers partial names, codes, Cyrillic/CJK queries.
@@ -420,6 +453,18 @@ export const COUNTRIES_AZ_NON_PRIORITY: Country[] = COUNTRIES_AZ.filter(
   (c) => !PRIORITY_CODE_SET.has(c.code),
 );
 
+// Same browse list, sorted by the country name IN THE PAGE LANGUAGE (zh pinyin,
+// ru/mn Cyrillic, es Spanish) — what the dropdown shows on a localized page.
+const AZ_BY_LOCALE = new Map<string, Country[]>();
+export function countriesAzNonPriority(locale: string): Country[] {
+  let list = AZ_BY_LOCALE.get(locale);
+  if (!list) {
+    list = [...COUNTRIES_AZ_NON_PRIORITY].sort((a, b) => compareCountries(a, b, locale));
+    AZ_BY_LOCALE.set(locale, list);
+  }
+  return list;
+}
+
 // Match strength for a country against a query. Higher = better; 0 = no match.
 // Ranking (highest first):
 //   4  English name starts with the query (prefix)   → "S" surfaces Serbia…
@@ -430,10 +475,12 @@ export const COUNTRIES_AZ_NON_PRIORITY: Country[] = COUNTRIES_AZ.filter(
 // Prefix (4/3/2) always beats substring (1), so typing one letter surfaces the
 // countries whose NAME begins with that letter, not every substring coincidence
 // (this is why a lone "C" no longer wrongly pulls up Ukraine via "ucrania").
-function matchStrength(c: Country, q: string): number {
+function matchStrength(c: Country, q: string, locale?: string): number {
   if (!q) return 0;
   const en = normalizeTerm(c.en);
   if (en.startsWith(q)) return 4;
+  // The name in the page language counts as much as the English name.
+  if (locale && locale !== "en" && normalizeTerm(countryName(c, locale)).startsWith(q)) return 4;
 
   const aliases = (COUNTRY_ALIASES[c.code] || []).map(normalizeTerm);
   // An ASCII/Latin alias prefix (e.g. "uk", "usa") is nearly as strong as the
@@ -441,7 +488,9 @@ function matchStrength(c: Country, q: string): number {
   if (aliases.some((a) => /^[a-z]/.test(a) && a.startsWith(q))) return 3;
 
   // Prefix on the localized names (zh/ru) or the ISO code / remaining aliases.
-  const otherNames = [c.zh, c.ru, c.code, ...aliases].map(normalizeTerm);
+  const otherNames = [...allNames(c).filter((n) => n !== c.en), c.code, ...aliases].map(
+    normalizeTerm,
+  );
   if (otherNames.some((t) => t.startsWith(q))) return 2;
 
   // Substring anywhere — last resort, covers partial / CJK / Cyrillic queries.
@@ -464,7 +513,11 @@ function matchStrength(c: Country, q: string): number {
 //     substring leakage (Switzerland via "ch", United States via "usa", etc.).
 //   • 2+ chars        → full ranking (english prefix > alias prefix > localized/
 //     code prefix > substring > fuzzy), as before.
-export function searchCountries(query: string): Country[] {
+//
+// `locale` (optional): the page language. A single character then also matches
+// the prefix of the country name in that language (so "俄" on /zh or "О" on /mn
+// works), and ties are ordered by that language's alphabet instead of English.
+export function searchCountries(query: string, locale?: string): Country[] {
   const q = normalizeTerm(query);
   if (!q) return COUNTRIES_AZ;
 
@@ -476,9 +529,13 @@ export function searchCountries(query: string): Country[] {
     if (singleChar) {
       // One letter: English-name prefix only, nothing else — keeps the list
       // tight and relevant (only countries whose name begins with that letter).
-      rank = normalizeTerm(c.en).startsWith(q) ? 4 : 0;
+      rank =
+        normalizeTerm(c.en).startsWith(q) ||
+        (locale && locale !== "en" && normalizeTerm(countryName(c, locale)).startsWith(q))
+          ? 4
+          : 0;
     } else {
-      rank = matchStrength(c, q);
+      rank = matchStrength(c, q, locale);
       // Fuzzy fallback: only when there is no direct hit AND the query is long
       // enough to be a real (mistyped) word — never for 1–3 char queries, so a
       // single letter can never fuzzy-match an unrelated country.
@@ -488,7 +545,9 @@ export function searchCountries(query: string): Country[] {
   }
 
   scored.sort(
-    (a, b) => b.rank - a.rank || a.c.en.localeCompare(b.c.en, "en"),
+    (a, b) =>
+      b.rank - a.rank ||
+      (locale ? compareCountries(a.c, b.c, locale) : a.c.en.localeCompare(b.c.en, "en")),
   );
   return scored.map((s) => s.c);
 }
