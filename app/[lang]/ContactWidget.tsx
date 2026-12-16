@@ -24,13 +24,13 @@ const NAME_ZH = encodeURIComponent("九鼎散热器");
 const ADDR_TXT = encodeURIComponent("天津市宁河区经济开发区五纬路9号");
 const MAP_LINKS = [
   // Google — WGS84 lat,lng
-  { label: "Google", href: `https://www.google.com/maps/search/?api=1&query=39.299700,117.808800` },
+  { label: "Google", href: `https://www.google.com/maps/search/?api=1&query=39.303800,117.800700` },
   // 高德 — GCJ02 position lng,lat (callnative=0 keeps it in the browser)
-  { label: "高德", href: `https://uri.amap.com/marker?position=117.815042,39.300743&name=${NAME_ZH}&src=jdradiator&coordinate=gaode&callnative=0` },
+  { label: "高德", href: `https://uri.amap.com/marker?position=117.807000,39.304900&name=${NAME_ZH}&src=jdradiator&coordinate=gaode&callnative=0` },
   // 百度 — BD09 location lat,lng, html output
-  { label: "百度", href: `https://api.map.baidu.com/marker?location=39.306835,117.821511&title=${NAME_ZH}&content=${ADDR_TXT}&output=html&coord_type=bd09ll&src=jdradiator` },
+  { label: "百度", href: `https://api.map.baidu.com/marker?location=39.310843,117.813514&title=${NAME_ZH}&content=${ADDR_TXT}&output=html&coord_type=bd09ll&src=jdradiator` },
   // 腾讯 — GCJ02 coord lat,lng marker
-  { label: "腾讯", href: `https://apis.map.qq.com/uri/v1/marker?marker=coord:39.300743,117.815042;title:${NAME_ZH};addr:${ADDR_TXT}&referer=jdradiator` },
+  { label: "腾讯", href: `https://apis.map.qq.com/uri/v1/marker?marker=coord:39.304900,117.807000;title:${NAME_ZH};addr:${ADDR_TXT}&referer=jdradiator` },
 ];
 
 export type ContactWidgetStrings = {

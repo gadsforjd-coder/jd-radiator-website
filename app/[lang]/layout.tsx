@@ -52,7 +52,7 @@ const organizationJsonLd = (locale: Locale) => ({
       addressLocality: "Ninghe District, Tianjin",
       addressCountry: "CN",
     },
-    geo: { "@type": "GeoCoordinates", latitude: 39.3049, longitude: 117.8097 },
+    geo: { "@type": "GeoCoordinates", latitude: 39.3038, longitude: 117.8007 },
   },
   contactPoint: [
     {
