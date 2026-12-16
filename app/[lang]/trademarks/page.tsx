@@ -90,7 +90,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     jiudingTitle: "关于 JIUDING",
     jiudingBody: [
       "JIUDING 是“九鼎”的拉丁字母书写形式，用于出口产品、产品照片水印及海外宣传，与中文品牌“九鼎”指向同一家工厂、同一个品牌。",
-      "凡在产品、包装或资料上出现的 JIUDING 字样，均来自天津市九鼎阳光暖通有限公司。",
+      "本公司使用 JIUDING 作为九鼎的拉丁字母标识；仅凭字样不能判断真伪。",
     ],
     genuineTitle: "正品辨别",
     genuineIntro: "辨别九鼎正品，请核对以下三点：",
@@ -133,7 +133,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     jiudingTitle: "About JIUDING",
     jiudingBody: [
       "JIUDING is the Latin-script form of our Chinese brand name 九鼎 (Jiuding). It is the name you will see on export products, in photo watermarks and across our overseas marketing.",
-      "Wherever JIUDING appears on products, packaging or materials, it refers to one and the same manufacturer: Tianjin Jiuding Yangguang HVAC Co., Ltd.",
+      "We use JIUDING as the Latin-script mark of 九鼎. The name alone cannot tell you whether a product is genuine.",
     ],
     genuineTitle: "How to Identify Genuine Products",
     genuineIntro: "To confirm a Jiuding product is genuine, check these three points:",
@@ -176,7 +176,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     jiudingTitle: "О названии JIUDING",
     jiudingBody: [
       "JIUDING — это написание латиницей нашего китайского бренда 九鼎 (Jiuding). Именно это название используется на экспортной продукции, в водяных знаках на фотографиях и в зарубежных рекламных материалах.",
-      "Где бы вы ни встретили надпись JIUDING — на продукции, упаковке или в документации, — речь идёт об одном и том же производителе: Tianjin Jiuding Yangguang HVAC Co., Ltd.",
+      "Мы используем JIUDING как обозначение бренда 九鼎 латиницей. Одна лишь надпись не позволяет определить подлинность продукции.",
     ],
     genuineTitle: "Как отличить оригинальную продукцию",
     genuineIntro:
@@ -220,7 +220,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     jiudingTitle: "JIUDING гэж юу вэ",
     jiudingBody: [
       "JIUDING бол манай хятад брэнд 九鼎 (Jiuding)-ийн латин үсгийн бичлэг юм. Экспортын бүтээгдэхүүн, зургийн усан тэмдэг болон гадаад сурталчилгаанд энэ нэрийг ашигладаг.",
-      "Бүтээгдэхүүн, сав баглаа боодол, танилцуулга дээрх JIUDING гэсэн бичиг нь нэг л үйлдвэрлэгчийг илэрхийлнэ: Tianjin Jiuding Yangguang HVAC Co., Ltd.",
+      "Бид JIUDING-ийг 九鼎 брэндийн латин үсгийн тэмдэглэгээ болгон ашигладаг. Зөвхөн энэ бичгээр бүтээгдэхүүн жинхэнэ эсэхийг тодорхойлох боломжгүй.",
     ],
     genuineTitle: "Жинхэнэ бүтээгдэхүүнийг таних",
     genuineIntro: "Жинхэнэ Jiuding бүтээгдэхүүнийг таних гурван зүйлийг шалгаарай:",
@@ -263,7 +263,7 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     jiudingTitle: "Sobre JIUDING",
     jiudingBody: [
       "JIUDING es la escritura en alfabeto latino de nuestra marca china 九鼎 (Jiuding). Es el nombre que verá en los productos de exportación, en las marcas de agua de las fotografías y en nuestra comunicación internacional.",
-      "Dondequiera que aparezca JIUDING — en productos, embalajes o materiales —, se refiere siempre al mismo fabricante: Tianjin Jiuding Yangguang HVAC Co., Ltd.",
+      "Utilizamos JIUDING como identificador en alfabeto latino de 九鼎. El nombre por sí solo no permite determinar si un producto es original.",
     ],
     genuineTitle: "Cómo identificar un producto original",
     genuineIntro:
