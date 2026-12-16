@@ -82,7 +82,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <SalesContacts t={d.contactWidget} />
 
             <div className="space-y-4 text-white/85 mt-6">
-            <p><strong className="text-white">Phone:</strong>{" "}
+            <p><strong className="text-white">{d.contact.phoneLabel}</strong>{" "}
               <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">022-6918 9950</a>
               <CopyButton
                 text="+862269189950"
@@ -92,7 +92,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
                 className="ml-2 align-middle rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
               />
             </p>
-            <p><strong className="text-white">Address:</strong> No. 9, Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China</p>
+            <p><strong className="text-white">{d.contact.addressLabel}</strong> No. 9, Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China</p>
             <p><strong className="text-white">LinkedIn:</strong>{" "}
               <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">Jiuding Radiator</a>
             </p>

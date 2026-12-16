@@ -152,7 +152,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
           <div key={cat} id={cat} className="mb-16 scroll-mt-28">
             <h2 className="text-2xl font-bold mb-6 border-b-2 border-[var(--jd-red)] pb-3 inline-block">{labels[cat]} <span className="text-gray-400 text-base font-normal ml-2">{modelsCount(catProducts.length, locale)}</span></h2>
             {categoryLead[locale]?.[cat] && (
-              <p className="text-gray-600 leading-relaxed max-w-4xl mt-2">{categoryLead[locale][cat]}</p>
+              <p className="text-gray-600 leading-relaxed max-w-4xl mt-2">{categoryLead[locale][cat].replaceAll("White RAL 9016", d.products.colorWhiteRal9016)}</p>
             )}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-6">
               {catProducts.map((p) => {

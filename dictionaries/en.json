@@ -56,6 +56,7 @@
     "qualityLabel": "Inspection, packaging and project support"
   },
   "products": {
+    "colorWhiteRal9016": "White RAL 9016",
     "kicker": "Product Center",
     "title": "Clear categories. Easier purchasing.",
     "designer": "Designer Radiators",
@@ -345,6 +346,8 @@
     "serviceDesc": "Dedicated account managers, technical support and responsive communication."
   },
   "contact": {
+    "phoneLabel": "Phone:",
+    "addressLabel": "Address:",
     "kicker": "Get Started",
     "title": "Looking for a radiator manufacturing partner?",
     "lead": "Send product requirements, target market and project details. Jiuding can support product selection, OEM production and export cooperation.",

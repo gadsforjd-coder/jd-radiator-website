@@ -35,6 +35,7 @@
     "qualityLabel": "检验、包装与项目支持"
   },
   "products": {
+    "colorWhiteRal9016": "白色 RAL 9016",
     "kicker": "产品中心",
     "title": "分类清晰，采购更轻松。",
     "designer": "设计款散热器",
@@ -324,6 +325,8 @@
     "serviceDesc": "专属客户经理、技术支持与及时响应的沟通。"
   },
   "contact": {
+    "phoneLabel": "电话：",
+    "addressLabel": "地址：",
     "kicker": "立即开始",
     "title": "在找散热器制造合作伙伴吗？",
     "lead": "请发送产品需求、目标市场及项目详情。九鼎可在产品选型、OEM 生产及出口合作方面为您提供支持。",

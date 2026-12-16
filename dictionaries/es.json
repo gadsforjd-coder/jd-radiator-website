@@ -56,6 +56,7 @@
     "qualityLabel": "Control y soporte de proyectos"
   },
   "products": {
+    "colorWhiteRal9016": "Blanco RAL 9016",
     "kicker": "Productos",
     "title": "Radiadores de acero. Catálogo completo.",
     "designer": "Radiadores de Diseño",
@@ -345,6 +346,8 @@
     "whyBathroom": "Por qué este tipo: los baños usan radiadores toalleros: calientan la sala y secan toallas, resistentes a la humedad e ideales para zonas húmedas."
   },
   "contact": {
+    "phoneLabel": "Teléfono:",
+    "addressLabel": "Dirección:",
     "kicker": "Contacto",
     "title": "¿Busca un socio fabricante de radiadores?",
     "lead": "Envíe requisitos de producto y detalles del proyecto. Le ayudamos con selección, OEM y exportación.",
