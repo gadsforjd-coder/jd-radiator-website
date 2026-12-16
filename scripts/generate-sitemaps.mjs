@@ -5,38 +5,27 @@
  * plus a sitemap.xml index referencing them.
  *
  * The project deliberately uses static sitemap files (no app/sitemap.ts)
- * because of a Vercel 500 issue — keep it that way. Re-run this script
- * whenever pages or products are added:
+ * because of a Vercel 500 issue — keep it that way. It runs automatically
+ * before every `npm run build` (prebuild hook) and fails the build if the
+ * product/blog sources cannot be parsed. Manual run:
  *   node scripts/generate-sitemaps.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseBlogPosts, parseProductSlugs, urlEntry } from "./sitemap-lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE_URL = "https://jdradiator.com";
 const LOCALES = ["en", "ru", "mn", "es", "zh"];
 
-// Product slugs come straight from lib/products.ts (single source of truth).
-const productsSrc = readFileSync(join(ROOT, "lib/products.ts"), "utf8");
-const productsArr = productsSrc.split("export const products")[1].split("];")[0];
-const productSlugs = [...productsArr.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
-
-// Blog post slugs from lib/blog.ts (if present). A post with
-// `locales: ["ru"]` (right after slug/date) is published only in those locales.
-let blogSlugs = [];
-const blogLocales = {};
-try {
-  const blogSrc = readFileSync(join(ROOT, "lib/blog.ts"), "utf8");
-  for (const m of blogSrc.matchAll(
-    /slug:\s*"([^"]+)",\s*date:\s*"[^"]*",\s*(?:\/\/[^\n]*\s*)*(?:locales:\s*\[([^\]]*)\])?/g
-  )) {
-    blogSlugs.push(m[1]);
-    if (m[2]) blogLocales[`/blog/${m[1]}`] = [...m[2].matchAll(/"([^"]+)"/g)].map((l) => l[1]);
-  }
-} catch {
-  // no blog yet
-}
+const productSlugs = parseProductSlugs(readFileSync(join(ROOT, "lib/products.ts"), "utf8"));
+const blogPosts = parseBlogPosts(readFileSync(join(ROOT, "lib/blog.ts"), "utf8"));
+const blogLocales = Object.fromEntries(
+  blogPosts.filter((p) => p.locales).map((p) => [`/blog/${p.slug}`, p.locales])
+);
+const blogLastmod = Object.fromEntries(blogPosts.map((p) => [`/blog/${p.slug}`, p.updated ?? p.date]));
+const newestPost = blogPosts.map((p) => p.updated ?? p.date).sort().at(-1);
 
 /** path (without locale prefix), changefreq, priority */
 const pages = [
@@ -50,40 +39,32 @@ const pages = [
   ["/contact", "monthly", "0.8"],
   ["/credentials", "monthly", "0.8"],
   ["/trademarks", "monthly", "0.7"],
+  ["/brand-protection", "monthly", "0.6"],
   ["/faq", "monthly", "0.8"],
   ["/faq-guide", "monthly", "0.8"],
   ["/privacy", "yearly", "0.3"],
-  ...(blogSlugs.length > 0 ? [["/blog", "weekly", "0.8"]] : []),
+  ["/blog", "weekly", "0.8"],
   ...productSlugs.map((slug) => [`/products/${slug}`, "monthly", "0.7"]),
-  ...blogSlugs.map((slug) => [`/blog/${slug}`, "monthly", "0.6"]),
+  ...blogPosts.map((p) => [`/blog/${p.slug}`, "monthly", "0.6"]),
 ];
-
-function urlEntry(lang, path, changefreq, priority) {
-  const available = blogLocales[path] ?? LOCALES;
-  const links = available.map(
-    (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${BASE_URL}/${l}${path}"/>`
-  ).join("\n");
-  // Region hreflang, mirrors REGION_HREFLANG in lib/i18n.ts (page <head> must match).
-  const REGION = { ru: ["ru-RU", "ru-BY", "ru-KZ", "ru-KG", "ru-UZ"], mn: ["mn-MN"], zh: ["zh-CN"] };
-  const regionLinks = Object.entries(REGION).filter(([l]) => available.includes(l)).flatMap(([l, codes]) =>
-    codes.map((c) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${BASE_URL}/${l}${path}"/>`)
-  ).join("\n");
-  const xDefault = available.includes("en")
-    ? `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en${path}"/>`
-    : "";
-  return `  <url>
-    <loc>${BASE_URL}/${lang}${path}</loc>
-${[links, regionLinks, xDefault].filter(Boolean).join("\n")}
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`;
-}
 
 const today = new Date().toISOString().slice(0, 10);
 
 for (const lang of LOCALES) {
   const langPages = pages.filter(([p]) => (blogLocales[p] ?? LOCALES).includes(lang));
-  const body = langPages.map(([p, cf, pr]) => urlEntry(lang, p, cf, pr)).join("\n");
+  const body = langPages
+    .map(([path, changefreq, priority]) =>
+      urlEntry({
+        baseUrl: BASE_URL,
+        lang,
+        path,
+        changefreq,
+        priority,
+        available: blogLocales[path] ?? LOCALES,
+        lastmod: path === "/blog" ? newestPost : blogLastmod[path],
+      })
+    )
+    .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${body}
