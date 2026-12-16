@@ -26,6 +26,7 @@ import {
   rateLimitMessage,
   retryAfterSec,
 } from "@/lib/rate-limit";
+import { inquiryErrorMessage, validateInquiry } from "@/lib/inquiry-validate";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
 // channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS.
@@ -433,20 +434,29 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
 }
 
 export async function POST(request: Request) {
-  let b: InquiryBody;
+  let raw: unknown;
   try {
-    b = (await request.json()) as InquiryBody;
+    raw = await request.json();
   } catch {
     return Response.json({ ok: false, error: "bad_request" }, { status: 400 });
   }
 
+  // Validate BEFORE the rate limit (X2): trimmed fields, type checks, loose
+  // email/phone format and length caps. Any failure → localized 4xx (never a
+  // 500) and is NOT counted toward the per-IP limit below.
+  const locale =
+    raw && typeof raw === "object" ? (raw as { locale?: unknown }).locale : undefined;
+  const v = validateInquiry(raw);
+  if (!v.ok) {
+    return Response.json(
+      { ok: false, error: v.error, message: inquiryErrorMessage(v.error, locale) },
+      { status: v.status },
+    );
+  }
+  const b: InquiryBody = v.value;
+
   // Honeypot: silently accept (don't tip off bots) but do nothing.
   if (b._gotcha) return Response.json({ ok: true });
-
-  // Reject empty/spam: need at least one contact channel.
-  if (!b.email && !b.phone) {
-    return Response.json({ ok: false, error: "no_contact" }, { status: 422 });
-  }
 
   // Per-IP limit (audit #5): counted only once the submission is valid, so a
   // visitor fixing a validation error is never charged for the retry.

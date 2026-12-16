@@ -162,7 +162,8 @@ export default function QuickInquiry({
       });
       httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; message?: string; phoneOnly?: boolean };
-      setErrMsg(res.status === 429 && j.message ? j.message : "");
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
     } catch {

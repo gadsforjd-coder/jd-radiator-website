@@ -133,7 +133,8 @@ export function CollaborateForm({
       });
       httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; message?: string };
-      setErrMsg(res.status === 429 && j.message ? j.message : "");
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
     } catch {
       captured = false;

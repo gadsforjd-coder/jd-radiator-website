@@ -289,7 +289,8 @@ export function ContactForm({
       });
       httpStatus = res.status;
       const j = (await res.json()) as { ok?: boolean; message?: string; id?: string; phoneOnly?: boolean };
-      setErrMsg(res.status === 429 && j.message ? j.message : "");
+      // Server-provided localized text (429 rate limit, 400/422 validation).
+      setErrMsg(!res.ok && j.message ? j.message : "");
       captured = res.ok && j.ok === true;
       inquiryId = j.id || "";
       setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
