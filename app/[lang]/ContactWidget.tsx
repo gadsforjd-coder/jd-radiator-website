@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useAssignedSales } from "./useAssignedSales";
-import { CopyButton, CopyEmailButton, useMailtoBuilder, useWaHref } from "./ContactContext";
+import { CopyButton, CopyEmailButton, copyText, useMailtoBuilder, useWaHref } from "./ContactContext";
 
 const POPPED_KEY = "jd_contact_popped";
 
@@ -42,6 +42,7 @@ export type ContactWidgetStrings = {
   wechatLabel: string;
   copy: string;
   copied: string;
+  copyManual: string;
   officeLabel: string;
   quoteButton: string;
   note: string;
@@ -50,29 +51,31 @@ export type ContactWidgetStrings = {
 
 const iconCls = "w-4 h-4 shrink-0 text-[var(--jd-orange)]";
 
-export function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechatLabel: string; copy: string; copied: string } }) {
-  const [done, setDone] = useState(false);
+export function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechatLabel: string; copy: string; copied: string; copyManual: string } }) {
+  // idle → copy button; copied → "Copied"; manual → clipboard unavailable, the
+  // ID text is selected so the visitor can long-press / Ctrl+C it themselves.
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  const idRef = useRef<HTMLSpanElement>(null);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(id);
-    } catch {
-      // Fallback for browsers/contexts without the async clipboard API.
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = id;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch {
-        return;
-      }
+    if (await copyText(id)) {
+      track("wechat_copy", { who });
+      setState("copied");
+      setTimeout(() => setState("idle"), 2000);
+      return;
     }
-    track("wechat_copy", { who });
-    setDone(true);
-    setTimeout(() => setDone(false), 2000);
+    track("wechat_copy_failed", { who });
+    setState("manual");
+    try {
+      const el = idRef.current;
+      const sel = window.getSelection();
+      if (el && sel) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    } catch {}
+    setTimeout(() => setState("idle"), 4000);
   };
   return (
     <div className="flex items-center gap-2.5 py-1 text-[13px] font-medium text-[var(--jd-dark)]">
@@ -80,14 +83,14 @@ export function WeChatRow({ id, who, t }: { id: string; who: string; t: { wechat
         <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z" />
       </svg>
       <span>
-        {t.wechatLabel}: <span className="select-all">{id}</span>
+        {t.wechatLabel}: <span ref={idRef} className="select-all">{id}</span>
       </span>
       <button
         type="button"
         onClick={copy}
         className="ml-auto shrink-0 rounded-md border border-[#F1E7DC] bg-white px-2 py-0.5 text-[11px] font-bold text-[var(--jd-orange)] hover:bg-[#FFF3E6] transition-colors"
       >
-        {done ? t.copied : t.copy}
+        {state === "copied" ? t.copied : state === "manual" ? t.copyManual : t.copy}
       </button>
     </div>
   );
@@ -164,6 +167,9 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
         role="dialog"
         aria-label={t.title}
         aria-hidden={!open}
+        // Closed panel is off-screen: `inert` removes it from tab order and the
+        // accessibility tree so keyboard users can't focus hidden links.
+        inert={!open}
         className={`fixed right-0 top-1/2 -translate-y-1/2 z-[60] w-[340px] max-w-[88vw] max-h-[88vh] overflow-y-auto bg-white rounded-l-2xl shadow-2xl border border-r-0 border-[#F1E7DC] transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "translate-x-[110%] pointer-events-none"
         }`}

@@ -1,14 +1,14 @@
 "use client";
 
 import { gaEvent } from "@/lib/ga";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
-import { COUNTRIES, type Country } from "@/lib/countries";
+import { COUNTRIES, countryByIso, type Country } from "@/lib/countries";
 import { useAssignedSales } from "../../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../../ContactContext";
 import NoJsInquiryHelp from "../../NoJsInquiryHelp";
@@ -76,6 +76,19 @@ export default function QuickInquiry({
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
       : null,
   );
+  const countryTouched = useRef(false);
+  // No country chosen yet → preselect from the visitor's IP country (edge geo
+  // cookie `jd_cc` set by middleware; bots/unknown IP get none, and a country we
+  // don't carry is ignored) — same source and rule as ContactForm. Read on the
+  // client so the product pages stay statically generated. Editable.
+  useEffect(() => {
+    if (countryTouched.current || country) return;
+    const m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    const ip = m ? countryByIso(m[1]) : null;
+    if (ip) setCountry(ip);
+    // Mount-only: later changes are driven by the visitor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The submit button's data-umami-event="quick_inquiry_submit" counts every
   // TAP, including taps the browser's required-field check or the country
   // check stop before any request is sent (2026-12-12: 10 Yandex taps with no
@@ -231,6 +244,7 @@ export default function QuickInquiry({
         <CountryPicker
           value={country}
           onChange={(c) => {
+            countryTouched.current = true;
             setCountry(c);
           }}
           locale={locale}
