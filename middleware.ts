@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale, type Locale } from "./lib/i18n";
 import { antiBot } from "./lib/anti-bot";
-import { forwardedIp, trustedProxyClientIp } from "./lib/client-ip";
+import { clientIp } from "./lib/client-ip";
+import { safeDecodeURIComponent } from "./lib/safe-url";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -47,7 +48,7 @@ function isBotUA(ua: string): boolean {
 // is no longer behind Cloudflare, so anyone could forge it to pick a salesperson.
 // Empty string when nothing is available.
 function visitorIp(request: NextRequest): string {
-  return trustedProxyClientIp(request.headers) || forwardedIp(request.headers);
+  return clientIp(request.headers);
 }
 
 // Small stable string hash (FNV-1a, 32-bit). Deterministic, no crypto needed —
@@ -169,6 +170,20 @@ export function middleware(request: NextRequest) {
     pathname === "/tracker.js"
   ) {
     return;
+  }
+
+  // Malformed percent-encoding ("/en/products/abc%ZZ") makes Next's dynamic
+  // param decoding throw, which surfaced as a 500. Answer 400 instead
+  // (audit F5-P1-03 — malformed "%" must never be a server error).
+  if (safeDecodeURIComponent(pathname) === null) {
+    return new NextResponse("400 Bad Request", {
+      status: 400,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "x-robots-tag": "noindex",
+        "cache-control": "no-store",
+      },
+    });
   }
 
   // Anti-scraping gate: runs only on real page routes (static assets, /api and

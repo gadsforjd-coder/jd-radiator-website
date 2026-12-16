@@ -89,7 +89,12 @@ export default function QuickInquiry({
   // client so the product pages stay statically generated. Editable.
   useEffect(() => {
     if (countryTouched.current || country) return;
-    const m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    // document.cookie can throw in cookie-blocked contexts (F6-P1-07): no
+    // preselect then, the visitor picks the country themselves.
+    let m: RegExpMatchArray | null = null;
+    try {
+      m = document.cookie.match(/(?:^|;\s*)jd_cc=([A-Za-z]{2})(?:;|$)/);
+    } catch {}
     const ip = m ? countryByIso(m[1]) : null;
     if (ip) setCountry(ip);
     // Mount-only: later changes are driven by the visitor.

@@ -18,6 +18,7 @@ import { generatedDescription, getProductExtras } from "@/lib/productCopy";
 import { getBuyerPage } from "@/lib/productBuyerPages";
 import BuyerProductPage from "./BuyerProductPage";
 import { productMetaDescription, productLdDescription } from "@/lib/productMeta";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
@@ -100,7 +101,7 @@ function ProductJsonLd({ product, lang }: { product: NonNullable<ReturnType<type
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }
@@ -119,7 +120,7 @@ function BreadcrumbJsonLd({ lang, model, slug, homeName, productsName }: { lang:
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }

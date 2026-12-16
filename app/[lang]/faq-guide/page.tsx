@@ -20,6 +20,7 @@ import { BASE_URL } from "@/lib/constants";
 import { loadFaqGuide, type FaqGuideContent } from "@/lib/page-content";
 import { languageAlternates } from "@/lib/i18n";
 import { CopyEmailButton } from "../ContactContext";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
@@ -89,7 +90,7 @@ function FaqGuideJsonLd({ faqs, lang }: { faqs: FaqGuideContent["faqs"]; lang: s
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }

@@ -16,6 +16,7 @@ import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
 import SizerEntry from "./SizerEntry";
 import PanelSizeTable from "./PanelSizeTable";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 function InlineLinks({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g);
@@ -34,7 +35,7 @@ function InlineLinks({ text }: { text: string }) {
 }
 
 function JsonLd({ data }: { data: object }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
 }
 
 const h2Class = "text-xl font-bold mb-4 border-b pb-2";

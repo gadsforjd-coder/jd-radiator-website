@@ -108,6 +108,12 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
               className="w-full h-full rounded-xl border-0 bg-black"
               allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; vr"
               allowFullScreen
+              // Audit F5-P1-07: send wasee only our origin, never the full page
+              // URL. No `sandbox`: the tour needs scripts + its own storage +
+              // gyroscope / fullscreen / popups on mobile, and a sandbox can't
+              // be verified on real devices here; the sensor list above is
+              // what gyro-look needs, scoped to this one cross-origin frame.
+              referrerPolicy="strict-origin-when-cross-origin"
             />
           </div>
         </div>

@@ -1,6 +1,54 @@
 import type { NextConfig } from "next";
 
+// Audit B13 — response security headers.
+// The CSP is REPORT-ONLY: it never blocks anything, violations only appear in
+// the browser console, so analytics / VR / video keep working while the
+// policy is validated. Hosts are the ones the code actually loads:
+//   - Umami: same-origin /tracker.js -> /api/send (proxied server-side)
+//   - GA4 + GTM (+ Google Ads tags managed inside GTM): googletagmanager.com,
+//     google-analytics.com, analytics.google.com, doubleclick.net,
+//     googleadservices.com, google.com
+//   - Yandex Metrica (+ Webvisor): mc.yandex.ru / mc.yandex.com, yastatic.net
+//   - VR tour iframe: *.wasee.com (lib/vr.ts)
+//   - Blog video iframe: www.youtube-nocookie.com
+//   - Customer map weather: api.open-meteo.com (map data itself is bundled)
+// 'unsafe-inline' is required for Next's inline bootstrap + the inline
+// GTM/GA/Yandex snippets (no nonce pipeline on this static site).
+// Map-app links (Google/Amap/Baidu/Tencent maps, wa.me …) are plain
+// navigations, which CSP does not govern.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://mc.yandex.ru https://mc.yandex.com https://yastatic.net",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://google.com https://pagead2.googlesyndication.com https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://api.open-meteo.com",
+  "frame-src 'self' blob: https://*.wasee.com https://www.youtube-nocookie.com https://www.googletagmanager.com https://td.doubleclick.net https://*.doubleclick.net https://mc.yandex.ru https://mc.yandex.com",
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+const FRAME_ANCESTORS =
+  "frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.com https://metrika.yandex.by https://metrika.yandex.kz https://metrica.yandex.com https://*.webvisor.com https://webvisor.com";
+
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Clickjacking guard, ENFORCED (unlike the Report-Only CSP above, where
+  // frame-ancestors is ignored by browsers). Not X-Frame-Options: it cannot
+  // allow-list, and Yandex Metrica Webvisor / click map frame the live site.
+  { key: "Content-Security-Policy", value: FRAME_ANCESTORS },
+  { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   async redirects() {
     return [
       // Consolidate www onto the canonical apex domain
