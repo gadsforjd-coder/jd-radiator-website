@@ -11,6 +11,7 @@
 // submission instead of forwarding it — and nothing was stored our side. Feishu
 // capture makes lead loss impossible regardless of any email-side breakage.
 
+import { after } from "next/server";
 import {
   FEISHU_BASE,
   bitableEnv,
@@ -29,8 +30,9 @@ import {
 import { inquiryErrorMessage, validateInquiry } from "@/lib/inquiry-validate";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
-// channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS.
-export const maxDuration = 45;
+// channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS, then the after() 通道异常 alert
+// (group push → webhook fallback, parallel with email) ≈ 2 more.
+export const maxDuration = 60;
 
 // Best-effort email second channel. Dual outward inboxes (Lu 2026-09-30):
 // kevin@ is the primary recipient (7×24 monitored), lunan@ gets a CC so both
@@ -172,16 +174,17 @@ async function bitableCreate(
 }
 
 // After notifications run, write the delivery outcome back to the record's
-// 「通知是否送达」cell. Best-effort: a failure here never affects the response.
+// 「通知是否送达」cell. Never affects the response; returns false (and logs) when
+// the write did not succeed, which the caller treats as a 台账 failure (R1).
 async function bitableUpdateDelivery(
   token: string,
   recordId: string,
   summary: string,
-): Promise<void> {
+): Promise<boolean> {
   const [appToken, tableId] = bitableEnv();
-  if (!appToken || !tableId) return;
+  if (!appToken || !tableId) return false;
   try {
-    await fetchT(
+    const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/${recordId}`,
       {
         method: "PUT",
@@ -192,10 +195,19 @@ async function bitableUpdateDelivery(
         body: JSON.stringify({ fields: { 通知是否送达: summary } }),
       },
     );
+    const data = (await res.json()) as { code?: number; msg?: string };
+    if (data.code !== 0) {
+      console.warn(
+        `[inquiry] Bitable delivery update failed: code=${data.code} msg=${data.msg || ""}`,
+      );
+      return false;
+    }
+    return true;
   } catch (e) {
     console.warn(
       `[inquiry] Bitable delivery update error: ${(e as Error).message || "unknown"}`,
     );
+    return false;
   }
 }
 
@@ -377,6 +389,103 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
   }
 }
 
+// ── 通道异常告警 (R1) ─────────────────────────────────────────────────────
+// When the submission still succeeds but a channel broke, send ONE separate
+// alert per broken side so the team knows a lead may need manual handling:
+//   台账 failed (create or 「通知是否送达」 write-back) → alert to the inquiry
+//     Feishu group (same group as the normal notification: FEISHU_INQUIRY_CHAT_ID;
+//     the group webhook only as fallback if the app push fails — never both);
+//   Feishu group notification failed → alert email via the same FormSubmit
+//     channel to FORMSUBMIT_INBOX (kevin@) + CC FORMSUBMIT_CC (lunan@).
+// Runs via after() so it never changes or delays the HTTP response; every call
+// keeps the 8 s per-request timeout.
+function fmtChannelAlert(
+  b: InquiryBody,
+  iso: string,
+  id: string,
+  failed: string[],
+): string {
+  return [
+    "⚠️询盘通道异常",
+    `询盘ID: ${id}`,
+    `时间: ${iso}`,
+    `客户: ${b.name || "(未填姓名)"}`,
+    b.email ? `邮箱: ${b.email}` : null,
+    fmtPhone(b) ? `电话: ${fmtPhone(b)}` : null,
+    `失败通道: ${failed.join("、")}`,
+    "询盘本身已收到（访客看到提交成功），请人工核对并补登/补通知。",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function sendAlertEmail(subject: string, text: string): Promise<boolean> {
+  try {
+    const res = await fetchT(
+      `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_INBOX)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Origin: "https://jdradiator.com",
+          Referer: "https://jdradiator.com/en/contact",
+        },
+        body: JSON.stringify({
+          alert: text,
+          _subject: subject,
+          _template: "box",
+          _captcha: "false",
+          _cc: FORMSUBMIT_CC,
+        }),
+      },
+    );
+    const data = (await res.json()) as { success?: string };
+    return data.success === "true";
+  } catch (e) {
+    console.warn(
+      `[inquiry] alert email failed: ${(e as Error).message || "unknown"}`,
+    );
+    return false;
+  }
+}
+
+async function sendChannelAlert(
+  b: InquiryBody,
+  iso: string,
+  id: string,
+  token: string | null,
+  ledgerFailed: string | null,
+  groupFailed: boolean,
+): Promise<void> {
+  const failed = [ledgerFailed, groupFailed ? "飞书群通知" : null].filter(
+    (x): x is string => !!x,
+  );
+  const text = fmtChannelAlert(b, iso, id, failed);
+  const jobs: Promise<unknown>[] = [];
+  if (ledgerFailed) {
+    jobs.push(
+      (async () => {
+        const ok =
+          (await sendFeishu(text, token ?? undefined)) ||
+          (await sendFeishuWebhook(text));
+        if (!ok) console.warn(`[inquiry] channel alert to group failed for ${id}`);
+      })(),
+    );
+  }
+  if (groupFailed) {
+    jobs.push(
+      sendAlertEmail(
+        `⚠️询盘通道异常 — ${id} — ${b.name || b.email || b.phone || ""}`,
+        text,
+      ).then((ok) => {
+        if (!ok) console.warn(`[inquiry] channel alert email failed for ${id}`);
+      }),
+    );
+  }
+  await Promise.all(jobs);
+}
+
 // Inquiry ID for tracking/handoff: INQ-YYYYMMDD-HHmmss-XX (UTC, XX = random
 // base36 pair so two submissions in the same second stay distinct).
 function makeInquiryId(d: Date): string {
@@ -510,19 +619,33 @@ export async function POST(request: Request) {
     sendFeishuDMs(alert, token),
   ]);
 
-  // Write the delivery outcome back to the 台账 record (best-effort; never gates
-  // the response).
+  // Write the delivery outcome back to the 台账 record. If the Feishu group
+  // was NOT reached the value keeps the 「待发送」 prefix, so the patrol filter
+  // 「包含 待发送」 still catches it (R1). A failed write counts as a 台账 failure.
+  const groupOk = feishuOk || webhookOk;
+  let updateOk = false;
   if (bitableRecordId && token) {
     const summary =
-      `飞书${feishuOk || webhookOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
+      (groupOk ? "" : "待发送 · ") +
+      `飞书${groupOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
       (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
-    await bitableUpdateDelivery(token, bitableRecordId, summary);
+    updateOk = await bitableUpdateDelivery(token, bitableRecordId, summary);
   }
+  const ledgerFailed = !bitableOk
+    ? "台账写入(新建记录失败)"
+    : !updateOk
+      ? "台账回写(通知是否送达)失败"
+      : null;
 
   // The lead is "captured" if it was persisted to the 台账 OR any notification
   // channel accepted it (group push, webhook, email, or a 1:1 DM). If EVERYTHING fails we tell the visitor so they can
   // email directly.
   const ok = bitableOk || feishuOk || webhookOk || emailOk || dm.sent > 0;
+  // Separate 通道异常 alert (R1): only for submissions still treated as
+  // success, once per request, after the response is sent.
+  if (ok && (ledgerFailed || !groupOk)) {
+    after(() => sendChannelAlert(b, iso, inquiryId, token, ledgerFailed, !groupOk));
+  }
   return Response.json(
     {
       ok,
