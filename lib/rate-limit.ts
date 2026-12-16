@@ -5,7 +5,8 @@
 // recycles and are not shared across instances. That still stops one client
 // hammering the form; it is not a hard distributed quota.
 
-import { forwardedIp, trustedProxyClientIp } from "./client-ip";
+import { clientIp as resolveClientIp } from "./client-ip";
+import { createSlidingWindowLimiter } from "./sliding-window";
 
 export const RATE_WINDOW_MS = 10 * 60_000;
 // Main inquiry: 5 submissions per IP per 10 minutes.
@@ -15,48 +16,33 @@ export const INQUIRY_RATE_MAX = 5;
 // limit send every file without ever hitting this one.
 export const FILES_RATE_MAX = 40;
 
-const buckets = new Map<string, number[]>();
+// Check-then-record, swept at most once per window, capped at 5000 keys
+// (see lib/sliding-window.ts; audit F2-P1-02/03).
+const limiter = createSlidingWindowLimiter(RATE_WINDOW_MS, 5000);
 
+/** Visitor IP (see lib/client-ip.ts). Requests with no usable IP share the
+ *  "unknown" bucket here on purpose: for the inquiry form failing closed
+ *  (5 per 10 min for all of them) is safer than no limit. On Vercel an IP is
+ *  always present, so this only matters off-platform. */
 export function clientIp(headers: Headers): string {
-  return (
-    trustedProxyClientIp(headers) ||
-    headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
-    forwardedIp(headers) ||
-    "unknown"
-  );
+  return resolveClientIp(headers) || "unknown";
 }
 
-/** Records one hit; returns false when the key is over its limit. */
-export function allowHit(key: string, max: number, windowMs = RATE_WINDOW_MS): boolean {
-  const now = Date.now();
-  const hits = (buckets.get(key) || []).filter((t) => now - t < windowMs);
-  if (hits.length >= max) {
-    buckets.set(key, hits);
-    return false;
-  }
-  hits.push(now);
-  buckets.set(key, hits);
-  // Keep memory bounded on a long-lived instance.
-  if (buckets.size > 5000) {
-    for (const [k, v] of buckets) {
-      if (!v.length || now - v[v.length - 1] >= windowMs) buckets.delete(k);
-    }
-  }
-  return true;
+/** Returns false when the key is over its limit; records the hit only when
+ *  it is allowed (a rejected attempt is not counted). */
+export function allowHit(key: string, max: number): boolean {
+  return limiter.hit(key, max).allowed;
 }
 
 /** Gives back the most recent hit (used when every delivery channel failed,
  *  so a visitor retrying after our outage is not counted against). */
 export function refundHit(key: string): void {
-  const hits = buckets.get(key);
-  if (hits && hits.length) hits.pop();
+  limiter.refund(key);
 }
 
 /** Seconds until the oldest hit in the window expires (for Retry-After). */
-export function retryAfterSec(key: string, windowMs = RATE_WINDOW_MS): number {
-  const hits = buckets.get(key) || [];
-  if (!hits.length) return 60;
-  return Math.max(1, Math.ceil((hits[0] + windowMs - Date.now()) / 1000));
+export function retryAfterSec(key: string): number {
+  return limiter.retryAfter(key);
 }
 
 // Friendly, localized text shown by the forms on 429.

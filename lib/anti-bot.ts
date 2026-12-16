@@ -6,7 +6,8 @@
 //   1. Block obvious scraping tools by User-Agent (curl / scrapy / python / …)
 //      and competitor SEO-intel crawlers (Ahrefs / Semrush / …).
 //   2. Best-effort per-IP rate limit (in-memory) on page routes -> 429.
-//   3. NEVER touch legitimate crawlers — this covers BOTH:
+//   3. NEVER block legitimate crawlers (no 403; only a loose per-IP cap,
+//      because a UA can be spoofed — audit F2-P1-01) — this covers BOTH:
 //        (a) search engines (Googlebot / Bingbot / YandexBot / Baiduspider …)
 //            so classic SEO indexing is never harmed; and
 //        (b) AI answer / retrieval crawlers (ChatGPT / Perplexity / Claude /
@@ -21,7 +22,8 @@
 // Vercel KV / Upstash (paid) — intentionally out of scope for the free tier.
 
 import { NextRequest, NextResponse } from "next/server";
-import { forwardedIp, trustedProxyClientIp } from "./client-ip";
+import { clientIp } from "./client-ip";
+import { createSlidingWindowLimiter } from "./sliding-window";
 
 // --- Tunables (overridable via env, with safe defaults) ---------------------
 // Non-numeric / non-positive env values fall back to the default instead of
@@ -40,6 +42,14 @@ const RATE_MAX = envInt("ANTIBOT_RATE_MAX", 120); // page requests...
 // segment prefetch = several requests per visible link). ~3x headroom.
 const PREFETCH_MAX = envInt("ANTIBOT_PREFETCH_MAX", 1500);
 const RATE_WINDOW_MS = envInt("ANTIBOT_RATE_WINDOW_MS", 60_000); // ...per 60s
+// Crawler-UA bucket (audit F2-P1-01). A User-Agent is trivially spoofed, so a
+// "Googlebot" UA no longer bypasses the limiter; it only gets a far looser
+// per-IP cap. Real search/AI crawlers spread their fetches over many IPs and
+// stay well below 600 pages/min from any single one, so indexing and GEO are
+// unaffected; a scraper pretending to be Googlebot from one IP is capped. If a
+// real crawler is ever throttled it receives 429 + Retry-After, which Google /
+// Yandex treat as "slow down", not as an error page.
+const CRAWLER_MAX = envInt("ANTIBOT_CRAWLER_MAX", 600);
 // Master switch: set ANTIBOT_DISABLED=1 to turn the whole layer off instantly
 // (escape hatch if anything ever goes wrong in production).
 const DISABLED = process.env.ANTIBOT_DISABLED === "1";
@@ -178,13 +188,9 @@ export function isBadBot(ua: string): boolean {
 }
 
 // --- Best-effort per-IP rate limiter (in-memory sliding window) -------------
-const hits = new Map<string, number[]>();
-
-// Our Hangzhou proxy's X-JD-Client-IP (key-verified) first, so mainland
-// visitors are limited per real IP rather than all sharing the proxy's IP.
-function getClientIp(request: NextRequest): string {
-  return trustedProxyClientIp(request.headers) || forwardedIp(request.headers) || "unknown";
-}
+// Check-then-record + amortised sweep + key cap: see lib/sliding-window.ts
+// (audit F2-P1-02 / F2-P1-03).
+const limiter = createSlidingWindowLimiter(RATE_WINDOW_MS, 10_000);
 
 // Is this a full document load (strict page bucket) or an in-app fetch
 // (RSC navigation / prefetch -> looser bucket)?
@@ -208,25 +214,9 @@ function isDocumentRequest(request: NextRequest): boolean {
   return accept === "" || accept.includes("text/html");
 }
 
-function rateLimited(ip: string, max: number = RATE_MAX): { limited: boolean; retryAfter: number } {
-  const now = Date.now();
-  const windowStart = now - RATE_WINDOW_MS;
-  const recent = (hits.get(ip) ?? []).filter((t) => t > windowStart);
-  recent.push(now);
-  hits.set(ip, recent);
-
-  // Opportunistic cleanup so the Map can't grow unbounded on a long-lived
-  // instance: if it gets large, drop IPs with no recent activity.
-  if (hits.size > 10_000) {
-    for (const [key, times] of hits) {
-      if (times.every((t) => t <= windowStart)) hits.delete(key);
-    }
-  }
-
-  if (recent.length > max) {
-    return { limited: true, retryAfter: Math.ceil(RATE_WINDOW_MS / 1000) };
-  }
-  return { limited: false, retryAfter: 0 };
+function rateLimited(key: string, max: number): { limited: boolean; retryAfter: number } {
+  const r = limiter.hit(key, max);
+  return { limited: !r.allowed, retryAfter: r.retryAfterSec };
 }
 
 /**
@@ -235,18 +225,28 @@ function rateLimited(ip: string, max: number = RATE_MAX): { limited: boolean; re
  * proceed to the normal i18n handling.
  *
  * Call this ONLY for real page routes — never for /api, static assets, or the
- * tracker. Legitimate crawlers (search + AI) are returned null FIRST so neither
- * indexing nor GEO is ever affected.
+ * tracker. Crawler UAs (search + AI) are never 403'd and only share a loose
+ * per-IP crawler bucket, so indexing and GEO are not affected.
  */
 export function antiBot(request: NextRequest): NextResponse | null {
   if (DISABLED) return null;
 
   const ua = request.headers.get("user-agent") ?? "";
 
-  // 1) Legitimate crawlers (search engines + AI answer/retrieval): let them
-  //    through untouched. This runs BEFORE every block, so we can never
-  //    403/429 a real search bot or an AI answer crawler. SEO + GEO gate.
-  if (isAllowedCrawler(ua)) return null;
+  // Our Hangzhou proxy's X-JD-Client-IP (key-verified) first, so mainland
+  // visitors are limited per real IP rather than all sharing the proxy's IP.
+  // No usable IP (never on Vercel) -> no per-IP key, so skip the limiter
+  // rather than lumping every such request into one shared bucket.
+  const ip = clientIp(request.headers);
+
+  // 1) Crawler UAs (search engines + AI answer/retrieval): never 403'd, and
+  //    checked BEFORE the bad-UA list. They are still rate limited, in their
+  //    own loose bucket, because the UA alone proves nothing (F2-P1-01).
+  if (isAllowedCrawler(ua)) {
+    if (!ip) return null;
+    const { limited, retryAfter } = rateLimited(`bot:${ip}`, CRAWLER_MAX);
+    return limited ? tooMany(retryAfter) : null;
+  }
 
   // 2) Known scraping tools / competitor crawlers / empty UA -> 403.
   if (isBadBot(ua)) {
@@ -257,19 +257,19 @@ export function antiBot(request: NextRequest): NextResponse | null {
   }
 
   // 3) Best-effort per-IP rate limit -> 429.
-  const ip = getClientIp(request);
+  if (!ip) return null;
   const { limited, retryAfter } = isDocumentRequest(request)
     ? rateLimited(ip, RATE_MAX)
     : rateLimited(`pf:${ip}`, PREFETCH_MAX);
-  if (limited) {
-    return new NextResponse("Too Many Requests", {
-      status: 429,
-      headers: {
-        "retry-after": String(retryAfter),
-        "cache-control": "no-store",
-      },
-    });
-  }
+  return limited ? tooMany(retryAfter) : null;
+}
 
-  return null;
+function tooMany(retryAfter: number): NextResponse {
+  return new NextResponse("Too Many Requests", {
+    status: 429,
+    headers: {
+      "retry-after": String(retryAfter),
+      "cache-control": "no-store",
+    },
+  });
 }

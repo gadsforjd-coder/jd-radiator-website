@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export async function generateMetadata({
   params,
@@ -77,7 +78,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
 
       {/* Hero */}

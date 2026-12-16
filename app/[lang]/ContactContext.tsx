@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { SALES } from "./sales";
 import { usePathname } from "next/navigation";
 import { BASE_URL } from "@/lib/constants";
+import { safeDecodeURIComponent } from "@/lib/safe-url";
 
 // Shared, locale-aware contact helpers for client islands:
 //   - useWaHref(number): wa.me link with a PREFILLED first message in the
@@ -124,7 +125,10 @@ function fromPhrase(ctx: Full): string {
 export function buildWaText(ctx: Full, pathname: string): string {
   const url = `${BASE_URL}${pathname === "/" ? "" : pathname}`;
   const m = pathname.match(PRODUCT_PATH);
-  const product = m ? ctx.productNames[decodeURIComponent(m[1])] : undefined;
+  // Malformed "%" sequences in the path must not throw (audit F5-P1-03):
+  // an undecodable slug simply gets the generic greeting.
+  const slug = m ? safeDecodeURIComponent(m[1]) : null;
+  const product = slug ? ctx.productNames[slug] : undefined;
   const tpl = product ? ctx.greeting.product : ctx.greeting.generic;
   return tpl
     .replace("{from}", fromPhrase(ctx))

@@ -21,8 +21,14 @@ const SALES_COOKIE = "jd_sales";
 
 function readSalesIndex(): number {
   if (typeof document === "undefined") return 0;
-  const m = document.cookie.match(/(?:^|;\s*)jd_sales=([0-2])(?:;|$)/);
-  return m ? Number(m[1]) : 0;
+  // document.cookie can throw (e.g. sandboxed / cookie-blocked contexts) —
+  // fall back to the default salesperson instead of crashing (F6-P1-07).
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)jd_sales=([0-2])(?:;|$)/);
+    return m ? Number(m[1]) : 0;
+  } catch {
+    return 0;
+  }
 }
 
 export type AssignedSales = {

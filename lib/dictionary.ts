@@ -16,5 +16,11 @@ export type Dictionary = Omit<EnDictionary, "heroSlides"> &
   Partial<Pick<EnDictionary, "heroSlides">>;
 
 export async function getDictionary(locale: Locale): Promise<Dictionary> {
-  return dictionaries[locale]();
+  // Runtime guard (audit F6-P1-12): `locale` usually comes from a URL segment
+  // cast to Locale, so an unknown value must not crash with "not a function".
+  // Callers 404 unknown locales first; this is the last line of defence.
+  const load = Object.prototype.hasOwnProperty.call(dictionaries, locale)
+    ? dictionaries[locale]
+    : dictionaries.en;
+  return load();
 }

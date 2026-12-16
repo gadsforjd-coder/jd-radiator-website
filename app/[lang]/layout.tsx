@@ -1,5 +1,6 @@
 import "../globals.css";
-import { locales, type Locale } from "@/lib/i18n";
+import { isValidLocale, locales, type Locale } from "@/lib/i18n";
+import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/dictionary";
 import { categoryLabels, products, getLocalizedSubtitle } from "@/lib/products";
 import { BASE_URL, SITE_NAME, CANTON_FAIR_EXPIRY_MS } from "@/lib/constants";
@@ -14,6 +15,7 @@ import FooterSalesWhatsApp from "./FooterSalesWhatsApp";
 import BrandProtectionBar from "./BrandProtectionBar";
 import { ContactProvider, type ContactContextValue } from "./ContactContext";
 import CantonFairBar from "./CantonFairBar";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -95,7 +97,11 @@ export default async function LangLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const locale = lang as Locale;
+  // Runtime guard (audit F6-P1-12): the middleware matcher skips dotted paths,
+  // so e.g. "/foo.bar" reaches this layout with lang="foo.bar". Unknown
+  // locales are a 404, never a crash.
+  if (!isValidLocale(lang)) notFound();
+  const locale: Locale = lang;
   const d = await getDictionary(locale);
   // Locale strings + slug -> "MODEL localized subtitle" map for the WhatsApp
   // prefilled greeting and the email copy buttons (see ContactContext.tsx).
@@ -122,11 +128,11 @@ export default async function LangLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(locale)) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd(locale)) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd(locale)) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd(locale)) }}
         />
         {/* Umami analytics — strategy="afterInteractive" so the tracker
             initialises as soon as the page is hydrated (same timing as GA4

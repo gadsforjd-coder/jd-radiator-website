@@ -4,6 +4,8 @@ import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { blogPosts, getPostBySlug, getPostContent, postLocales, formatPostDate } from "@/lib/blog";
 import { BASE_URL, SITE_NAME } from "@/lib/constants";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { safeImageSrc, safeLinkHref } from "@/lib/safe-url";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -16,6 +18,8 @@ import { notFound, redirect } from "next/navigation";
  *  - a paragraph that is exactly "![alt](src)" is rendered as a full-width
  *    <figure> image (src under /public, e.g. /assets/blog/...);
  *  - inline markdown-style links "[text](/lang/path)" become <Link>s;
+ *    only http(s) / mailto / tel / same-site relative targets are linked
+ *    (anything else renders as plain text — audit F5-P1-02);
  *  - inline "**bold**" becomes <strong> (links inside bold are rendered too).
  *  - a paragraph whose lines all start with "|" is a pipe table
  *    (first row = header, a "|---|" separator row is skipped).
@@ -27,8 +31,10 @@ function InlineText({ text }: { text: string }) {
       {parts.map((part, i) => {
         const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
         if (link) {
+          const href = safeLinkHref(link[2]);
+          if (!href) return <span key={i}>{link[1]}</span>;
           return (
-            <Link key={i} href={link[2]} className="text-[var(--jd-red)] font-semibold hover:underline">
+            <Link key={i} href={href} className="text-[var(--jd-red)] font-semibold hover:underline">
               {link[1]}
             </Link>
           );
@@ -165,7 +171,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
 
       <article className="py-24 px-6 lg:px-14">
@@ -182,11 +188,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
               .filter(Boolean)
               .map((paragraph, i) => {
               const image = paragraph.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
-              if (image) {
+              // Same protocol whitelist for images (http(s) or a /path); an
+              // unsafe src renders nothing rather than an <img>.
+              const imageSrc = image ? safeImageSrc(image[2]) : null;
+              if (image && !imageSrc) return null;
+              if (image && imageSrc) {
                 return (
                   <figure key={i} className="my-10">
                     <img
-                      src={image[2]}
+                      src={imageSrc}
                       alt={image[1]}
                       loading="lazy"
                       className="w-full h-auto rounded-2xl border border-gray-200"

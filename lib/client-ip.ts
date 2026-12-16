@@ -1,5 +1,5 @@
 // Real visitor IP resolution, shared by middleware (sales rotation),
-// lib/anti-bot.ts (rate limit) and app/api/send (Umami).
+// lib/anti-bot.ts + lib/rate-limit.ts (rate limits) and app/api/send (Umami).
 //
 // Mainland-China traffic is routed through our own nginx reverse proxy in
 // Hangzhou, so Vercel sees the proxy's IP in x-forwarded-for. The proxy passes
@@ -23,14 +23,38 @@ export function trustedProxyClientIp(headers: Headers): string | null {
   if (!expected) return null;
   const key = headers.get("x-jd-proxy-key");
   if (!key || !safeEqual(key, expected)) return null;
-  const ip = headers.get("x-jd-client-ip")?.trim();
-  if (!ip || !(IPV4.test(ip) || (ip.includes(":") && IPV6.test(ip)))) return null;
-  return ip;
+  return validIp(headers.get("x-jd-client-ip")) || null;
 }
 
-/** First hop of the standard proxy chain (Vercel sets x-forwarded-for). */
-export function forwardedIp(headers: Headers): string {
-  const xff = headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return headers.get("x-real-ip")?.trim() ?? "";
+function validIp(raw: string | null | undefined): string {
+  const ip = (raw ?? "").trim();
+  if (!ip || ip.length > 45) return "";
+  if (IPV4.test(ip)) return ip.split(".").every((o) => Number(o) <= 255) ? ip : "";
+  return ip.includes(":") && IPV6.test(ip) ? ip : "";
+}
+
+// Audit F2-P1-04. On Vercel, x-real-ip / x-vercel-forwarded-for /
+// x-forwarded-for are all written by Vercel's edge and any client-supplied
+// value is overwritten, so they are the client's address. We read the
+// single-value headers first and only then the first x-forwarded-for entry,
+// and every candidate must parse as an IP — a junk value is skipped instead
+// of becoming a rate-limit key. Off Vercel (local `next start`) these headers
+// may be absent or client-controlled; that is a dev setup, not production.
+function vercelClientIp(headers: Headers): string {
+  return (
+    validIp(headers.get("x-real-ip")) ||
+    validIp(headers.get("x-vercel-forwarded-for")?.split(",")[0]) ||
+    validIp(headers.get("x-forwarded-for")?.split(",")[0]) ||
+    ""
+  );
+}
+
+/**
+ * The visitor's IP for rate limiting / sales rotation / analytics:
+ * our Hangzhou proxy's key-verified X-JD-Client-IP first, then Vercel's
+ * headers. Returns "" when nothing trustworthy is available — callers decide
+ * what to do (no shared "unknown" bucket that could lock everyone out).
+ */
+export function clientIp(headers: Headers): string {
+  return trustedProxyClientIp(headers) || vercelClientIp(headers);
 }

@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
 import { BASE_URL } from "@/lib/constants";
 import CertMarquee from "../CertMarquee";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export async function generateMetadata({
   params,
@@ -110,7 +111,7 @@ export default async function CredentialsPage({ params }: { params: Promise<{ la
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
 
       {/* Hero — text + image */}
       <section className="py-20 lg:py-24 px-6 lg:px-14 bg-gray-50">
