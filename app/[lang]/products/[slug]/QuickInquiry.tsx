@@ -7,6 +7,8 @@ import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import { MIN_PHONE_DIGITS, phoneDigitCount } from "@/lib/phone-normalize";
 import { inquiryErrorMessage } from "@/lib/inquiry-validate";
+import { nextAttempt, type SubmitSession } from "@/lib/inquiry-dedup";
+import { postInquiry } from "@/lib/inquiry-client";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
@@ -79,6 +81,8 @@ export default function QuickInquiry({
       : null,
   );
   const countryTouched = useRef(false);
+  // One submit key per form fill, reused by every retry (F1-P1-06).
+  const submitSession = useRef<SubmitSession | null>(null);
   // No country chosen yet → preselect from the visitor's IP country (edge geo
   // cookie `jd_cc` set by middleware; bots/unknown IP get none, and a country we
   // don't carry is ignored) — same source and rule as ContactForm. Read on the
@@ -162,23 +166,18 @@ export default function QuickInquiry({
     // ONLY country (no email/phone — privacy).
     track("inquiry_attempt", { country: country?.en ?? "", form_location: location });
 
-    let captured = false;
-    let httpStatus = 0;
-    try {
-      const res = await fetch(INQUIRY_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; message?: string; phoneOnly?: boolean };
-      // Server-provided localized text (429 rate limit, 400/422 validation).
-      setErrMsg(!res.ok && j.message ? j.message : "");
-      captured = res.ok && j.ok === true;
-      setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
-    } catch {
-      captured = false;
-    }
+    submitSession.current = nextAttempt(submitSession.current);
+    const r = await postInquiry(INQUIRY_ENDPOINT, payload, submitSession.current);
+    const j = r.json;
+    const httpStatus = r.status;
+    const captured = j.ok === true;
+    // Server-provided localized text (429 rate limit, 400/422 validation), or
+    // our own "timed out — try again" (F1-P1-05).
+    setErrMsg(
+      r.timedOut ? inquiryErrorMessage("timeout", locale) : !captured && j.message ? j.message : "",
+    );
+    setHint(captured && j.phoneOnly ? phoneOnlyHint(payload.locale) : "");
+    if (captured) submitSession.current = null;
 
     if (!captured) {
       // status 0 = the request never got a response (offline / blocked /

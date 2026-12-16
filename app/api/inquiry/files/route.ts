@@ -15,6 +15,12 @@
 //
 // Failures here never affect the inquiry itself (already captured by
 // /api/inquiry); the form ignores this route's result for its success state.
+//
+// Binding (F1-P0-03): when INQUIRY_UPLOAD_SECRET is set, every request must
+// carry the upload credential /api/inquiry returned (lib/upload-token.ts). The
+// inquiry id, declared file count and 台账 presence come from that signed
+// token, not from the browser; each verified response returns a renewed token
+// (B09). Without the secret the legacy id-age binding below applies.
 
 import {
   FEISHU_BASE,
@@ -24,7 +30,10 @@ import {
   feishuToken,
   fetchT,
   UPLOAD_TIMEOUT_MS,
+  uploadSecret,
 } from "@/lib/feishu-inquiry";
+import { headerMatchesExt } from "@/lib/file-magic";
+import { signUploadToken, tokenExpiry, verifyUploadToken, type UploadClaims } from "@/lib/upload-token";
 import { FILES_RATE_MAX, allowHit, clientIp, retryAfterSec } from "@/lib/rate-limit";
 
 // Worst case with every upstream timing out: token + 台账 search + image upload
@@ -35,8 +44,10 @@ import { FILES_RATE_MAX, allowHit, clientIp, retryAfterSec } from "@/lib/rate-li
 export const maxDuration = 120;
 const MARK_RETRY_BUDGET_MS = 85_000;
 
-// Accept files only for inquiries created recently — the id encodes its UTC
-// creation time, so a stale or forged id is rejected without any lookup.
+// Legacy binding (no INQUIRY_UPLOAD_SECRET): accept files only for inquiries
+// created recently — the id encodes its UTC creation time, so a stale or
+// forged id is rejected without any lookup. With the secret, the token's own
+// (renewable) expiry applies instead (B09).
 const ID_MAX_AGE_MS = 10 * 60 * 1000; // uploads follow the inquiry within seconds
 const ID_RE = /^INQ-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-[0-9A-Z]{2}$/;
 
@@ -82,20 +93,17 @@ function str(fd: FormData, k: string): string {
   return typeof v === "string" ? v.trim().slice(0, 200) : "";
 }
 
-// Best-effort check that the id belongs to a real 台账 record. Fails OPEN (true)
-// when the Bitable is unconfigured or the lookup itself errors, so a Bitable
-// outage never blocks attachments; only a definite "no such record" rejects.
 type InquiryRec = { recordId: string; declared: number; received: number[] };
 
-// Look up the 台账 record for this id. FAIL-CLOSED: any lookup error → null
-// (reject). Returns the declared attachment count (附件数) and the indexes
-// already received (已收附件, "1,2,…").
-async function inquiryRecord(
-  token: string,
-  id: string,
-): Promise<InquiryRec | null> {
+// Look up the 台账 record for this id. Returns the declared attachment count
+// (附件数) and the indexes already received (已收附件, "1,2,…"). A lookup that
+// could not be done ("error": unconfigured, timeout, API error) is kept apart
+// from a definite "missing" (no such record) — F1-P1-08: the first is our
+// outage (503 lookup_failed, retryable), the second a bad id (422 unknown_id).
+type Lookup = { kind: "ok"; rec: InquiryRec } | { kind: "missing" } | { kind: "error" };
+async function inquiryRecord(token: string, id: string): Promise<Lookup> {
   const [appToken, tableId] = bitableEnv();
-  if (!appToken || !tableId) return null;
+  if (!appToken || !tableId) return { kind: "error" };
   try {
     const res = await fetchT(
       `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/search?page_size=1`,
@@ -120,8 +128,12 @@ async function inquiryRecord(
         items?: { record_id: string; fields: Record<string, unknown> }[];
       };
     };
-    const item = data.code === 0 ? data.data?.items?.[0] : undefined;
-    if (!item) return null;
+    if (data.code !== 0) {
+      console.warn(`[inquiry/files] 台账 lookup failed for ${id}: code=${data.code}`);
+      return { kind: "error" };
+    }
+    const item = data.data?.items?.[0];
+    if (!item) return { kind: "missing" };
     const declared = Number(item.fields["附件数"] ?? 0) || 0;
     const raw = item.fields["已收附件"];
     const text = Array.isArray(raw)
@@ -131,9 +143,40 @@ async function inquiryRecord(
       .split(",")
       .map((x) => Number(x.trim()))
       .filter((n) => Number.isInteger(n) && n > 0);
-    return { recordId: item.record_id, declared, received };
-  } catch {
-    return null;
+    return { kind: "ok", rec: { recordId: item.record_id, declared, received } };
+  } catch (e) {
+    console.warn(`[inquiry/files] 台账 lookup error for ${id}: ${(e as Error)?.name || "Error"}`);
+    return { kind: "error" };
+  }
+}
+
+// ── 已收附件 补记 (B08) ────────────────────────────────────────────────────
+// A file reached the group but its index could not be written to 已收附件.
+// Per-instance memory of what this instance delivered: (a) a retry of that
+// index is answered "already delivered" without sending the file again, and
+// (b) the next successful 已收附件 write for the same inquiry merges the
+// missing index back in. The durable record is the alert line posted to the
+// same group (id + index, for manual 补记); if even that fails, a
+// console.error with the fixed tag [inquiry/files][BACKFILL].
+const DELIVERED_TTL_MS = 3 * 60 * 60_000;
+const delivered = new Map<string, number>(); // "id#index" → time
+const pendingBackfill = new Map<string, Set<number>>(); // id → indexes
+
+function wasDelivered(id: string, index: number): boolean {
+  const k = `${id}#${index}`;
+  const t = delivered.get(k);
+  if (t === undefined) return false;
+  if (Date.now() - t > DELIVERED_TTL_MS) {
+    delivered.delete(k);
+    return false;
+  }
+  return true;
+}
+function noteDelivered(id: string, index: number): void {
+  delivered.set(`${id}#${index}`, Date.now());
+  if (delivered.size > 5000) {
+    const now = Date.now();
+    for (const [k, t] of delivered) if (now - t > DELIVERED_TTL_MS) delivered.delete(k);
   }
 }
 
@@ -162,9 +205,14 @@ async function markReceived(
       return false;
     }
     if (attempt > 1) await new Promise((r) => setTimeout(r, 200 + Math.random() * 500));
-    const fresh = (await inquiryRecord(token, id)) ?? rec;
-    if (attempt > 1 && fresh.received.includes(index)) return true;
-    const list = [...new Set([...fresh.received, index])]
+    const look = await inquiryRecord(token, id);
+    const fresh = look.kind === "ok" ? look.rec : rec;
+    const backfill = [...(pendingBackfill.get(id) ?? [])];
+    if (attempt > 1 && fresh.received.includes(index) && backfill.every((n) => fresh.received.includes(n))) {
+      pendingBackfill.delete(id);
+      return true;
+    }
+    const list = [...new Set([...fresh.received, ...backfill, index])]
       .sort((a, b) => a - b)
       .join(",");
     try {
@@ -193,7 +241,11 @@ async function markReceived(
       continue;
     }
     const check = await inquiryRecord(token, id);
-    if (check?.received.includes(index)) return true;
+    if (check.kind === "ok" && check.rec.received.includes(index)) {
+      for (const n of backfill) if (check.rec.received.includes(n)) pendingBackfill.get(id)?.delete(n);
+      if (pendingBackfill.get(id)?.size === 0) pendingBackfill.delete(id);
+      return true;
+    }
     console.warn(`[inquiry/files] 已收附件 lost #${index} for ${id} (try ${attempt}); re-merging`);
   }
   return false;
@@ -329,11 +381,43 @@ export async function POST(request: Request) {
   // the main inquiry route.
   if (str(fd, "_gotcha")) return Response.json({ ok: true });
 
-  const id = str(fd, "id");
-  const t = idTime(id);
-  if (t === null || Date.now() - t > ID_MAX_AGE_MS || t - Date.now() > 60_000) {
-    return Response.json({ ok: false, error: "bad_id" }, { status: 422 });
+  // ── Binding: signed upload credential, else the legacy id check ─────────
+  const secret = uploadSecret();
+  let claims: UploadClaims | null = null;
+  let id: string;
+  if (secret) {
+    const raw = fd.get("token");
+    const v = verifyUploadToken(typeof raw === "string" ? raw.trim() : "", secret, Date.now());
+    if (!v.ok) {
+      return Response.json(
+        { ok: false, error: v.reason === "expired" ? "token_expired" : "bad_token" },
+        { status: 401 },
+      );
+    }
+    claims = v.claims;
+    id = claims.id;
+    // The posted id (if any) must be the one the credential was issued for.
+    const posted = str(fd, "id");
+    if ((posted && posted !== id) || idTime(id) === null) {
+      return Response.json({ ok: false, error: "bad_token" }, { status: 401 });
+    }
+  } else {
+    id = str(fd, "id");
+    const t = idTime(id);
+    if (t === null || Date.now() - t > ID_MAX_AGE_MS || t - Date.now() > 60_000) {
+      return Response.json({ ok: false, error: "bad_id" }, { status: 422 });
+    }
   }
+
+  // Every answer after a verified credential carries a renewed one, so a slow
+  // batch never runs out of time (B09). The renewal is capped by the session
+  // limit counted from the inquiry's creation (lib/upload-token.ts).
+  const renewed =
+    claims && secret
+      ? signUploadToken({ ...claims, exp: tokenExpiry(Date.now(), idTime(id) as number) }, secret)
+      : null;
+  const reply = (body: Record<string, unknown>, status: number, headers?: HeadersInit) =>
+    Response.json(renewed ? { ...body, token: renewed } : body, { status, headers });
 
   const index = Number(str(fd, "index"));
   const total = Number(str(fd, "total"));
@@ -343,64 +427,85 @@ export async function POST(request: Request) {
     total < 1 ||
     total > MAX_INQUIRY_FILES ||
     index < 1 ||
-    index > total
+    index > total ||
+    (claims && total !== claims.n)
   ) {
-    return Response.json({ ok: false, error: "bad_index" }, { status: 422 });
+    return reply({ ok: false, error: "bad_index" }, 422);
   }
 
   const file = fd.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return Response.json({ ok: false, error: "no_file" }, { status: 422 });
+    return reply({ ok: false, error: "no_file" }, 422);
   }
   if (file.size > MAX_FILE_BYTES) {
-    return Response.json({ ok: false, error: "too_large" }, { status: 413 });
+    return reply({ ok: false, error: "too_large" }, 413);
   }
   const name = cleanName(file.name);
   const ext = (name.split(".").pop() || "").toLowerCase();
   if (!IMAGE_EXTS.has(ext) && !(ext in DOC_TYPES)) {
-    return Response.json({ ok: false, error: "bad_type" }, { status: 415 });
+    return reply({ ok: false, error: "bad_type" }, 415);
+  }
+  // Content must match the extension (F1-P1-04): check the file header.
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  if (!headerMatchesExt(ext, head)) {
+    console.warn(`[inquiry/files] header does not match .${ext} for ${id} #${index}`);
+    return reply({ ok: false, error: "bad_content" }, 415);
   }
 
   // Per-IP limit, separate bucket from the inquiry route (audit #5).
   const rlKey = `files:${clientIp(request.headers)}`;
   if (!allowHit(rlKey, FILES_RATE_MAX)) {
-    return Response.json(
+    return reply(
       { ok: false, error: "rate_limited" },
-      { status: 429, headers: { "Retry-After": String(retryAfterSec(rlKey)) } },
+      429,
+      { "Retry-After": String(retryAfterSec(rlKey)) },
     );
+  }
+
+  // Already delivered by this instance (e.g. 已收附件 write failed, B08): do
+  // not send the file to the group again.
+  if (wasDelivered(id, index)) {
+    return reply({ ok: true, id, file: name, group: true, already: true }, 200);
   }
 
   const chatId = filesChatId();
   if (!chatId) {
-    return Response.json({ ok: false, error: "chat_off" }, { status: 503 });
+    return reply({ ok: false, error: "chat_off" }, 503);
   }
   const token = await feishuToken();
   if (!token) {
-    return Response.json({ ok: false, error: "no_token" }, { status: 502 });
+    return reply({ ok: false, error: "no_token" }, 502);
   }
   // Per-inquiry cap: total must equal the count declared at submit time, and
-  // each index is accepted once. Fail-closed on any 台账 error.
-  const rec = await inquiryRecord(token, id);
-  if (!rec) {
-    return Response.json({ ok: false, error: "unknown_id" }, { status: 422 });
-  }
-  if (total !== rec.declared || rec.received.includes(index)) {
-    return Response.json({ ok: false, error: "not_expected" }, { status: 409 });
+  // each index is accepted once. A credential saying no 台账 row was created
+  // (l=0, 台账 down at submit time) skips the lookup — the signed count is
+  // the cap and this instance's memory the duplicate guard — so attachments
+  // are no longer refused just because the 台账 write failed.
+  let rec: InquiryRec | null = null;
+  if (!claims || claims.l === 1) {
+    const look = await inquiryRecord(token, id);
+    if (look.kind === "error") {
+      return reply({ ok: false, error: "lookup_failed" }, 503);
+    }
+    if (look.kind === "missing") {
+      return reply({ ok: false, error: "unknown_id" }, 422);
+    }
+    rec = look.rec;
+    if (total !== rec.declared || rec.received.includes(index)) {
+      return reply({ ok: false, error: "not_expected" }, 409);
+    }
   }
 
   const flightKey = `${id}#${index}`;
   if (inFlight.has(flightKey)) {
-    return Response.json({ ok: false, error: "in_progress" }, { status: 409 });
+    return reply({ ok: false, error: "in_progress" }, 409);
   }
   inFlight.add(flightKey);
   try {
     const uploaded = await uploadToFeishu(token, file, name, ext);
     if (!uploaded) {
       // Nothing marked yet → the visitor's retry of this index is accepted.
-      return Response.json(
-        { ok: false, error: "upload_failed", group: false },
-        { status: 502 },
-      );
+      return reply({ ok: false, error: "upload_failed", group: false }, 502);
     }
 
     const who = [str(fd, "name"), str(fd, "email")].filter(Boolean).join(" ");
@@ -416,10 +521,7 @@ export async function POST(request: Request) {
       (await sendToChat(token, chatId, "text", captionMsg));
     if (!captionOk) {
       console.warn(`[inquiry/files] header send failed twice for ${id} #${index}; file not sent`);
-      return Response.json(
-        { ok: false, error: "header_failed", group: false },
-        { status: 502 },
-      );
+      return reply({ ok: false, error: "header_failed", group: false }, 502);
     }
 
     // File after its header; retry once. If it still fails, the header is
@@ -438,17 +540,39 @@ export async function POST(request: Request) {
         JSON.stringify({ text: `↑ 询盘 ${id} 附件 ${index}/${total} 发送失败（客户可能重试）` }),
       );
     }
-    // Mark 已收附件 only after Feishu confirmed the file message (X1).
-    if (sent) await markReceived(token, id, rec, index, startedAt + MARK_RETRY_BUDGET_MS);
-    return Response.json(
+    let recorded = rec === null; // no 台账 row to record in
+    if (sent) {
+      noteDelivered(id, index);
+      // Mark 已收附件 only after Feishu confirmed the file message (X1).
+      if (rec) {
+        recorded = await markReceived(token, id, rec, index, startedAt + MARK_RETRY_BUDGET_MS);
+        if (!recorded) {
+          // B08: the file IS in the group; keep the index for 补记 and alert.
+          const set = pendingBackfill.get(id) ?? new Set<number>();
+          set.add(index);
+          pendingBackfill.set(id, set);
+          const alerted = await sendToChat(
+            token,
+            chatId,
+            "text",
+            JSON.stringify({
+              text: `⚠️ 询盘 ${id} 附件 ${index}/${total} 已发到本群，但台账「已收附件」未能记上 ${index}，请人工补记（客户无需重发）。`,
+            }),
+          );
+          if (!alerted) console.error(`[inquiry/files][BACKFILL] ${id} #${index}/${total} delivered, 已收附件 not written, alert failed`);
+        }
+      }
+    }
+    return reply(
       {
         ok: sent,
         id,
         file: name,
         kind: uploaded.msg_type,
         group: sent,
+        ...(sent && !recorded ? { recorded: false } : {}),
       },
-      { status: sent ? 200 : 502 },
+      sent ? 200 : 502,
     );
   } finally {
     inFlight.delete(flightKey);

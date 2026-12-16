@@ -585,6 +585,7 @@
     "formInterestAccessories": "Accessories / Equipment",
     "formInterestOther": "Other",
     "formMessage": "Tell us about your needs...",
+    "formCharsLeft": "{n} characters left",
     "formSubmit": "Send Inquiry"
   },
   "blog": {

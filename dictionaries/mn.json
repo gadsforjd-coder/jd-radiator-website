@@ -585,6 +585,7 @@
     "formInterestAccessories": "Дагалдах хэрэгсэл",
     "formInterestOther": "Бусад",
     "formMessage": "Хэрэгцээгээ бичнэ үү...",
+    "formCharsLeft": "Үлдсэн тэмдэгт: {n}",
     "formSubmit": "Хүсэлт илгээх"
   },
   "blog": {
