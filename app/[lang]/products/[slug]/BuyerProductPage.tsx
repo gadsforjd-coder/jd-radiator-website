@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Product } from "@/lib/products";
 import { getProductImages, getLocalizedSubtitle } from "@/lib/products";
-import type { PanelSize } from "@/lib/panelSizes";
+import { PANEL_EXPONENT, type PanelSize } from "@/lib/panelSizes";
 import type { SiteDocument } from "@/lib/documents";
 import { relatedProducts } from "@/lib/productCopy";
 import { stripLinks, type BuyerPage } from "@/lib/productBuyerPages";
@@ -159,7 +159,7 @@ export default function BuyerProductPage({
               ))}
               {panelSizes.length > 0 && (
                 <>
-                  <PanelSizeTable sizes={panelSizes} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
+                  <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
                   <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
                   <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
                 </>

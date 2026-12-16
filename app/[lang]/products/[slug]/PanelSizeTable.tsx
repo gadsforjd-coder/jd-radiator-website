@@ -9,15 +9,17 @@ const RATED_SUPPLY = DELTA_RATED + 25;
 
 // Calculator P1 (owner 2026-12-16): per-size table whose output column follows
 // the chosen flow temperature. Converted from the EN 442 ΔT50 rating with the
-// uniform exponent 1.3 (lib/sizing) — reference only; per-model tested
-// exponents replace it once the technical department supplies them.
+// model's tested exponent (PANEL_EXPONENT; 22K rows: DoP ΔT50/ΔT30 pair), so
+// the 55/45 °C (ΔT30) column equals the spec row's ΔT30 figures.
 export default function PanelSizeTable({
   sizes,
+  exponent,
   u,
   t,
   heatPumpLabel,
 }: {
   sizes: PanelSize[];
+  exponent?: number;
   u: { mm: string; w: string; kg: string; l: string };
   t: { height: string; length: string; depth: string; heatOutput: string; weight: string; waterContent: string; sizeTableTemp: string; sizeTableDynNote: string };
   heatPumpLabel: string;
@@ -63,7 +65,7 @@ export default function PanelSizeTable({
                 <td className={td}>{s.h}</td>
                 <td className={td}>{s.l}</td>
                 <td className={td}>{s.d}</td>
-                <td className={td}>{supply === RATED_SUPPLY ? s.q : outputAtSupply(s.q, supply)}</td>
+                <td className={td}>{supply === RATED_SUPPLY ? s.q : outputAtSupply(s.q, supply, exponent, s.q30)}</td>
                 <td className={td}>{s.w ?? "—"}</td>
                 <td className={td}>{s.v ?? "—"}</td>
               </tr>

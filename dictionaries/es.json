@@ -112,7 +112,7 @@
     "sizerEntryWatts": "¿Sabe los vatios? Elija directamente",
     "sizerEntryHint": "Introduzca el tamaño de la habitación o los vatios necesarios y obtenga un único tamaño de este modelo.",
     "sizeTableTemp": "Potencia según temperatura de impulsión",
-    "sizeTableDynNote": "Convertido desde EN 442 ΔT50, solo como referencia."
+    "sizeTableDynNote": "Convertido desde EN 442 ΔT50 con el exponente medido, solo como referencia."
   },
   "tech": {
     "kicker": "Tecnología",

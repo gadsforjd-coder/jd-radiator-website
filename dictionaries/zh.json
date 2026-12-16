@@ -91,7 +91,7 @@
     "sizerEntryWatts": "已知瓦数？直接选型",
     "sizerEntryHint": "输入房间尺寸或所需瓦数，给出这款的单台规格。",
     "sizeTableTemp": "按进水温度显示散热量",
-    "sizeTableDynNote": "按 EN 442 ΔT50 换算，仅供参考。"
+    "sizeTableDynNote": "按 EN 442 实测指数换算，仅供参考。"
   },
   "tech": {
     "kicker": "核心技术",

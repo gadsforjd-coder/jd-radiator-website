@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import { products, productDescriptions, getProductBySlug, getProductImages, getProductDescription, categoryLabels, getLocalizedSubtitle, approxCenterDistance, testPressureFrom, localizeSpecValue, heatOutputAtDt30, heightsWithNote, PANEL_WALL_THICKNESS } from "@/lib/products";
-import { getPanelSizes, panelDepth } from "@/lib/panelSizes";
+import { getPanelSizes, panelDepth, PANEL_EXPONENT } from "@/lib/panelSizes";
 import { getDocumentsForProduct, formatDocTitle, type SiteDocument } from "@/lib/documents";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
@@ -334,7 +334,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {panelSizes.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.products.sizeTableTitle}</h2>
-              <PanelSizeTable sizes={panelSizes} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
+              <PanelSizeTable sizes={panelSizes} exponent={PANEL_EXPONENT[product.slug]} u={u} t={d.products} heatPumpLabel={d.calculator.heatPump} />
               <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
               <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
             </div>

@@ -1,3 +1,4 @@
+import { PANEL_EXPONENT } from "./panelSizes";
 export { imageObjectPosition, isSceneImage } from "./imagePosition";
 export interface Product {
   slug: string;
@@ -737,7 +738,7 @@ export function localizeSpecValue(value: string, locale: string): string {
  * (HEATEST 012-015/2024). Products without an entry use n = 1.3, the
  * typical exponent for steel radiators.
  */
-const HEAT_EXPONENT: Record<string, number> = { "jd-11k": 1.3049, "jd-21k": 1.3377, "jd-33k": 1.3318 };
+const HEAT_EXPONENT: Record<string, number> = { "jd-11k": PANEL_EXPONENT["jd-11k"], "jd-21k": PANEL_EXPONENT["jd-21k"], "jd-33k": PANEL_EXPONENT["jd-33k"] };
 
 /**
  * ΔT=30 range stated verbatim in a declared document. JD-22K: DoP

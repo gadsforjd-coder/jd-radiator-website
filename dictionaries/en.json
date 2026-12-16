@@ -112,7 +112,7 @@
     "sizerEntryWatts": "Know the watts? Pick directly",
     "sizerEntryHint": "Enter your room size or the watts you need and get a single size of this model.",
     "sizeTableTemp": "Show output at flow temperature",
-    "sizeTableDynNote": "Converted from EN 442 ΔT50, for reference only."
+    "sizeTableDynNote": "Converted from EN 442 ΔT50 using the tested exponent, for reference only."
   },
   "tech": {
     "kicker": "Core Technology",

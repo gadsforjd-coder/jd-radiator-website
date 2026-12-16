@@ -85,9 +85,17 @@ export function computeFromWatts(watts: number, supplyTemp: number): SizingResul
 }
 
 // Calculator P1 dynamic size table: EN442 ΔT50 rated output → output at the
-// chosen flow temperature (uniform exponent 1.3; reference only).
-export function outputAtSupply(qRated: number, supplyTemp: number): number {
-  return Math.round(qRated / deltaCorrection(supplyTemp).F);
+// chosen flow temperature, Φ = Φ50 × (ΔT/50)^n. n = the model's tested
+// exponent (else 1.3). When the row declares its ΔT30 output (DoP), n is
+// derived from the ΔT50/ΔT30 pair and ΔT30 returns the declared value, so the
+// 55/45 °C column matches the spec row's ΔT30 figures exactly.
+export function outputAtSupply(qRated: number, supplyTemp: number, n: number = EMITTER_EXPONENT, q30?: number): number {
+  const { deltaT } = deltaCorrection(supplyTemp);
+  if (q30) {
+    if (deltaT === 30) return q30;
+    n = Math.log(qRated / q30) / Math.log(DELTA_RATED / 30);
+  }
+  return Math.round(qRated * Math.pow(deltaT / DELTA_RATED, n));
 }
 
 // Parse a spec heatRange string into { min, max, perSection }.
