@@ -88,7 +88,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
         { label: "Connections", value: "Side or bottom entry" },
         { label: "Mounting", value: "Wall brackets: 2 up to 1400 mm length, 3 for 1600–2400 mm; floor stands optional" },
       ],
-      note: "Source: JD-22K product passport (EN 442 values as declared in the Declaration of Performance). Exact specifications are confirmed per order.",
+      note: "Source: JD-22K product passport (EN 442 values as declared in the Declaration of Performance; water content is an estimate — see table note). Exact specifications are confirmed per order.",
     },
     sizes: {
       h2: "Which JD-22K sizes are available?",
@@ -191,7 +191,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
         { label: "Подключение", value: "Боковое или нижнее" },
         { label: "Монтаж", value: "Настенные кронштейны: 2 шт. при длине до 1400 мм, 3 шт. при 1600–2400 мм; напольные стойки — опционально" },
       ],
-      note: "Источник: паспорт изделия JD-22K (значения по EN 442 — согласно декларации характеристик). Точные параметры подтверждаются под каждый заказ.",
+      note: "Источник: паспорт изделия JD-22K (значения по EN 442 — согласно декларации характеристик; объём воды — расчётная оценка, см. примечание к таблице). Точные параметры подтверждаются под каждый заказ.",
     },
     sizes: {
       h2: "Какие размеры JD-22K есть в линейке?",
