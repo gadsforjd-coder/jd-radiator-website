@@ -179,7 +179,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               九鼎散热器由天津市九鼎阳光暖通有限公司生产，2002年成立，专业制造钢制散热器，供应欧洲、俄罗斯及中亚市场，支持OEM/ODM。
             </p>
           )}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+          <div data-fab-avoid className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
             {[
               { num: d.stats.years, label: d.stats.yearsLabel, icon: STAT_ICONS.experience },
               { num: d.stats.markets, label: d.stats.marketsLabel, icon: STAT_ICONS.markets },

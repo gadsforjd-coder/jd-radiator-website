@@ -113,6 +113,33 @@ function track(event: string, data?: Record<string, string>) {
 
 export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetStrings }) {
   const [open, setOpen] = useState(false);
+  // Mobile only: step the round button aside while a [data-fab-avoid] block
+  // (home stats strip) passes under it, so it never covers a stat label.
+  const [avoid, setAvoid] = useState(false);
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-fab-avoid]"));
+    if (!els.length) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (window.innerWidth >= 1024) return setAvoid(false);
+      const h = window.innerHeight;
+      // button sits in the bottom 16–72px band of the viewport
+      setAvoid(els.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < h - 8 && r.bottom > h - 80;
+      }));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
   const interacted = useRef(false);
   // Per-visitor rotation: the widget shows ONLY the assigned salesperson. We
   // wait for `mounted` before rendering the contact card so the visitor never
@@ -150,7 +177,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
         aria-expanded={open}
         aria-label={t.tab}
         className={`fixed right-4 bottom-4 z-[60] p-3.5 rounded-full lg:right-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:p-0 lg:px-2.5 lg:py-5 lg:rounded-l-xl lg:rounded-r-none flex flex-col items-center gap-2.5 bg-[var(--jd-orange)] text-white shadow-[0_4px_20px_rgba(234,88,12,0.35)] hover:bg-[var(--jd-orange-dark)] transition-all duration-300 ${
-          open ? "translate-x-full opacity-0 pointer-events-none" : ""
+          open ? "translate-x-full opacity-0 pointer-events-none" : avoid ? "translate-y-24 opacity-0 pointer-events-none" : ""
         }`}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
