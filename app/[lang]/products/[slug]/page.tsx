@@ -198,9 +198,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       ? d.documents.catalogTitle
       : doc.type === "passport"
         ? formatDocTitle(d.documents.passportTitle, doc.model)
-        : doc.type === "manual"
-          ? formatDocTitle(d.documents.manualTitle, doc.model)
-          : formatDocTitle(doc.type === "en442" ? d.documents.en442Title : d.documents.cprTitle, doc.model);
+        : formatDocTitle(d.documents.manualTitle, doc.model);
 
   // Panel radiators have fixed per-size dimensions (factory data): surface the
   // depth in the main spec table and a full size table further down.
@@ -399,7 +397,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           )}
 
-          {/* Downloads: catalog + CE/EN442 + CPR documents matching this model */}
+          {/* Downloads: catalog + passport/manual matching this model (certificates are on request only) */}
           {productDocs.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xl font-bold mb-4 border-b pb-2">{d.documents.blockTitle}</h2>

@@ -402,12 +402,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           viewAllLabel={d.certs.kicker}
           viewAllHref={`/${locale}/credentials`}
           certs={[
-            { img: "/assets/certs/img/cpr-certificate-2693-0023-jdwy-ch-22y-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0023-jdwy-ch-22y.pdf", label: "CPR · EN 442 — JDWY-CH 22Y" },
-            { img: "/assets/certs/img/cpr-certificate-2693-0019-jddh-d-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0019-jddh-d-5025.pdf", label: "CPR · EN 442 — JDDH-D 5025" },
-            { img: "/assets/certs/img/cpr-certificate-2693-0020-jddh-s-5025-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0020-jddh-s-5025.pdf", label: "CPR · EN 442 — JDDH-S 5025" },
-            { img: "/assets/certs/img/cpr-certificate-2693-0021-jddh-d-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0021-jddh-d-7015.pdf", label: "CPR · EN 442 — JDDH-D 7015" },
-            { img: "/assets/certs/img/cpr-certificate-2693-0022-jddh-s-7015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0022-jddh-s-7015.pdf", label: "CPR · EN 442 — JDDH-S 7015" },
-            { img: "/assets/certs/img/cpr-certificate-2693-0024-jdwy-dhe-6015-1.jpg", pdf: "/assets/certs/cpr-certificate-2693-0024-jdwy-dhe-6015.pdf", label: "CPR · EN 442 — JDWY-DHE 6015" },
+            { img: "/assets/certs/img/cpr-certificate-jdwy-ch-22y-1.jpg", label: "CPR · EN 442 — JDWY-CH 22Y" },
+            { img: "/assets/certs/img/cpr-certificate-jddh-d-5025-1.jpg", label: "CPR · EN 442 — JDDH-D 5025" },
+            { img: "/assets/certs/img/cpr-certificate-jddh-s-5025-1.jpg", label: "CPR · EN 442 — JDDH-S 5025" },
+            { img: "/assets/certs/img/cpr-certificate-jddh-d-7015-1.jpg", label: "CPR · EN 442 — JDDH-D 7015" },
+            { img: "/assets/certs/img/cpr-certificate-jddh-s-7015-1.jpg", label: "CPR · EN 442 — JDDH-S 7015" },
+            { img: "/assets/certs/img/cpr-certificate-jdwy-dhe-6015-1.jpg", label: "CPR · EN 442 — JDWY-DHE 6015" },
           ]}
         />
       </section>

@@ -146,7 +146,7 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Credentials — CE, UKCA, EN 442 & ISO Certifications",
       description:
-        "Jiuding radiators carry CE marking and EN 442 compliance with ISO 9001/14001; BSRIA-tested steel multi-column radiator models hold UKCA for the UK market, with BSRIA test reports online.",
+        "Jiuding radiators carry CE marking and EN 442 compliance with ISO 9001/14001; BSRIA-tested steel multi-column radiator models hold UKCA for the UK market; test reports are available on request.",
     },
     zh: {
       title: "资质认证 — CE、UKCA、EN 442 与 ISO 认证",
