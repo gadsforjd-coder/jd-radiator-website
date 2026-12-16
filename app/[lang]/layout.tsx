@@ -28,7 +28,10 @@ const organizationJsonLd = (locale: Locale) => ({
   "@type": "Organization",
   inLanguage: locale,
   name: "Tianjin Jiuding Yangguang HVAC Co., Ltd.",
-  alternateName: [SITE_NAME, "九鼎散热器", "JIUDING"],
+  legalName: "Tianjin Jiuding Yangguang HVAC Co., Ltd.",
+  // Former registered name (same entity, renamed 2017) — still shown on
+  // Google Maps; listed so search engines reconcile the two.
+  alternateName: [SITE_NAME, "九鼎散热器", "JIUDING", "天津市九鼎阳光暖通有限公司", "天津市九鼎不锈钢制品有限公司"],
   url: BASE_URL,
   logo: `${BASE_URL}/assets/logo.png`,
   foundingDate: "2002",
@@ -39,6 +42,17 @@ const organizationJsonLd = (locale: Locale) => ({
     streetAddress: "No.9, Wuwei Road, Economic Development Zone",
     addressLocality: "Ninghe District, Tianjin",
     addressCountry: "CN",
+  },
+  // Organization has no `geo`; coordinates go on its Place (factory pin on Google Maps).
+  location: {
+    "@type": "Place",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "No.9, Wuwei Road, Economic Development Zone",
+      addressLocality: "Ninghe District, Tianjin",
+      addressCountry: "CN",
+    },
+    geo: { "@type": "GeoCoordinates", latitude: 39.3049, longitude: 117.8097 },
   },
   contactPoint: [
     {
