@@ -38,27 +38,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Products — Steel Radiators, Designer Radiators & Towel Rails",
       description:
-        "Browse 30+ models across 5 categories: designer radiators, steel column radiators, panel radiators, copper-aluminium bimetal radiators, and heated towel rails. CE certified, custom RAL colors.",
+        "Browse 30+ models across 5 categories: designer radiators, steel column radiators, panel radiators, copper-aluminium bimetal radiators, and heated towel rails. EN 442 compliant, with CE marking on certified panel and column models; custom RAL colors.",
     },
     zh: {
       title: "产品中心 — 钢制散热器、设计款散热器与毛巾架",
       description:
-        "九鼎散热器涵盖5大品类30多款型号:设计款、钢制柱式、钢制板式、铜铝复合散热器及毛巾架,通过 CE 认证,支持 RAL 色卡定制与 OEM 贴牌,适配住宅、酒店与工程采购。",
+        "九鼎散热器涵盖5大品类30多款型号:设计款、钢制柱式、钢制板式、铜铝复合散热器及毛巾架,符合 EN 442 标准,部分板式与柱式型号持有 CE 认证,支持 RAL 色卡定制与 OEM 贴牌,适配住宅、酒店与工程采购。",
     },
     ru: {
       title: "Стальные радиаторы: панельные, колончатые, дизайнерские — 30+ моделей",
       description:
-        "Стальные панельные, колончатые, дизайнерские и биметаллические радиаторы медь-алюминий, а также полотенцесушители — более 30 моделей в 5 категориях. Сертификат CE, цвета по RAL на заказ.",
+        "Стальные панельные, колончатые, дизайнерские и биметаллические радиаторы медь-алюминий, а также полотенцесушители — более 30 моделей в 5 категориях. Соответствие EN 442, маркировка CE на сертифицированных панельных и колончатых моделях, цвета по RAL на заказ.",
     },
     mn: {
       title: "Ган радиатор: панель, баганат, дизайнер — 30+ загвар",
       description:
-        "Jiuding ган панель, баганат, дизайнер, зэс-хөнгөн цагаан радиатор — 5 ангилал, 30+ загвар. CE гэрчилгээтэй, RAL өнгөөр захиалгаар. Монгол, ОХУ, Төв Азийн дистрибьютерүүдэд.",
+        "Jiuding ган панель, баганат, дизайнер, зэс-хөнгөн цагаан радиатор — 5 ангилал, 30+ загвар. EN 442-д нийцсэн, гэрчилгээжсэн хавтан болон баганат загварууд CE тэмдэгтэй, RAL өнгөөр захиалгаар. Монгол, ОХУ, Төв Азийн дистрибьютерүүдэд.",
     },
     es: {
       title: "Productos — Radiadores de acero, de diseño y toalleros",
       description:
-        "Más de 30 modelos en 5 categorías: radiadores de diseño, de columna de acero, de panel, bimetálicos cobre-aluminio y toalleros calefactados. Certificado CE, colores RAL personalizados.",
+        "Más de 30 modelos en 5 categorías: radiadores de diseño, de columna de acero, de panel, bimetálicos cobre-aluminio y toalleros calefactados. Conformes con EN 442, con marcado CE en los modelos de panel y columna certificados; colores RAL personalizados.",
     },
   },
   cases: {
@@ -146,7 +146,7 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Credentials — CE, UKCA, EN 442 & ISO Certifications",
       description:
-        "Jiuding radiators carry CE marking and EN 442 compliance with ISO 9001/14001; BSRIA-tested steel multi-column radiator models hold UKCA for the UK market; test reports are available on request.",
+        "Jiuding radiators are EN 442 compliant, with CE marking on certified panel and column models and ISO 9001/14001 held; BSRIA-tested steel multi-column radiator models hold UKCA for the UK market; test reports are available on request.",
     },
     zh: {
       title: "资质认证 — CE、UKCA、EN 442 与 ISO 认证",
@@ -156,17 +156,17 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     ru: {
       title: "Сертификаты — CE, UKCA, EN 442 и ISO",
       description:
-        "Радиаторы Jiuding соответствуют EN 442, имеют маркировку CE, испытанные в BSRIA многоколонные модели — UKCA для Великобритании; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
+        "Радиаторы Jiuding соответствуют EN 442, сертифицированные панельные и колончатые модели имеют маркировку CE, испытанные в BSRIA многоколонные модели — UKCA для Великобритании; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
     },
     mn: {
       title: "Гэрчилгээ — CE, UKCA, EN 442, ISO",
       description:
-        "Jiuding радиатор нь EN 442-д нийцсэн, CE тэмдэглэгээтэй, BSRIA-д туршигдсан олон баганат загварууд Их Британид UKCA-тай; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
+        "Jiuding радиатор нь EN 442-д нийцсэн, гэрчилгээжсэн хавтан болон баганат загварууд CE тэмдэглэгээтэй, BSRIA-д туршигдсан олон баганат загварууд Их Британид UKCA-тай; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
     },
     es: {
       title: "Certificaciones — CE, UKCA, EN 442 e ISO",
       description:
-        "Los radiadores Jiuding cumplen con EN 442 y llevan el marcado CE; los modelos multicolumna ensayados por BSRIA, UKCA para el Reino Unido; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
+        "Los radiadores Jiuding cumplen con EN 442 y los modelos de panel y columna certificados llevan el marcado CE; los modelos multicolumna ensayados por BSRIA, UKCA para el Reino Unido; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
     },
   },
   faq: {
