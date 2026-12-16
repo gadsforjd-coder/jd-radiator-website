@@ -8,6 +8,8 @@
 // Validation runs BEFORE the per-IP rate limit, so a rejected submission is
 // never counted toward it.
 
+import { MIN_PHONE_DIGITS, phoneDigitCount } from "./phone-normalize";
+
 export type InquiryError =
   | "invalid_type"
   | "no_contact"
@@ -38,11 +40,11 @@ const MSG: Record<InquiryError, Record<string, string>> = {
     mn: "Имэйл хаягаа шалгана уу — буруу бичигдсэн бололтой.",
   },
   invalid_phone: {
-    en: "Please check the phone number — use digits only (spaces, +, -, ( ) are fine).",
-    zh: "电话号码格式不正确，请只填写数字（可含空格、+、-、括号）。",
-    ru: "Проверьте номер телефона — только цифры (допустимы пробелы, +, -, скобки).",
-    es: "Revise el número de teléfono: solo dígitos (se admiten espacios, +, - y paréntesis).",
-    mn: "Утасны дугаараа шалгана уу — зөвхөн тоо (зай, +, -, хаалт зөвшөөрнө).",
+    en: "Please check the phone number — at least 6 digits; digits only (spaces, +, -, ( ) are fine).",
+    zh: "电话号码格式不正确，请填写至少 6 位数字（可含空格、+、-、括号）。",
+    ru: "Проверьте номер телефона — не менее 6 цифр; только цифры (допустимы пробелы, +, -, скобки).",
+    es: "Revise el número de teléfono: al menos 6 dígitos; solo dígitos (se admiten espacios, +, - y paréntesis).",
+    mn: "Утасны дугаараа шалгана уу — дор хаяж 6 оронтой, зөвхөн тоо (зай, +, -, хаалт зөвшөөрнө).",
   },
   too_long: {
     en: "One of the fields is too long. Please shorten it and try again.",
@@ -147,7 +149,7 @@ export function validateInquiry(
   if (v.email && !EMAIL_RE.test(v.email)) {
     return { ok: false, error: "invalid_email", status: 400 };
   }
-  if (v.phone && (!PHONE_RE.test(v.phone) || !/\d/.test(v.phone))) {
+  if (v.phone && (!PHONE_RE.test(v.phone) || phoneDigitCount(v.phone) < MIN_PHONE_DIGITS)) {
     return { ok: false, error: "invalid_phone", status: 400 };
   }
   return { ok: true, value: v };

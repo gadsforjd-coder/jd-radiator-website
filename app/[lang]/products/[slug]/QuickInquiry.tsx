@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PrivacyConsent from "@/components/PrivacyConsent";
 import { phoneOnlyHint } from "@/lib/phone-only-hint";
+import { MIN_PHONE_DIGITS, phoneDigitCount } from "@/lib/phone-normalize";
+import { inquiryErrorMessage } from "@/lib/inquiry-validate";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
@@ -128,6 +130,13 @@ export default function QuickInquiry({
     // the right server field by a simple shape check so attribution stays clean.
     const isEmail = contact.includes("@");
 
+    // A phone/WhatsApp number needs at least 6 digits (same rule as the server).
+    if (contact && !isEmail && phoneDigitCount(contact) < MIN_PHONE_DIGITS) {
+      setErrMsg(inquiryErrorMessage("invalid_phone", locale));
+      setStatus("error");
+      return;
+    }
+
     const path = typeof window !== "undefined" ? window.location.pathname : "";
     const payload = {
       name: ((raw.get("name") as string) || "").trim(),
@@ -146,6 +155,7 @@ export default function QuickInquiry({
       shown_sales: sales.name,
     };
 
+    setErrMsg("");
     setStatus("sending");
 
     // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
