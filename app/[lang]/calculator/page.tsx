@@ -262,7 +262,9 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
   // (not the series' tallest-section maximum).
   const outputText = (p: Fitted) =>
     p.fit.perSection && result
-      ? `${fmt(t.sectionsEst, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)) })} · ${p.fit.height} mm`
+      ? p.fit.height !== undefined
+        ? fmt(t.sectionsEstAtHeight, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)), h: p.fit.height })
+        : fmt(t.sectionsEst, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)) })
       : `${p.fit.min.toLocaleString()}–${p.fit.max.toLocaleString()} ${t.watts}`;
 
   const roomLabel: Record<RoomType, string> = {

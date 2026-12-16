@@ -266,7 +266,7 @@ export default function BuyerProductPage({
                 category={product.category}
                 heatRange={product.specs.heatRange}
                 heights={product.specs.heights}
-                panelSizes={panelSizes.filter((s) => s.w != null)}
+                panelSizes={panelSizes}
                 locale={locale}
                 dict={d}
               />

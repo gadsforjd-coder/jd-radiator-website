@@ -110,7 +110,8 @@ export interface DesignerPick extends DesignerHeatRow {
 // install-slot clearance (mm; ≤0 = no limit). Best-fit = the single unit with
 // the smallest rated output that still covers demand (least oversizing); SD wins
 // ties over DD (slimmer / cheaper). If no single unit reaches demand, parallel N
-// of the highest-output fitting SKU. If nothing fits the slot, return null —
+// of the highest-output fitting SKU whose N × width still fits the slot width.
+// If nothing fits the slot, return null —
 // the caller must tell the buyer no size fits (never ignore the slot).
 export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: number, installW: number): DesignerPick | null {
   const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
@@ -119,9 +120,7 @@ export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: nu
     .filter((r) => r.watt >= qNeed)
     .sort((a, b) => a.watt - b.watt || (a.cfg === b.cfg ? a.w - b.w : a.cfg === "SD" ? -1 : 1));
   if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
-  const best = pool.slice().sort((a, b) => b.watt - a.watt || a.w - b.w)[0];
-  const units = Math.max(2, Math.ceil(qNeed / best.watt));
-  return { ...best, units, total: best.watt * units };
+  return parallelRec(pool, qNeed, installW);
 }
 
 // ── Towel rails with per-size passport data (lib/heatTable TOWEL_TABLE) ──────
@@ -138,16 +137,29 @@ export interface TowelPick extends TowelSizeRow {
 }
 
 // Same rule as designerRec: smallest single size inside the slot that covers
-// demand (narrower wins ties); otherwise N× the highest-output fitting size;
-// null when nothing fits the slot.
+// demand (narrower wins ties); otherwise N× the highest-output fitting size
+// whose N × width fits the slot; null when nothing fits the slot.
 export function towelRec(rows: TowelSizeRow[], qNeed: number, installH: number, installW: number): TowelPick | null {
   const pool = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW));
   if (pool.length === 0) return null;
   const singles = pool.filter((r) => r.watt >= qNeed).sort((a, b) => a.watt - b.watt || a.w - b.w);
   if (singles.length) return { ...singles[0], units: 1, total: singles[0].watt };
-  const best = pool.slice().sort((a, b) => b.watt - a.watt || a.w - b.w)[0];
-  const units = Math.max(2, Math.ceil(qNeed / best.watt));
-  return { ...best, units, total: best.watt * units };
+  return parallelRec(pool, qNeed, installW);
+}
+
+// No single size covers demand → N units side by side. N units of width w need
+// N × w mm of the slot, so a row whose N × w exceeds the slot width (when one is
+// given) is excluded. Among the rest: fewest units, then the highest-output row
+// (with no width limit this is the highest-output fitting row, as before),
+// narrower on ties. null when no multi-unit combo fits the slot either.
+function parallelRec<T extends { w: number; watt: number }>(pool: T[], qNeed: number, installW: number): (T & { units: number; total: number }) | null {
+  const combos = pool
+    .map((r) => ({ ...r, units: Math.max(2, Math.ceil(qNeed / r.watt)) }))
+    .filter((r) => installW <= 0 || r.units * r.w <= installW)
+    .sort((a, b) => a.units - b.units || b.watt - a.watt || a.w - b.w);
+  if (combos.length === 0) return null;
+  const best = combos[0];
+  return { ...best, total: best.watt * best.units };
 }
 
 // A unit of height h × width w (mm) fits the install slot. A slot dimension

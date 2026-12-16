@@ -420,7 +420,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               category={product.category}
               heatRange={product.specs.heatRange}
               heights={product.specs.heights}
-              panelSizes={panelSizes.filter((s) => s.w != null)}
+              panelSizes={panelSizes}
               locale={locale}
               dict={d}
             />

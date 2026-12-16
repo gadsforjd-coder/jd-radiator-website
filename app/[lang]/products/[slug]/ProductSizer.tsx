@@ -414,12 +414,12 @@ export default function ProductSizer({
                   {rec.kind === "size" && (
                     <>
                       <p className="text-lg font-black leading-snug">
-                        {fmt(p.recSize, {
+                        {fmt(rec.size.w != null ? p.recSize : p.recSizeNoWeight, {
                           h: rec.size.h,
                           l: rec.size.l,
                           d: rec.size.d,
                           q: rec.size.q.toLocaleString(),
-                          w: rec.size.w ?? "—",
+                          w: rec.size.w ?? "",
                         })}
                       </p>
                       {rec.groups > 1 && (
