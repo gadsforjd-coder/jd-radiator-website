@@ -38,27 +38,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Products — Steel Radiators, Designer Radiators & Towel Rails",
       description:
-        "Browse 30+ models across 5 categories: designer radiators, steel column radiators, panel radiators, copper-aluminium bimetal radiators, and heated towel rails. CE/EN442 certified, custom RAL colors.",
+        "Browse 30+ models across 5 categories: designer radiators, steel column radiators, panel radiators, copper-aluminium bimetal radiators, and heated towel rails. CE certified, custom RAL colors.",
     },
     zh: {
       title: "产品中心 — 钢制散热器、设计款散热器与毛巾架",
       description:
-        "九鼎散热器涵盖5大品类30多款型号:设计款、钢制柱式、钢制板式、铜铝复合散热器及毛巾架,全系通过 CE/EN 442 认证,支持 RAL 色卡定制与 OEM 贴牌,适配住宅、酒店与工程采购。",
+        "九鼎散热器涵盖5大品类30多款型号:设计款、钢制柱式、钢制板式、铜铝复合散热器及毛巾架,通过 CE 认证,支持 RAL 色卡定制与 OEM 贴牌,适配住宅、酒店与工程采购。",
     },
     ru: {
       title: "Стальные радиаторы: панельные, колончатые, дизайнерские — 30+ моделей",
       description:
-        "Стальные панельные, колончатые, дизайнерские и биметаллические радиаторы медь-алюминий, а также полотенцесушители — более 30 моделей в 5 категориях. Сертификат CE/EN442, цвета по RAL на заказ.",
+        "Стальные панельные, колончатые, дизайнерские и биметаллические радиаторы медь-алюминий, а также полотенцесушители — более 30 моделей в 5 категориях. Сертификат CE, цвета по RAL на заказ.",
     },
     mn: {
       title: "Ган радиатор: панель, баганат, дизайнер — 30+ загвар",
       description:
-        "Jiuding ган панель, баганат, дизайнер, зэс-хөнгөн цагаан радиатор — 5 ангилал, 30+ загвар. EN442/CE гэрчилгээтэй, RAL өнгөөр захиалгаар. Монгол, ОХУ, Төв Азийн дистрибьютерүүдэд.",
+        "Jiuding ган панель, баганат, дизайнер, зэс-хөнгөн цагаан радиатор — 5 ангилал, 30+ загвар. CE гэрчилгээтэй, RAL өнгөөр захиалгаар. Монгол, ОХУ, Төв Азийн дистрибьютерүүдэд.",
     },
     es: {
       title: "Productos — Radiadores de acero, de diseño y toalleros",
       description:
-        "Más de 30 modelos en 5 categorías: radiadores de diseño, de columna de acero, de panel, bimetálicos cobre-aluminio y toalleros calefactados. Certificado CE/EN442, colores RAL personalizados.",
+        "Más de 30 modelos en 5 categorías: radiadores de diseño, de columna de acero, de panel, bimetálicos cobre-aluminio y toalleros calefactados. Certificado CE, colores RAL personalizados.",
     },
   },
   cases: {

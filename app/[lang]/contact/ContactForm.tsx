@@ -8,6 +8,8 @@ import { phoneOnlyHint } from "@/lib/phone-only-hint";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, countryByIso, type Country } from "@/lib/countries";
 import { dialCodeFor } from "@/lib/dial-codes";
+import { MIN_PHONE_DIGITS, phoneDigitCount } from "@/lib/phone-normalize";
+import { inquiryErrorMessage } from "@/lib/inquiry-validate";
 import { useAssignedSales } from "../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../ContactContext";
 import NoJsInquiryHelp from "../NoJsInquiryHelp";
@@ -236,6 +238,12 @@ export function ContactForm({
       setStatus("nocontact");
       return;
     }
+    // A phone needs at least 6 digits (same rule as the server).
+    if (phone && phoneDigitCount(phone) < MIN_PHONE_DIGITS) {
+      setErrMsg(inquiryErrorMessage("invalid_phone", locale));
+      setStatus("error");
+      return;
+    }
     // When a phone is given, its country code is required (so it is dialable).
     const dc = phoneCountry ? dialCodeFor(phoneCountry.code) : "";
     if (phone && !dc) {
@@ -262,6 +270,7 @@ export function ContactForm({
       shown_sales: sales.name,
     };
 
+    setErrMsg("");
     setStatus("sending");
 
     // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying

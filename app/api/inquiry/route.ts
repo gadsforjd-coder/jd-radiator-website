@@ -29,6 +29,7 @@ import {
   retryAfterSec,
 } from "@/lib/rate-limit";
 import { inquiryErrorMessage, validateInquiry } from "@/lib/inquiry-validate";
+import { normalizePhone } from "@/lib/phone-normalize";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
 // channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS, then the after() 通道异常 alert
@@ -74,13 +75,12 @@ function shownSales(b: InquiryBody, request: Request): string {
   return m ? SALES_NAMES[Number(m[1])] : "";
 }
 
-// Compose the displayed phone: "+{dial_code} {phone}" when a dial code is
-// present, else just the raw phone. Digits-only guard on the dial code.
+// Compose the displayed phone (台账 / 飞书 / 邮件 all use this one string).
+// Dedupes a country code typed into the number as well as picked ("+86" picked
+// + "0086 186…" typed → "+86 186…"); if the number's own code differs from the
+// picked one, the number's own wins and a note is appended (audit B07).
 function fmtPhone(b: InquiryBody): string {
-  const phone = (b.phone || "").trim();
-  if (!phone) return "";
-  const dc = (b.dial_code || "").replace(/[^\d]/g, "");
-  return dc ? `+${dc} ${phone}` : phone;
+  return normalizePhone(b.phone, b.dial_code).display;
 }
 
 // ── 落库先行 (persist-first) ──────────────────────────────────────────────
