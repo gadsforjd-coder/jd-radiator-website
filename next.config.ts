@@ -23,16 +23,18 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Certificate files renamed to drop certificate / report numbers (2026-12-16)
-      {
-        source: "/assets/certs/cpr-certificate-2693-:num(\\d{4})-:model",
-        destination: "/assets/certs/cpr-certificate-:model",
-        permanent: true,
-      },
-      {
-        source: "/assets/certs/img/cpr-certificate-2693-:num(\\d{4})-:model",
-        destination: "/assets/certs/img/cpr-certificate-:model",
-        permanent: true,
-      },
+      { source: "/assets/certs/cpr-certificate-2693-0019-jddh-d-5025.pdf", destination: "/assets/certs/cpr-certificate-jddh-d-5025.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0019-jddh-d-5025-1.jpg", destination: "/assets/certs/img/cpr-certificate-jddh-d-5025-1.jpg", permanent: true },
+      { source: "/assets/certs/cpr-certificate-2693-0020-jddh-s-5025.pdf", destination: "/assets/certs/cpr-certificate-jddh-s-5025.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0020-jddh-s-5025-1.jpg", destination: "/assets/certs/img/cpr-certificate-jddh-s-5025-1.jpg", permanent: true },
+      { source: "/assets/certs/cpr-certificate-2693-0021-jddh-d-7015.pdf", destination: "/assets/certs/cpr-certificate-jddh-d-7015.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0021-jddh-d-7015-1.jpg", destination: "/assets/certs/img/cpr-certificate-jddh-d-7015-1.jpg", permanent: true },
+      { source: "/assets/certs/cpr-certificate-2693-0022-jddh-s-7015.pdf", destination: "/assets/certs/cpr-certificate-jddh-s-7015.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0022-jddh-s-7015-1.jpg", destination: "/assets/certs/img/cpr-certificate-jddh-s-7015-1.jpg", permanent: true },
+      { source: "/assets/certs/cpr-certificate-2693-0023-jdwy-ch-22y.pdf", destination: "/assets/certs/cpr-certificate-jdwy-ch-22y.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0023-jdwy-ch-22y-1.jpg", destination: "/assets/certs/img/cpr-certificate-jdwy-ch-22y-1.jpg", permanent: true },
+      { source: "/assets/certs/cpr-certificate-2693-0024-jdwy-dhe-6015.pdf", destination: "/assets/certs/cpr-certificate-jdwy-dhe-6015.pdf", permanent: true },
+      { source: "/assets/certs/img/cpr-certificate-2693-0024-jdwy-dhe-6015-1.jpg", destination: "/assets/certs/img/cpr-certificate-jdwy-dhe-6015-1.jpg", permanent: true },
       {
         source: "/assets/certs/feishu-2026-06-01T08-10-54-393Z-BSRIA_Report_104719-1.pdf",
         destination: "/assets/certs/ukca-bsria-report-multicolumn-1.pdf",
