@@ -492,12 +492,12 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
   }, [hoveredCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="bg-[#FFF7ED] text-[#1E293B] py-24 px-6 lg:px-14 overflow-hidden">
+    <section className="bg-[#FFF7ED] text-[#1E293B] jd-sec px-6 lg:px-14 overflow-hidden">
       {/* Header */}
-      <div className="max-w-4xl mb-10">
-        <p className="uppercase mb-5 jd-kicker jd-light">{kicker}</p>
+      <div className="max-w-4xl jd-head">
+        <p className="uppercase jd-kicker-gap jd-kicker jd-light">{kicker}</p>
         <h2 className="jd-section">{title}</h2>
-        <p className="mt-5 max-w-2xl jd-lead jd-light">{subtitle}</p>
+        <p className="jd-lead-gap max-w-2xl jd-lead jd-light">{subtitle}</p>
       </div>
 
       {/* Stat + interactive region pills */}
@@ -507,7 +507,7 @@ export default function CustomerMap({ lang = "en", kicker, title, subtitle, coun
             {COUNTRY_CODES.length}
           </span>
           <span className="text-[#1E293B]/40 jd-value">+</span>
-          <span className="ml-3 text-[#1E293B]/60 uppercase whitespace-pre-line jd-small">{exportMarkets}</span>
+          <span className="ml-3 min-w-0 text-[#1E293B]/60 uppercase whitespace-nowrap jd-small">{exportMarkets}</span>
         </div>
         <div className="flex flex-wrap gap-3">
           {REGION_GROUPS.map((rg) => {

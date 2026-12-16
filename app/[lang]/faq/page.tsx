@@ -79,14 +79,14 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
       />
 
       {/* Hero */}
-      <section className="py-24 px-6 lg:px-14 bg-gray-50">
+      <section className="jd-sec px-6 lg:px-14 bg-gray-50">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{d.faq.kicker}</p>
         <h1 className="jd-title max-w-3xl text-balance">{d.faq.title}</h1>
         <p className="text-xl text-gray-500 leading-relaxed mt-7 max-w-3xl text-pretty">{d.faq.intro}</p>
       </section>
 
       {/* FAQ Accordion */}
-      <section className="py-24 px-6 lg:px-14 bg-white">
+      <section className="jd-sec px-6 lg:px-14 bg-white">
         <div className="max-w-3xl mx-auto">
           {faqs.map((item, i) => (
             <details key={i} className="group border-b border-gray-200">

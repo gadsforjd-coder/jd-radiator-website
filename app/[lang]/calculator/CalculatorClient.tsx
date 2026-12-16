@@ -405,7 +405,7 @@ export default function CalculatorClient({ locale, d }: { locale: Locale; d: Cal
   const Req = () => <span className="text-[var(--jd-red)]"> *</span>;
 
   return (
-    <div className="py-24 px-6 lg:px-14">
+    <div className="jd-sec px-6 lg:px-14">
       <div className="max-w-4xl mb-14">
         <p className="text-[var(--jd-red)] uppercase tracking-[0.2em] font-extrabold text-sm mb-5">{t.kicker}</p>
         <h1 className="jd-title text-balance">{t.title}</h1>
