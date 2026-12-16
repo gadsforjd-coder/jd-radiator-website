@@ -101,7 +101,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Are Jiuding radiators GOST compliant for Russia and the CIS?",
-    a: "Yes. Jiuding holds GOST certification, and our radiators meet the GOST requirements for heating products (GOST 31311-2022). Russia and the wider CIS have been core export markets for Jiuding since 2002. Besides GOST, we hold CE marking, EN 442 compliance, and ISO 9001 and ISO 14001 management systems; documents are available on request.",
+    a: "Yes. Jiuding holds GOST certification, and our radiators meet the GOST requirements for heating products (GOST 31311-2022). Russia and the wider CIS are core export markets for Jiuding. Besides GOST, we hold CE marking, EN 442 compliance, and ISO 9001 and ISO 14001 management systems; documents are available on request.",
   },
   {
     q: "How are steel panel radiators installed?",
