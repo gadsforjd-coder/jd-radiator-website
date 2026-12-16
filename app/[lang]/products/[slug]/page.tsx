@@ -398,6 +398,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               heatRange={product.specs.heatRange}
               heights={product.specs.heights}
               panelSizes={panelSizes}
+              panelExponent={PANEL_EXPONENT[slug]}
               locale={locale}
               dict={d}
             />

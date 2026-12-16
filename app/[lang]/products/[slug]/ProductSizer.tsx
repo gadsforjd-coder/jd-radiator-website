@@ -21,8 +21,8 @@ import {
   surplusPct,
   HEAT_PUMP_SUPPLY,
   RATED_SUPPLY,
-  clamp,
-  sectionsBeyondSingle,
+  outputAtHeight as outputAtHeightOf,
+  sectionsFor,
   type RoomType,
   type Insulation,
   type Heating,
@@ -40,7 +40,7 @@ import { OPEN_SIZER_EVENT } from "./SizerEntry";
 
 // Recommendation shapes per product family.
 type Rec =
-  | { kind: "size"; size: PanelSize; enough: boolean } // panel: one concrete size (largest in slot if not enough)
+  | { kind: "size"; size: PanelSize; out: number; enough: boolean } // panel: one concrete size (largest in slot if not enough); out = unrounded output at the flow temperature (audit B01)
   | { kind: "sectionsAtHeight"; sections: number; per: number; height: number; beyond: boolean } // column / bimetal: N sections at chosen height (beyond = over MAX_SECTIONS_PER_RADIATOR → no count shown)
   | { kind: "designer"; pick: DesignerPick } // welded designer: real SD/DD SKU from the catalog
   | { kind: "towel"; pick: TowelPick } // towel rail with passport data: real height × width size
@@ -55,6 +55,7 @@ export default function ProductSizer({
   heatRange,
   heights,
   panelSizes,
+  panelExponent,
   locale,
   dict,
 }: {
@@ -63,6 +64,7 @@ export default function ProductSizer({
   heatRange: string;
   heights: string;
   panelSizes: PanelSize[];
+  panelExponent?: number; // PANEL_EXPONENT[slug] — same exponent as the size table
   locale: string;
   dict: Dictionary;
 }) {
@@ -180,27 +182,25 @@ export default function ProductSizer({
   }
 
   // Output watts at a given height, scaling ~linearly between the shortest
-  // height (range lower bound a) and the tallest (upper bound b). For column /
-  // bimetal this is per-section watts; for designer / towel it is whole-unit
-  // watts (heatRange is the whole-unit range there).
+  // height (range lower bound) and the tallest (upper bound) — the same lib
+  // function the standalone calculator uses. For column / bimetal this is
+  // per-section watts; for designer / towel it is whole-unit watts (heatRange
+  // is the whole-unit range there). Unrounded.
   function outputAtHeight(h: number): number {
-    const { min: a, max: b } = parseRange(heatRange);
-    if (heightList.length === 0) return b;
-    const hMin = heightList[0];
-    const hMax = heightList[heightList.length - 1];
-    if (hMax === hMin) return b;
-    const w = a + ((h - hMin) / (hMax - hMin)) * (b - a);
-    return clamp(w, a, b);
+    const { min, max } = parseRange(heatRange);
+    return outputAtHeightOf(h, heightList, min, max);
   }
 
-  // Given required rated output, recommend a concrete spec for THIS product.
-  function buildRec(qNeed: number): Rec | null {
+  // Given the sizing result, recommend a concrete spec for THIS product.
+  // qNeed = rated need (ΔT50); panels are compared at the flow temperature
+  // against the room load instead (audit B01, same basis as the size table).
+  function buildRec(qNeed: number, load: number, supply: number): Rec | null {
     if (category === "panel" && panelSizes.length > 0) {
       // v1.3 (owner 12-16): ONE size only. If no single size in the slot
       // covers the need → the largest one + how far short; how many units and
       // where is the installer's call — we never give a count or a total.
-      const pick = pickPanel(panelSizes, qNeed, installHmm, installWmm);
-      return pick ? { kind: "size", size: pick.size, enough: pick.enough } : { kind: "noFit" };
+      const pick = pickPanel(panelSizes, load, installHmm, installWmm, supply, panelExponent);
+      return pick ? { kind: "size", size: pick.size, out: pick.out, enough: pick.enough } : { kind: "noFit" };
     }
     if (category === "column" || category === "bimetal") {
       // Clamp the chosen section height to what fits the install slot.
@@ -208,13 +208,15 @@ export default function ProductSizer({
       const h = availHeights.includes(sectionHeight) ? sectionHeight : availHeights[availHeights.length - 1];
       const per = outputAtHeight(h);
       if (per > 0) {
-        const sections = Math.max(1, Math.ceil(qNeed / per));
+        // Audit B02: count from the UNROUNDED per-section output (shared lib
+        // rule with the standalone calculator); round only for display.
+        const plan = sectionsFor(qNeed, per);
         return {
           kind: "sectionsAtHeight",
-          sections,
+          sections: plan.n,
           per: Math.round(per),
           height: h,
-          beyond: sectionsBeyondSingle(sections),
+          beyond: plan.beyond,
         };
       }
       return null;
@@ -301,19 +303,22 @@ export default function ProductSizer({
           climateFactor,
           supplyTemp,
         });
-  const rec: Rec | null = result ? buildRec(result.qRatedNeed) : null;
+  const rec: Rec | null = result ? buildRec(result.qRatedNeed, result.qRoom, result.supply) : null;
   // v1.3: when one unit is not enough — largest size in the slot, how far
   // short, and "how many / where is the installer's call". No count, no total.
-  const need = result?.qRatedNeed ?? 0;
-  const shortLine = (q: number) => fmt(t.planShort, { q: q.toLocaleString(), need: need.toLocaleString(), gap: (need - q).toLocaleString() });
-  const singleLine = (q: number) => fmt(t.planSingle, { unit: q.toLocaleString(), need: need.toLocaleString(), pct: surplusPct(q, need) });
+  // Panels (audit B01): output at the flow temperature vs the room load.
+  const need = rec?.kind === "size" ? (result?.qRoom ?? 0) : (result?.qRatedNeed ?? 0);
+  const exactQ = rec?.kind === "size" ? rec.out : undefined;
+  const panelAtTemp = rec?.kind === "size" && rec.out !== rec.size.q;
+  const shortLine = (q: number) => fmt(t.planShort, { q: q.toLocaleString(), need: need.toLocaleString(), gap: Math.ceil(need - (exactQ ?? q)).toLocaleString() });
+  const singleLine = (q: number) => fmt(t.planSingle, { unit: q.toLocaleString(), need: need.toLocaleString(), pct: surplusPct(exactQ ?? q, need) });
   const enough =
     rec?.kind === "size" || rec?.kind === "unitByHeight" ? rec.enough
     : rec?.kind === "designer" || rec?.kind === "towel" ? rec.pick.enough
     : rec?.kind === "sectionsAtHeight" ? !rec.beyond
     : true;
   const unitQ =
-    rec?.kind === "size" ? rec.size.q
+    rec?.kind === "size" ? Math.round(rec.out)
     : rec?.kind === "unitByHeight" ? rec.q
     : rec?.kind === "designer" || rec?.kind === "towel" ? rec.pick.watt
     : 0;
@@ -520,11 +525,14 @@ export default function ProductSizer({
                           h: rec.size.h,
                           l: rec.size.l,
                           d: rec.size.d,
-                          q: rec.size.q.toLocaleString(),
+                          q: Math.round(rec.out).toLocaleString(),
                           w: rec.size.w ?? "",
                         })}
                       </p>
                       <p className={`text-sm mt-2 ${enough ? "text-white/90" : "text-gray-600"}`}>{fmt(t.resultRatedNeed, { watts: result.qRatedNeed.toLocaleString() })}</p>
+                      {panelAtTemp && (
+                        <p className={`text-xs mt-1 ${enough ? "text-white/80" : "text-gray-500"}`}>{fmt(t.planAtTemp, { supply: result.supply, ret: result.supply - 10 })}</p>
+                      )}
                     </>
                   )}
                   {rec.kind === "sectionsAtHeight" && rec.beyond && (

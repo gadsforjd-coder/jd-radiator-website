@@ -314,6 +314,7 @@
     "planSingle": "One unit {unit} W ≥ your required {need} W (+{pct}% margin)",
     "planShort": "The largest single unit that fits this space gives about {q} W — {gap} W short of the {need} W you need. If one unit is not enough, how many units and where to mount them should be decided by your installer on site.",
     "planMaxInSlot": "Largest size that fits this space",
+    "planAtTemp": "Panel output and need shown at your {supply}/{ret} °C water temperature, same basis as the size table on the product page; the rated (ΔT50) figure is for reference only.",
     "sectionsNote": "Section width to be confirmed; the mounting position should be decided by your installer on site.",
     "sectionsBeyond": "Beyond a single radiator's range — install as several radiators or contact sales",
     "sectionsBeyondShort": "Several radiators needed",

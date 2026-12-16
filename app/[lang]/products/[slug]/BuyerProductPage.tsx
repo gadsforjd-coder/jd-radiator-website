@@ -246,6 +246,7 @@ export default function BuyerProductPage({
                 heatRange={product.specs.heatRange}
                 heights={product.specs.heights}
                 panelSizes={panelSizes}
+                panelExponent={PANEL_EXPONENT[product.slug]}
                 locale={locale}
                 dict={d}
               />
