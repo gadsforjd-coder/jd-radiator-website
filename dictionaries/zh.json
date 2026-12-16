@@ -662,7 +662,10 @@
     "email": "邮箱",
     "message": "消息",
     "copyMsg": "复制消息",
-    "close": "关闭"
+    "close": "关闭",
+    "qrFailed": "二维码加载失败。",
+    "qrRetry": "重试",
+    "qrLoading": "二维码加载中"
   },
   "inquiryHelp": {
     "title": "您的留言尚未发送",

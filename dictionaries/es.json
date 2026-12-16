@@ -660,7 +660,10 @@
     "email": "Correo",
     "message": "Mensaje",
     "copyMsg": "Copiar mensaje",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "qrFailed": "No se pudo cargar el código QR.",
+    "qrRetry": "Reintentar",
+    "qrLoading": "Cargando código QR"
   },
   "inquiryHelp": {
     "title": "Su mensaje aún no se ha enviado",
