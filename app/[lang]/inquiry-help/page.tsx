@@ -46,6 +46,7 @@ export default async function InquiryHelpPage({
           emailLabel={d.contactWidget.emailLabel}
           whatsappLabel={d.contactWidget.whatsappLabel}
           phoneLabel={d.contactWidget.officeLabel}
+          locale={locale}
         />
       </div>
 

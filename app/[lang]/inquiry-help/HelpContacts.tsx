@@ -1,6 +1,7 @@
 "use client";
 
 import { useAssignedSales } from "../useAssignedSales";
+import { salesDisplayName } from "../sales";
 
 // Contact card for the no-JS fallback page. Unlike SalesContacts it does NOT
 // wait for `mounted`: a visitor without JavaScript must still see a working
@@ -10,15 +11,17 @@ export default function HelpContacts({
   emailLabel,
   whatsappLabel,
   phoneLabel,
+  locale,
 }: {
   emailLabel: string;
   whatsappLabel: string;
   phoneLabel: string;
+  locale: string;
 }) {
   const { sales: p } = useAssignedSales();
   return (
     <div className="space-y-3 text-[15px]">
-      <p className="font-bold text-white">{p.name}</p>
+      <p className="font-bold text-white">{salesDisplayName(p.name, locale)}</p>
       {p.emails.map((em) => (
         <p key={em}>
           <strong className="text-white">{emailLabel}:</strong>{" "}

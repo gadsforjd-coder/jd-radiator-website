@@ -1,6 +1,7 @@
 "use client";
 
 import { WeChatRow, type ContactWidgetStrings } from "../ContactWidget";
+import { salesDisplayName } from "../sales";
 import { useAssignedSales } from "../useAssignedSales";
 import { CopyButton, CopyEmailButton, useMailtoBuilder, useWaHref } from "../ContactContext";
 
@@ -16,7 +17,7 @@ import { CopyButton, CopyEmailButton, useMailtoBuilder, useWaHref } from "../Con
 // distinct from the widget's white panel, but the data/behaviour are shared.
 // Rendering waits for `mounted` so the visitor never sees the SSR-default
 // person (Lu Nan) flash to their assigned one.
-export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
+export default function SalesContacts({ t, locale }: { t: ContactWidgetStrings; locale: string }) {
   const { sales: p, mounted } = useAssignedSales();
   // wa.me link with the locale greeting prefilled (page URL). Hook runs
   // before the early return to keep hook order stable.
@@ -29,7 +30,7 @@ export default function SalesContacts({ t }: { t: ContactWidgetStrings }) {
           key={p.name}
           className="rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 p-4"
         >
-          <p className="font-bold text-white text-[15px] mb-2">{p.name}</p>
+          <p className="font-bold text-white text-[15px] mb-2">{salesDisplayName(p.name, locale)}</p>
 
           {p.emails.map((em) => (
             <div key={em} className="flex items-center gap-2">

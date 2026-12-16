@@ -36,3 +36,12 @@ export const SALES = [
     wechat: "Steven-CN188",
   },
 ] as const;
+
+// Visible name per page language (Kathy: customer-facing text follows the page
+// language). Analytics / ledger keep the Latin `name` so reports don't split.
+const LOCAL_NAMES: Record<string, Partial<Record<string, string>>> = {
+  "Lu Nan": { zh: "鲁楠", ru: "Лу Нань", mn: "Лу Нань" },
+};
+export function salesDisplayName(name: string, locale: string): string {
+  return LOCAL_NAMES[name]?.[locale] ?? name;
+}

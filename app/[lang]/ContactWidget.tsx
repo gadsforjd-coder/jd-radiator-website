@@ -11,7 +11,7 @@ const POPPED_KEY = "jd_contact_popped";
 
 // SALES lives in ./sales (shared with ContactContext); re-exported here so
 // existing imports keep working.
-import { SALES } from "./sales";
+import { SALES, salesDisplayName } from "./sales";
 export { SALES };
 
 const OFFICE_TEL = "+862269189950";
@@ -191,7 +191,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
               const p = sales;
               return (
               <div key={p.name} className="rounded-xl border border-[#F1E7DC] bg-[#FFFBF6] p-3.5">
-                <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{p.name}</p>
+                <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{salesDisplayName(p.name, locale)}</p>
 
                 {p.emails.map((em) => (
                   <div key={em} className="flex items-center gap-2">
