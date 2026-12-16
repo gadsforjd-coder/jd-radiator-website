@@ -294,6 +294,8 @@
     "planShort": "这个尺寸内单台最大约 {q} W，比需要的 {need} W 少 {gap} W。一台不够时，需要几台、装在哪里，请由安装师傅根据现场确定。",
     "planMaxInSlot": "该尺寸内最大规格",
     "planAtTemp": "板式散热量与所需热量均按你的进/回水 {supply}/{ret} °C 计算，与产品页尺寸表同一口径；额定（ΔT50）数值仅供对照。",
+    "askHeight": "{heights} mm 高度的规格请联系销售获取散热量。",
+    "askHeightShort": "散热量请询销售",
     "sectionsNote": "片宽待确认，安装位置请由安装师傅现场确定。",
     "sectionsBeyond": "超出单组散热器范围——请分成多组安装，或联系销售",
     "sectionsBeyondShort": "需分多组",

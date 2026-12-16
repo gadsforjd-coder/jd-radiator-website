@@ -187,6 +187,19 @@ export function designerRec(rows: DesignerHeatRow[], qNeed: number, installH: nu
   return { ...largest(pool), enough: false };
 }
 
+// Audit B06 (鲁总 12-16): the product intro (lib/products.ts heights) stays
+// authoritative, and the catalog heat table is NOT padded. For listed heights
+// that fit the slot but have no heat-table row and are taller than every
+// tabled height that fits, we say "contact sales for this height's output"
+// instead of "no suitable size". Models whose listed heights all have rows get
+// [] → logic unchanged. Shared by the product-page sizer and the calculator.
+export function untabledHeightsInSlot(rows: { h: number }[], heightList: number[], installH: number): number[] {
+  const fits = (h: number) => installH <= 0 || h <= installH;
+  const tabled = new Set(rows.map((r) => r.h));
+  const topTabled = Math.max(0, ...rows.filter((r) => fits(r.h)).map((r) => r.h));
+  return heightList.filter((h) => fits(h) && !tabled.has(h) && h > topTabled);
+}
+
 // ── Towel rails with per-size passport data (lib/heatTable TOWEL_TABLE) ──────
 export interface TowelSizeRow {
   h: number; // height, mm
