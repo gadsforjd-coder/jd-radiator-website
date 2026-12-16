@@ -165,7 +165,7 @@ export default function BuyerProductPage({
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.depth} ({u.mm})</th>
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatOutput} ({u.w})</th>
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.weight} ({u.kg})</th>
-                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})</th>
+                          <th className="py-2 px-3 font-semibold text-gray-700">{d.products.waterContent} ({u.l})*</th>
                           <th className="py-2 px-3 font-semibold text-gray-700">{d.products.heatedAreaCn}</th>
                         </tr>
                       </thead>
@@ -184,6 +184,7 @@ export default function BuyerProductPage({
                       </tbody>
                     </table>
                   </div>
+                  <p className="text-xs text-gray-400 mt-2">{d.products.waterContentNote}</p>
                   <p className="text-xs text-gray-400 mt-2">{d.products.sizeTableNote}</p>
                 </>
               )}
