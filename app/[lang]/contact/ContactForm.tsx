@@ -107,7 +107,11 @@ export function ContactForm({
   // otherwise a submit during compression silently drops them.
   const [processing, setProcessing] = useState(0);
   // Files dropped because the per-kind limit was hit — named, never silent.
-  const [rejected, setRejected] = useState<string[]>([]);
+  // Over-limit file names, kept per kind so picking docs doesn't hide an
+  // image warning (and vice versa); removing a file of that kind clears it.
+  const [rejectedImages, setRejectedImages] = useState<string[]>([]);
+  const [rejectedDocs, setRejectedDocs] = useState<string[]>([]);
+  const rejected = [...rejectedImages, ...rejectedDocs];
   const [hint, setHint] = useState("");
   // 目标国 / destination country: where the products will be used. OPTIONAL
   // (珊 2026-12-16): may be left empty, the 台账 column then stays empty.
@@ -164,7 +168,7 @@ export function ContactForm({
     // The image input is disabled while processing, so `images` is current.
     const room = Math.max(0, MAX_IMAGES - images.length);
     const accepted = picked.slice(0, room);
-    setRejected(picked.slice(room).map((f) => f.name));
+    setRejectedImages(picked.slice(room).map((f) => f.name));
     if (!accepted.length) return;
     setProcessing((n) => n + accepted.length);
     try {
@@ -180,12 +184,18 @@ export function ContactForm({
     e.target.value = "";
     if (!picked.length) return;
     const room = Math.max(0, MAX_DOCS - docs.length);
-    setRejected(picked.slice(room).map((f) => f.name));
+    setRejectedDocs(picked.slice(room).map((f) => f.name));
     setDocs((prev) => [...prev, ...picked.slice(0, room)].slice(0, MAX_DOCS));
   }
 
-  const removeImage = (i: number) => setImages((p) => p.filter((_, idx) => idx !== i));
-  const removeDoc = (i: number) => setDocs((p) => p.filter((_, idx) => idx !== i));
+  const removeImage = (i: number) => {
+    setImages((p) => p.filter((_, idx) => idx !== i));
+    setRejectedImages([]);
+  };
+  const removeDoc = (i: number) => {
+    setDocs((p) => p.filter((_, idx) => idx !== i));
+    setRejectedDocs([]);
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     if (processing > 0) {
