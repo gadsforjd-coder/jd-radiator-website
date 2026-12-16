@@ -24,7 +24,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { forwardedIp, trustedProxyClientIp } from "./client-ip";
 
 // --- Tunables (overridable via env, with safe defaults) ---------------------
-const RATE_MAX = Number(process.env.ANTIBOT_RATE_MAX ?? 60); // requests...
+const RATE_MAX = Number(process.env.ANTIBOT_RATE_MAX ?? 120); // page requests...
+// Next.js link prefetches (sent automatically as links scroll into view) are
+// counted in their own, looser bucket so a normal visitor browsing a long list
+// page is never 429'd. Separate cap (not exempt) so a spoofed prefetch header
+// cannot be used to scrape without limit.
+const PREFETCH_MAX = Number(process.env.ANTIBOT_PREFETCH_MAX ?? 400);
 const RATE_WINDOW_MS = Number(process.env.ANTIBOT_RATE_WINDOW_MS ?? 60_000); // ...per 60s
 // Master switch: set ANTIBOT_DISABLED=1 to turn the whole layer off instantly
 // (escape hatch if anything ever goes wrong in production).
@@ -172,7 +177,17 @@ function getClientIp(request: NextRequest): string {
   return trustedProxyClientIp(request.headers) || forwardedIp(request.headers) || "unknown";
 }
 
-function rateLimited(ip: string): { limited: boolean; retryAfter: number } {
+function isPrefetch(request: NextRequest): boolean {
+  const h = request.headers;
+  return (
+    h.get("next-router-prefetch") === "1" ||
+    h.has("x-middleware-prefetch") ||
+    (h.get("purpose") ?? "").toLowerCase() === "prefetch" ||
+    (h.get("sec-purpose") ?? "").toLowerCase().includes("prefetch")
+  );
+}
+
+function rateLimited(ip: string, max: number = RATE_MAX): { limited: boolean; retryAfter: number } {
   const now = Date.now();
   const windowStart = now - RATE_WINDOW_MS;
   const recent = (hits.get(ip) ?? []).filter((t) => t > windowStart);
@@ -187,7 +202,7 @@ function rateLimited(ip: string): { limited: boolean; retryAfter: number } {
     }
   }
 
-  if (recent.length > RATE_MAX) {
+  if (recent.length > max) {
     return { limited: true, retryAfter: Math.ceil(RATE_WINDOW_MS / 1000) };
   }
   return { limited: false, retryAfter: 0 };
@@ -222,7 +237,10 @@ export function antiBot(request: NextRequest): NextResponse | null {
 
   // 3) Best-effort per-IP rate limit -> 429.
   const ip = getClientIp(request);
-  const { limited, retryAfter } = rateLimited(ip);
+  const prefetch = isPrefetch(request);
+  const { limited, retryAfter } = prefetch
+    ? rateLimited(`pf:${ip}`, PREFETCH_MAX)
+    : rateLimited(ip, RATE_MAX);
   if (limited) {
     return new NextResponse("Too Many Requests", {
       status: 429,
