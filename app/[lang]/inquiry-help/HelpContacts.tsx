@@ -1,7 +1,7 @@
 "use client";
 
 import { useAssignedSales } from "../useAssignedSales";
-import { salesDisplayName } from "../sales";
+import { salesDisplayName, officeTelLabel } from "../sales";
 
 // Contact card for the no-JS fallback page. Unlike SalesContacts it does NOT
 // wait for `mounted`: a visitor without JavaScript must still see a working
@@ -38,7 +38,7 @@ export default function HelpContacts({
       <p>
         <strong className="text-white">{phoneLabel}:</strong>{" "}
         <a href="tel:+862269189950" className="font-semibold">
-          022-6918 9950
+          {officeTelLabel(locale)}
         </a>
       </p>
       <a

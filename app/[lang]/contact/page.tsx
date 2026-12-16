@@ -7,6 +7,7 @@ import { BASE_URL } from "@/lib/constants";
 import { ContactForm } from "./ContactForm";
 import SalesContacts from "./SalesContacts";
 import { CopyButton } from "../ContactContext";
+import { officeTelLabel } from "../sales";
 
 export async function generateMetadata({
   params,
@@ -83,7 +84,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
 
             <div className="space-y-4 text-white/85 mt-6">
             <p><strong className="text-white">{d.contact.phoneLabel}</strong>{" "}
-              <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">022-6918 9950</a>
+              <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">{officeTelLabel(locale)}</a>
               <CopyButton
                 text="+862269189950"
                 event="tel_copy"

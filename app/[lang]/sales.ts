@@ -45,3 +45,10 @@ const LOCAL_NAMES: Record<string, Partial<Record<string, string>>> = {
 export function salesDisplayName(name: string, locale: string): string {
   return LOCAL_NAMES[name]?.[locale] ?? name;
 }
+
+// Office hotline as shown to visitors: domestic format on zh pages,
+// international format everywhere else (Kathy 2026-12-16). tel: links always
+// use +862269189950.
+export function officeTelLabel(locale: string): string {
+  return locale === "zh" ? "022-6918 9950" : "+86-22-6918 9950";
+}
