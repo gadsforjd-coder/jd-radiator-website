@@ -12,6 +12,8 @@ import { relatedProducts } from "@/lib/productCopy";
 import { stripLinks, type BuyerPage } from "@/lib/productBuyerPages";
 import { BASE_URL } from "@/lib/constants";
 import ProductGallery from "./ProductGallery";
+import { galleryCoverFactors } from "@/lib/imageSizing";
+import { isSceneImage } from "@/lib/imagePosition";
 import ProductSizer from "./ProductSizer";
 import QuickInquiry from "./QuickInquiry";
 import SizerEntry from "./SizerEntry";
@@ -101,7 +103,7 @@ export default function BuyerProductPage({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8 [&>*]:min-w-0">
           {images.length > 0 ? (
-            <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} />
+            <ProductGallery images={images} model={product.model} whiteBg={!!product.factoryData} coverFactors={galleryCoverFactors(images, isSceneImage)} />
           ) : (
             <div className="min-h-[400px] bg-gray-100 flex items-center justify-center rounded-lg">
               <span className="text-6xl font-black text-gray-200">{product.model}</span>

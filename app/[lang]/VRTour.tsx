@@ -47,7 +47,7 @@ export function VRTour({ url, t }: { url: string; t: VRStrings }) {
       >
         <div className="relative h-[340px] lg:h-[460px]">
           <Image
-            src="/assets/ai-images/about-factory-aerial.png"
+            src="/assets/ai-images/about-factory-aerial.jpg"
             alt={t.title}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-105"

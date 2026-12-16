@@ -6,25 +6,25 @@
   "categories": {
     "hero_and_general": [
       {
-        "filename": "hero-banner.png",
+        "filename": "hero-banner.jpg",
         "aspect_ratio": "16:9",
         "intended_use": "Website hero banner - luxury apartment with radiators",
         "prompt": "A panoramic view of a modern luxury apartment with elegant white steel radiators under floor-to-ceiling windows, warm golden hour lighting, premium interior design, cinematic photography"
       },
       {
-        "filename": "hero-manufacturing.png",
+        "filename": "hero-manufacturing.jpg",
         "aspect_ratio": "16:9",
         "intended_use": "Manufacturing page hero - factory interior",
         "prompt": "Interior of a modern radiator manufacturing factory, robotic welding arms, automated production line, steel panels, industrial photography, clean and organized, blue safety lighting"
       },
       {
-        "filename": "about-factory-aerial.png",
+        "filename": "about-factory-aerial.jpg",
         "aspect_ratio": "16:9",
         "intended_use": "About page - aerial factory view",
         "prompt": "Aerial view of a large modern manufacturing facility, industrial park, organized buildings, professional corporate photography"
       },
       {
-        "filename": "about-quality-testing.png",
+        "filename": "about-quality-testing.jpg",
         "aspect_ratio": "16:9",
         "intended_use": "About page - quality control section",
         "prompt": "Quality control testing in a radiator factory, pressure testing equipment, engineer checking gauges, professional industrial photography"
@@ -132,7 +132,7 @@
         "prompt": "An architect reviewing floor plans with heating layout markings, radiator placement diagrams on blueprints, professional workspace, engineering photography"
       },
       {
-        "filename": "article-surface-treatment.png",
+        "filename": "article-surface-treatment.jpg",
         "aspect_ratio": "4:3",
         "intended_use": "Article: Surface treatment / manufacturing process",
         "prompt": "Close-up of steel surface treatment process, acid washing and phosphating tanks in a factory, chemical processing line, industrial macro photography"

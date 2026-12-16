@@ -136,7 +136,6 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                   fill
                   className="object-contain p-2 select-none"
                   sizes="460px"
-                  priority
                 />
               </div>
 
