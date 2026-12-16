@@ -62,9 +62,24 @@ export function bitableEnv(): [string | undefined, string | undefined] {
   return [appToken, tableId];
 }
 
-// Upload limits for inquiry attachments. Vercel serverless functions reject
-// request bodies over ~4.5 MB, and the form sends ONE file per request, so each
-// file must stay under 4 MB (leaves headroom for multipart overhead). The form
-// additionally caps the total at MAX_TOTAL_BYTES and the counts below.
-export const MAX_FILE_BYTES = 4 * 1024 * 1024;
-export const MAX_INQUIRY_FILES = 8; // 5 images + 3 documents
+// Upload limits live in lib/inquiry-limits.ts (one source for forms,
+// validation, notification, 台账 and upload — audit B17).
+export { MAX_FILE_BYTES, MAX_INQUIRY_FILES } from "./inquiry-limits";
+
+// Signing key for the attachment upload credential (audit F1-P0-03, see
+// lib/upload-token.ts). Deliberately NO default and no derivation from another
+// secret: when INQUIRY_UPLOAD_SECRET is unset (or shorter than 16 chars) the
+// routes keep the previous attachment binding (id + age + 台账 count) and log
+// ONE warning per instance so the gap is visible.
+let uploadSecretWarned = false;
+export function uploadSecret(): string | null {
+  const s = (process.env.INQUIRY_UPLOAD_SECRET || "").trim();
+  if (s.length >= 16) return s;
+  if (!uploadSecretWarned) {
+    uploadSecretWarned = true;
+    console.warn(
+      "[inquiry] INQUIRY_UPLOAD_SECRET missing or too short — attachment upload credential DISABLED; using legacy id-based binding",
+    );
+  }
+  return null;
+}

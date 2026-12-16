@@ -19,6 +19,7 @@ import {
   dmOpenIds,
   feishuToken,
   fetchT,
+  uploadSecret,
 } from "@/lib/feishu-inquiry";
 import {
   INQUIRY_RATE_MAX,
@@ -28,8 +29,10 @@ import {
   rateLimitMessage,
   retryAfterSec,
 } from "@/lib/rate-limit";
-import { inquiryErrorMessage, validateInquiry } from "@/lib/inquiry-validate";
+import { COLLAB_TYPES, inquiryErrorMessage, validateInquiry } from "@/lib/inquiry-validate";
 import { normalizePhone } from "@/lib/phone-normalize";
+import { DedupStore, cleanSubmitKey, ledgerKeyTag } from "@/lib/inquiry-dedup";
+import { signUploadToken, tokenExpiry } from "@/lib/upload-token";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
 // channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS, then the after() 通道异常 alert
@@ -57,6 +60,9 @@ type InquiryBody = {
   source?: string; // which form/widget produced this (e.g. "product_quick")
   attachments?: string[]; // filenames only (files follow via /api/inquiry/files → Feishu group)
   shown_sales?: string; // the salesperson this visitor saw (per-visitor rotation)
+  submit_key?: string; // one per form fill, reused on retry (F1-P1-06)
+  submit_attempt?: string; // "1" first try, "2"+ retries
+  collab_type?: string; // collaborate form partnership type key (B16)
   _gotcha?: string; // honeypot: bots fill hidden fields; humans never do
 };
 
@@ -81,6 +87,19 @@ function shownSales(b: InquiryBody, request: Request): string {
 // picked one, the number's own wins and a note is appended (audit B07).
 function fmtPhone(b: InquiryBody): string {
   return normalizePhone(b.phone, b.dial_code).display;
+}
+
+// Partnership type (collaborate form) as the sales team reads it; "" if none.
+// Sent as its own field (B16) so it never eats into the visitor's 5000 chars.
+function collabLabel(b: InquiryBody): string {
+  if (!isCollaborate(b)) return "";
+  return COLLAB_TYPES[b.collab_type || ""] || "Not specified";
+}
+
+// Error class for logs (B10): e.g. "TimeoutError", "SyntaxError" — never the
+// upstream body, which could echo customer data.
+function errClass(e: unknown): string {
+  return (e as Error)?.name || "Error";
 }
 
 // ── 落库先行 (persist-first) ──────────────────────────────────────────────
@@ -112,21 +131,30 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     地区: b.region || "",
     邮编: b.postal_code || "",
     公司: b.company || "",
+    // The submit key rides here as "k:<key>" (the 台账 has no column for it
+    // and an unknown field would fail the create) so a retry landing on
+    // another instance can find this row (F1-P1-06).
     来源页: `${b.page || ""}${b.locale ? ` (${b.locale})` : ""}${
       b.source ? ` [${b.source}]` : ""
-    }`.trim(),
+    }${b.submit_key ? ` ${ledgerKeyTag(b.submit_key)}` : ""}`.trim(),
     // NOTE: 展示销售 is intentionally NOT written to the Bitable 台账 — adding an
     // unknown field to records/create would fail the whole 落库. It is surfaced
     // in the Feishu card + email instead (see fmtAlert / sendEmail).
-    留言: (b.message || "").trim(),
+    // Partnership type stays at the top of 留言 as before, but is added here
+    // on the server, after the visitor's own text was length-checked (B16).
+    留言: [collabLabel(b) ? `[Partnership type: ${collabLabel(b)}]` : "", (b.message || "").trim()]
+      .filter(Boolean)
+      .join("\n"),
     通知是否送达: "待发送",
     // Declared attachment count: /api/inquiry/files only accepts exactly this
-    // many uploads for this id (each index once, tracked in 已收附件).
-    附件数: Math.min(
-      Array.isArray(b.attachments) ? b.attachments.length : 0,
-      MAX_INQUIRY_FILES,
-    ),
+    // many uploads for this id (each index once, tracked in 已收附件). Already
+    // validated ≤ MAX_INQUIRY_FILES (B17), so this equals what the visitor sent.
+    附件数: declaredFiles(b),
   };
+}
+
+function declaredFiles(b: InquiryBody): number {
+  return Array.isArray(b.attachments) ? Math.min(b.attachments.length, MAX_INQUIRY_FILES) : 0;
 }
 
 // Create the 台账 record. Returns the new record_id on success, or null (the
@@ -167,9 +195,7 @@ async function bitableCreate(
     }
     return data.data?.record?.record_id ?? null;
   } catch (e) {
-    console.warn(
-      `[inquiry] Bitable 落库 create error: ${(e as Error).message || "unknown"}`,
-    );
+    console.warn(`[inquiry] Bitable 落库 create error: ${errClass(e)}`);
     return null;
   }
 }
@@ -205,9 +231,7 @@ async function bitableUpdateDelivery(
     }
     return true;
   } catch (e) {
-    console.warn(
-      `[inquiry] Bitable delivery update error: ${(e as Error).message || "unknown"}`,
-    );
+    console.warn(`[inquiry] Bitable delivery update error: ${errClass(e)}`);
     return false;
   }
 }
@@ -327,7 +351,7 @@ async function sendFeishuWebhook(text: string): Promise<boolean> {
 // Best-effort email backup via FormSubmit's AJAX endpoint (server-side, so the
 // response is readable — but we never let its failure fail the request, because
 // Feishu is the guaranteed channel).
-async function sendEmail(b: InquiryBody): Promise<boolean> {
+async function sendEmail(b: InquiryBody, id: string): Promise<boolean> {
   const phoneOnly = !b.email && !!b.phone;
   try {
     const res = await fetchT(
@@ -359,33 +383,30 @@ async function sendEmail(b: InquiryBody): Promise<boolean> {
           shown_sales: b.shown_sales || "",
           // Which form produced the lead (e.g. "collaborate", "product_quick:…").
           source: b.source || "",
+          partnership_type: collabLabel(b),
+          inquiry_id: id,
+          // Subject carries only the inquiry id — no name / email / phone
+          // (B10); the customer details stay in the body.
           _subject: `${
             isCollaborate(b)
               ? "官网合作伙伴询盘 / Partnership inquiry [collaborate]"
               : "官网询盘 / Website inquiry"
-          } — ${
-            b.name || b.email || b.phone || ""
-          }`,
+          } — ${id}`,
           _template: "table",
           _captcha: "false",
           _cc: FORMSUBMIT_CC,
         }),
       },
     );
-    // Diagnostic logging only — behaviour is unchanged. FormSubmit has been
-    // silently failing (whole site returned HTTP 521 on 2026-12-07), and the
-    // old code swallowed both the status and the response body, so there was
-    // nothing to debug with. Log status + a bounded slice of the raw body.
-    const raw = await res.text();
-    console.log(
-      `[inquiry] FormSubmit response: status=${res.status} body=${raw.slice(0, 300)}`,
-    );
-    const data = JSON.parse(raw) as { success?: string };
-    return data.success === "true";
+    // Diagnostic logging (FormSubmit returned HTTP 521 on 2026-12-07): status,
+    // outcome and inquiry id only — never the raw body, which may echo the
+    // customer's data (B10).
+    const data = (await res.json()) as { success?: string };
+    const ok = data.success === "true";
+    console.log(`[inquiry] FormSubmit ${id}: status=${res.status} success=${ok}`);
+    return ok;
   } catch (e) {
-    console.warn(
-      `[inquiry] FormSubmit request failed: ${(e as Error).message || "unknown"}`,
-    );
+    console.warn(`[inquiry] FormSubmit ${id} failed: ${errClass(e)}`);
     return false;
   }
 }
@@ -445,13 +466,16 @@ async function sendAlertEmail(subject: string, text: string): Promise<boolean> {
     const data = (await res.json()) as { success?: string };
     return data.success === "true";
   } catch (e) {
-    console.warn(
-      `[inquiry] alert email failed: ${(e as Error).message || "unknown"}`,
-    );
+    console.warn(`[inquiry] alert email failed: ${errClass(e)}`);
     return false;
   }
 }
 
+// Subject = inquiry id only (B10): no name / email / phone in mail subjects.
+const alertSubject = (id: string) => `⚠️询盘通道异常 — ${id}`;
+
+// Sends the 通道异常 alert(s). Returns the labels of alerts that reached NO
+// one (every path failed) — the caller persists those for resend (R1).
 async function sendChannelAlert(
   b: InquiryBody,
   iso: string,
@@ -459,11 +483,16 @@ async function sendChannelAlert(
   token: string | null,
   ledgerFailed: string | null,
   groupFailed: boolean,
-): Promise<void> {
+): Promise<string[]> {
   const failed = [ledgerFailed, groupFailed ? "飞书群通知" : null].filter(
     (x): x is string => !!x,
   );
   const text = fmtChannelAlert(b, iso, id, failed);
+  const undelivered: string[] = [];
+  // The 台账-failure email fallback and the group-failure email are the same
+  // message, so it is sent at most once.
+  let mailed: Promise<boolean> | null = null;
+  const mailOnce = () => (mailed ??= sendAlertEmail(alertSubject(id), text));
   const jobs: Promise<unknown>[] = [];
   if (ledgerFailed) {
     jobs.push(
@@ -473,30 +502,70 @@ async function sendChannelAlert(
           (await sendFeishuWebhook(text));
         if (ok) return;
         console.warn(`[inquiry] channel alert to group failed for ${id}`);
-        // Group alert (app push + webhook) also failed → fall back to the alert
-        // email so a lead with no 台账 row is never only in the logs. Skipped
-        // when groupFailed: that email (below) already lists the 台账 failure.
-        if (!groupFailed) {
-          const mailed = await sendAlertEmail(
-            `⚠️询盘通道异常 — ${id} — ${b.name || b.email || b.phone || ""}`,
-            text,
-          );
-          if (!mailed) console.warn(`[inquiry] channel alert email (ledger fallback) failed for ${id}`);
-        }
+        // Group alert (app push + webhook) also failed → the alert email, so a
+        // lead with no 台账 row is never only in the logs.
+        if (!(await mailOnce())) undelivered.push("台账异常告警");
       })(),
     );
   }
   if (groupFailed) {
     jobs.push(
-      sendAlertEmail(
-        `⚠️询盘通道异常 — ${id} — ${b.name || b.email || b.phone || ""}`,
-        text,
-      ).then((ok) => {
-        if (!ok) console.warn(`[inquiry] channel alert email failed for ${id}`);
+      mailOnce().then((ok) => {
+        if (!ok) {
+          console.warn(`[inquiry] channel alert email failed for ${id}`);
+          undelivered.push("飞书群异常告警邮件");
+        }
       }),
     );
   }
   await Promise.all(jobs);
+  return undelivered;
+}
+
+// ── 告警补发 (R1) ─────────────────────────────────────────────────────────
+// An alert that reached no one is PERSISTED, not just logged. There is no KV
+// or database on this Vercel plan, so the durable store is the 台账 itself,
+// in the form the existing patrol already resends from — a 「通知是否送达」
+// value containing 「待发送」:
+//   1. the inquiry's row exists → rewrite its cell to
+//      "待发送 · 告警未送达(…) · <channel summary>";
+//   2. no row (台账 create failed) → create one now with the full lead and
+//      that cell (补登), so the lead and the pending alert both land;
+//   3. the 台账 is unreachable too → console.error with the fixed tag
+//      [inquiry][ALERT_UNSENT] (id + failed labels, no personal data) — the
+//      only remaining trace; searchable in the Vercel logs.
+// Runs inside after() with the remaining time budget.
+async function persistPendingAlert(
+  b: InquiryBody,
+  iso: string,
+  id: string,
+  token: string | null,
+  recordId: string | null,
+  summary: string,
+  undelivered: string[],
+  deadline: number,
+): Promise<void> {
+  const cell = `待发送 · 告警未送达(${undelivered.join("、")}) · ${summary.replace(/^待发送 · /, "")}`;
+  const tag = `[inquiry][ALERT_UNSENT] ${id} failed=${undelivered.join(",")}`;
+  if (Date.now() > deadline) {
+    console.error(`${tag} — no time left to persist`);
+    return;
+  }
+  const tk = token ?? (await feishuToken());
+  if (!tk) {
+    console.error(`${tag} — no Feishu token, not persisted`);
+    return;
+  }
+  if (recordId) {
+    if (await bitableUpdateDelivery(tk, recordId, cell)) return;
+    console.error(`${tag} — 台账 cell update failed, not persisted`);
+    return;
+  }
+  const created = await bitableCreate(tk, {
+    ...bitableFields(b, iso, id),
+    通知是否送达: `${cell} · 补登`,
+  });
+  if (!created) console.error(`${tag} — 台账 补登 failed, not persisted`);
 }
 
 // Inquiry ID for tracking/handoff: INQ-YYYYMMDD-HHmmss-XX (UTC, XX = random
@@ -539,10 +608,11 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
     b.company ? `公司: ${b.company}` : null,
     b.page ? `来源页: ${b.page}${b.locale ? ` (${b.locale})` : ""}` : null,
     b.source ? `入口: ${b.source}` : null,
+    collabLabel(b) ? `合作类型: ${collabLabel(b)}` : null,
     b.shown_sales ? `展示销售: ${b.shown_sales}` : null,
     b.attachments && b.attachments.length
       ? `附件: ${b.attachments.length} 个（随后逐个发到九鼎ai工作群）: ${b.attachments
-          .slice(0, 8)
+          .slice(0, MAX_INQUIRY_FILES)
           .map((n) => String(n).slice(0, 80))
           .join(", ")}`
       : null,
@@ -555,7 +625,181 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
   return lines.join("\n");
 }
 
+// What a captured submission answers with. Kept per submit key so a retry
+// gets the very same answer (F1-P1-06).
+type Captured = {
+  id: string;
+  phoneOnly: boolean;
+  files: number; // declared attachments (for the upload credential)
+  ledger: 0 | 1; // a 台账 row exists
+  channels: Record<string, boolean | string>;
+};
+
+// Per-instance layer of the dedup store (see lib/inquiry-dedup.ts).
+const submitted = new DedupStore<Captured>(60 * 60_000);
+
+// Cross-instance layer: a RETRY whose key is not in this instance's memory
+// looks for a 台账 row carrying "k:<key>" in 来源页. Any lookup problem → null
+// (create a new inquiry: a duplicate beats a lost lead).
+async function findByKey(token: string, key: string): Promise<Captured | null> {
+  const [appToken, tableId] = bitableEnv();
+  if (!appToken || !tableId) return null;
+  try {
+    const res = await fetchT(
+      `${FEISHU_BASE}/open-apis/bitable/v1/apps/${appToken}/tables/${tableId}/records/search?page_size=1`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          field_names: ["询盘ID", "附件数", "电话", "邮箱"],
+          filter: {
+            conjunction: "and",
+            conditions: [{ field_name: "来源页", operator: "contains", value: [ledgerKeyTag(key)] }],
+          },
+        }),
+      },
+    );
+    const data = (await res.json()) as {
+      code?: number;
+      data?: { items?: { fields: Record<string, unknown> }[] };
+    };
+    const f = data.code === 0 ? data.data?.items?.[0]?.fields : undefined;
+    if (!f) return null;
+    const txt = (v: unknown) =>
+      Array.isArray(v) ? v.map((x) => (x as { text?: string }).text || "").join("") : String(v ?? "");
+    const id = txt(f["询盘ID"]);
+    if (!/^INQ-/.test(id)) return null;
+    return {
+      id,
+      phoneOnly: !txt(f["邮箱"]) && !!txt(f["电话"]),
+      files: Number(f["附件数"] ?? 0) || 0,
+      ledger: 1,
+      channels: { bitable: true, duplicate: true },
+    };
+  } catch (e) {
+    console.warn(`[inquiry] dedup lookup error: ${errClass(e)}`);
+    return null;
+  }
+}
+
+// Upload credential for this inquiry's attachments (F1-P0-03); null when the
+// signing key is not configured (legacy binding, warned once) or no files.
+function uploadToken(c: Captured): string | null {
+  if (c.files < 1) return null;
+  const secret = uploadSecret();
+  if (!secret) return null;
+  const now = Date.now();
+  return signUploadToken({ id: c.id, n: c.files, l: c.ledger, exp: tokenExpiry(now, now) }, secret);
+}
+
+// Capture once: 台账 first, then notifications. Returns null when nothing
+// accepted the lead (the 502 details go to `failed`).
+async function capture(
+  b: InquiryBody,
+  startedAt: number,
+  failed: { channels?: Record<string, boolean | string> },
+): Promise<Captured | null> {
+  const now = new Date(startedAt);
+  const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  const inquiryId = makeInquiryId(now);
+
+  // ── 落库先行 (persist-FIRST) ──────────────────────────────────────────────
+  // Before any notification, write the FULL inquiry to the Feishu Bitable 台账.
+  // We reuse ONE tenant_access_token for both the Bitable write and the IM push
+  // so we authenticate once. If the token or the Base is unavailable the create
+  // returns null and we proceed — the lead still goes out via notifications, and
+  // `bitable:false` in the response makes the gap visible.
+  const token = await feishuToken();
+  let bitableRecordId: string | null = null;
+  if (token) {
+    bitableRecordId = await bitableCreate(
+      token,
+      bitableFields(b, iso, inquiryId),
+    );
+  } else {
+    console.warn(
+      "[inquiry] Bitable 落库 skipped: no tenant_access_token (FEISHU_APP_ID/SECRET missing or auth failed)",
+    );
+  }
+  const bitableOk = bitableRecordId !== null;
+
+  // Feishu IM is the real-time alert; email is best-effort. Run every channel in
+  // parallel so no single slow/broken one delays the visitor's response. Two
+  // Feishu paths for resilience: the app-token IM push AND a zero-config group
+  // custom-bot webhook — whichever is configured notifies the team. On top of the
+  // group alert, 1:1 DMs go to FEISHU_INQUIRY_DM_OPEN_IDS (Lu, 2026-12-07).
+  const alert = fmtAlert(b, iso, inquiryId);
+  const [feishuOk, webhookOk, emailOk, dm] = await Promise.all([
+    sendFeishu(alert, token),
+    sendFeishuWebhook(alert),
+    sendEmail(b, inquiryId),
+    sendFeishuDMs(alert, token),
+  ]);
+
+  // Write the delivery outcome back to the 台账 record. If the Feishu group
+  // was NOT reached the value keeps the 「待发送」 prefix, so the patrol filter
+  // 「包含 待发送」 still catches it (R1). A failed write counts as a 台账 failure.
+  const groupOk = feishuOk || webhookOk;
+  const summary =
+    (groupOk ? "" : "待发送 · ") +
+    `飞书${groupOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
+    (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
+  let updateOk = false;
+  if (bitableRecordId && token) {
+    updateOk = await bitableUpdateDelivery(token, bitableRecordId, summary);
+  }
+  const ledgerFailed = !bitableOk
+    ? "台账写入(新建记录失败)"
+    : !updateOk
+      ? "台账回写(通知是否送达)失败"
+      : null;
+
+  // The lead is "captured" if it was persisted to the 台账 OR any notification
+  // channel accepted it (group push, webhook, email, or a 1:1 DM). If EVERYTHING fails we tell the visitor so they can
+  // email directly.
+  const ok = bitableOk || feishuOk || webhookOk || emailOk || dm.sent > 0;
+  const channels = {
+    bitable: bitableOk,
+    feishu: feishuOk,
+    webhook: webhookOk,
+    email: emailOk,
+    dm: dm.total > 0 ? `${dm.sent}/${dm.total}` : "off",
+  };
+  if (!ok) {
+    failed.channels = channels;
+    return null;
+  }
+  // Separate 通道异常 alert (R1): only for submissions still treated as
+  // success, once per request, after the response is sent. An alert that
+  // reaches no one is persisted for resend (persistPendingAlert).
+  if (ledgerFailed || !groupOk) {
+    after(async () => {
+      const undelivered = await sendChannelAlert(b, iso, inquiryId, token, ledgerFailed, !groupOk);
+      if (undelivered.length) {
+        await persistPendingAlert(
+          b, iso, inquiryId, token, bitableRecordId, summary, undelivered,
+          startedAt + ALERT_PERSIST_BUDGET_MS,
+        );
+      }
+    });
+  }
+  return {
+    id: inquiryId,
+    phoneOnly: !b.email && !!b.phone,
+    files: declaredFiles(b),
+    ledger: bitableOk ? 1 : 0,
+    channels,
+  };
+}
+
+// Don't start the 告警补发 write after this point (maxDuration is 60 s).
+const ALERT_PERSIST_BUDGET_MS = 50_000;
+
 export async function POST(request: Request) {
+  const startedAt = Date.now();
   let raw: unknown;
   try {
     raw = await request.json();
@@ -595,85 +839,53 @@ export async function POST(request: Request) {
   // onto `b` so every downstream builder (Feishu card, email) sees it uniformly.
   b.shown_sales = shownSales(b, request);
 
-  const now = new Date();
-  const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
-  const inquiryId = makeInquiryId(now);
-
-  // ── 落库先行 (persist-FIRST) ──────────────────────────────────────────────
-  // Before any notification, write the FULL inquiry to the Feishu Bitable 台账.
-  // We reuse ONE tenant_access_token for both the Bitable write and the IM push
-  // so we authenticate once. If the token or the Base is unavailable the create
-  // returns null and we proceed — the lead still goes out via notifications, and
-  // `bitable:false` in the response makes the gap visible.
-  const token = await feishuToken();
-  let bitableRecordId: string | null = null;
-  if (token) {
-    bitableRecordId = await bitableCreate(
-      token,
-      bitableFields(b, iso, inquiryId),
-    );
+  // Retry idempotency (F1-P1-06): same submit key → same inquiry, no second
+  // 台账 row or notification. Memory first (this instance, incl. an attempt
+  // still running); a retry that misses it checks the 台账. No/invalid key →
+  // plain capture (old clients keep working).
+  const key = cleanSubmitKey(b.submit_key);
+  b.submit_key = key;
+  const isRetry = Number(b.submit_attempt) > 1;
+  const failed: { channels?: Record<string, boolean | string> } = {};
+  let result: Captured | null;
+  let dup = false;
+  if (key) {
+    const r = await submitted.run(key, async () => {
+      if (isRetry) {
+        const t = await feishuToken();
+        const found = t ? await findByKey(t, key) : null;
+        if (found) {
+          dup = true;
+          return found;
+        }
+      }
+      return capture(b, startedAt, failed);
+    });
+    result = r.value;
+    dup = dup || r.dup;
   } else {
-    console.warn(
-      "[inquiry] Bitable 落库 skipped: no tenant_access_token (FEISHU_APP_ID/SECRET missing or auth failed)",
+    result = await capture(b, startedAt, failed);
+  }
+
+  // A duplicate or an all-channels failure (our outage) is not counted.
+  if (!result || dup) refundHit(rlKey);
+  if (dup) console.log(`[inquiry] duplicate submit → ${result?.id}`);
+  if (!result) {
+    return Response.json(
+      { ok: false, channels: failed.channels ?? {} },
+      { status: 502 },
     );
   }
-  const bitableOk = bitableRecordId !== null;
-
-  // Feishu IM is the real-time alert; email is best-effort. Run every channel in
-  // parallel so no single slow/broken one delays the visitor's response. Two
-  // Feishu paths for resilience: the app-token IM push AND a zero-config group
-  // custom-bot webhook — whichever is configured notifies the team. On top of the
-  // group alert, 1:1 DMs go to FEISHU_INQUIRY_DM_OPEN_IDS (Lu, 2026-12-07).
-  const alert = fmtAlert(b, iso, inquiryId);
-  const [feishuOk, webhookOk, emailOk, dm] = await Promise.all([
-    sendFeishu(alert, token),
-    sendFeishuWebhook(alert),
-    sendEmail(b),
-    sendFeishuDMs(alert, token),
-  ]);
-
-  // Write the delivery outcome back to the 台账 record. If the Feishu group
-  // was NOT reached the value keeps the 「待发送」 prefix, so the patrol filter
-  // 「包含 待发送」 still catches it (R1). A failed write counts as a 台账 failure.
-  const groupOk = feishuOk || webhookOk;
-  let updateOk = false;
-  if (bitableRecordId && token) {
-    const summary =
-      (groupOk ? "" : "待发送 · ") +
-      `飞书${groupOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
-      (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
-    updateOk = await bitableUpdateDelivery(token, bitableRecordId, summary);
-  }
-  const ledgerFailed = !bitableOk
-    ? "台账写入(新建记录失败)"
-    : !updateOk
-      ? "台账回写(通知是否送达)失败"
-      : null;
-
-  // The lead is "captured" if it was persisted to the 台账 OR any notification
-  // channel accepted it (group push, webhook, email, or a 1:1 DM). If EVERYTHING fails we tell the visitor so they can
-  // email directly.
-  const ok = bitableOk || feishuOk || webhookOk || emailOk || dm.sent > 0;
-  // Separate 通道异常 alert (R1): only for submissions still treated as
-  // success, once per request, after the response is sent.
-  if (ok && (ledgerFailed || !groupOk)) {
-    after(() => sendChannelAlert(b, iso, inquiryId, token, ledgerFailed, !groupOk));
-  }
-  // Every channel failed (502): our outage, not the visitor's — don't count it.
-  if (!ok) refundHit(rlKey);
+  const token = uploadToken(result);
   return Response.json(
     {
-      ok,
-      id: inquiryId,
-      phoneOnly: !b.email && !!b.phone,
-      channels: {
-        bitable: bitableOk,
-        feishu: feishuOk,
-        webhook: webhookOk,
-        email: emailOk,
-        dm: dm.total > 0 ? `${dm.sent}/${dm.total}` : "off",
-      },
+      ok: true,
+      id: result.id,
+      phoneOnly: result.phoneOnly,
+      channels: result.channels,
+      ...(dup ? { duplicate: true } : {}),
+      ...(token ? { uploadToken: token } : {}),
     },
-    { status: ok ? 200 : 502 },
+    { status: 200 },
   );
 }

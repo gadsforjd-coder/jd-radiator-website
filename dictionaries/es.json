@@ -585,6 +585,7 @@
     "formInterestAccessories": "Accesorios",
     "formInterestOther": "Otro",
     "formMessage": "Cuéntenos sus necesidades...",
+    "formCharsLeft": "Quedan {n} caracteres",
     "formSubmit": "Enviar"
   },
   "blog": {

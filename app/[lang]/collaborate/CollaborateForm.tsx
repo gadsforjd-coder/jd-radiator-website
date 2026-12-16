@@ -1,6 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { inquiryErrorMessage } from "@/lib/inquiry-validate";
+import { MAX_MESSAGE_CHARS } from "@/lib/inquiry-limits";
+import { nextAttempt, type SubmitSession } from "@/lib/inquiry-dedup";
+import { postInquiry } from "@/lib/inquiry-client";
 import type { Dictionary } from "@/lib/dictionary";
 import CountryPicker from "@/components/CountryPicker";
 import { COUNTRIES, type Country } from "@/lib/countries";
@@ -19,15 +23,10 @@ const INQUIRY_ENDPOINT = "/api/inquiry";
 const FALLBACK_EMAILS = ["lunan@jdradiator.com", "kevin@jdradiator.com"];
 const FORM_LOCATION = "collaborate";
 
-// Partnership-type option values → the English label the sales team reads in
-// the Feishu alert / 台账 (the visitor sees the localized label).
-const INTEREST_EN: Record<string, string> = {
-  export: "Export / Bulk Order",
-  oem: "OEM / ODM",
-  distributor: "Regional Distribution",
-  accessories: "Accessories / Equipment",
-  other: "Other",
-};
+// Partnership type is sent as its own field `collab_type` (option value);
+// the server maps it to the English label the sales team reads (COLLAB_TYPES
+// in lib/inquiry-validate.ts) after checking the visitor's own message length
+// (audit B16).
 
 type Status = "idle" | "sending" | "error" | "success";
 
@@ -69,6 +68,10 @@ export function CollaborateForm({
   // until React has hydrated, so a pre-hydration tap can never fall through to
   // a native form submit.
   const { sales, mounted } = useAssignedSales();
+  // One submit key per form fill, reused by every retry (F1-P1-06).
+  const submitSession = useRef<SubmitSession | null>(null);
+  // Characters typed so far → "n characters left" under the textarea (B16).
+  const [msgLen, setMsgLen] = useState(0);
 
   const lastBlocked = useRef(0);
   function onInvalid(e: React.FormEvent<HTMLFormElement>) {
@@ -97,15 +100,7 @@ export function CollaborateForm({
     }
 
     const interest = ((raw.get("interest") as string) || "").trim();
-    const userMessage = ((raw.get("message") as string) || "").trim();
-    // /api/inquiry has no partner-type field (and the 台账 rejects unknown
-    // columns), so the partnership type rides at the top of the message.
-    const message = [
-      `[Partnership type: ${INTEREST_EN[interest] || "Not specified"}]`,
-      userMessage,
-    ]
-      .filter(Boolean)
-      .join("\n");
+    const message = ((raw.get("message") as string) || "").trim();
 
     const path = typeof window !== "undefined" ? window.location.pathname : "";
     const payload = {
@@ -114,6 +109,7 @@ export function CollaborateForm({
       company: ((raw.get("company") as string) || "").trim(),
       country: country?.en ?? "", // canonical English country name
       message,
+      collab_type: interest,
       page: path,
       locale: path.split("/")[1] || locale,
       source: FORM_LOCATION,
@@ -123,22 +119,20 @@ export function CollaborateForm({
     setStatus("sending");
     track("inquiry_attempt", { country: country?.en ?? "", form_location: FORM_LOCATION });
 
-    let captured = false;
-    let httpStatus = 0;
-    try {
-      const res = await fetch(INQUIRY_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; message?: string };
-      // Server-provided localized text (429 rate limit, 400/422 validation).
-      setErrMsg(!res.ok && j.message ? j.message : "");
-      captured = res.ok && j.ok === true;
-    } catch {
-      captured = false;
-    }
+    submitSession.current = nextAttempt(submitSession.current);
+    const r = await postInquiry(INQUIRY_ENDPOINT, payload, submitSession.current);
+    const httpStatus = r.status;
+    const captured = r.json.ok === true;
+    // Server-provided localized text (429 rate limit, 400/422 validation), or
+    // our own "timed out — try again" (F1-P1-05).
+    setErrMsg(
+      r.timedOut
+        ? inquiryErrorMessage("timeout", locale)
+        : !captured && r.json.message
+          ? r.json.message
+          : "",
+    );
+    if (captured) submitSession.current = null;
 
     if (!captured) {
       track("inquiry_failed", {
@@ -161,6 +155,7 @@ export function CollaborateForm({
     setStatus("success");
     form.reset();
     setCountry(null);
+    setMsgLen(0);
   }
 
   if (status === "success") {
@@ -211,7 +206,18 @@ export function CollaborateForm({
         <option value="accessories">{c.formInterestAccessories}</option>
         <option value="other">{c.formInterestOther}</option>
       </select>
-      <textarea name="message" placeholder={c.formMessage} rows={5} className={`${inputCls} mb-5`} />
+      <textarea
+        name="message"
+        placeholder={c.formMessage}
+        rows={5}
+        maxLength={MAX_MESSAGE_CHARS}
+        aria-describedby="collab-message-left"
+        onChange={(e) => setMsgLen(e.currentTarget.value.length)}
+        className={`${inputCls} mb-1`}
+      />
+      <p id="collab-message-left" className="text-xs text-gray-500 text-right mb-5" aria-live="polite">
+        {c.formCharsLeft.replace("{n}", String(Math.max(0, MAX_MESSAGE_CHARS - msgLen)))}
+      </p>
 
       {/* Honeypot — hidden from humans, catches bots. */}
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />

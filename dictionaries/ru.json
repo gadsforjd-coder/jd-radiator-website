@@ -585,6 +585,7 @@
     "formInterestAccessories": "Комплектующие",
     "formInterestOther": "Другое",
     "formMessage": "Опишите ваши потребности...",
+    "formCharsLeft": "Осталось символов: {n}",
     "formSubmit": "Отправить"
   },
   "blog": {

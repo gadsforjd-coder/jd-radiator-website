@@ -10,6 +10,9 @@ import { COUNTRIES, countryByIso, type Country } from "@/lib/countries";
 import { dialCodeFor } from "@/lib/dial-codes";
 import { MIN_PHONE_DIGITS, phoneDigitCount } from "@/lib/phone-normalize";
 import { inquiryErrorMessage } from "@/lib/inquiry-validate";
+import { MAX_DOCS, MAX_FILE_BYTES, MAX_IMAGES } from "@/lib/inquiry-limits";
+import { nextAttempt, type SubmitSession } from "@/lib/inquiry-dedup";
+import { postInquiry } from "@/lib/inquiry-client";
 import { useAssignedSales } from "../useAssignedSales";
 import { CopyEmailButton, useMailtoBuilder } from "../ContactContext";
 import NoJsInquiryHelp from "../NoJsInquiryHelp";
@@ -27,11 +30,9 @@ const FILES_ENDPOINT = "/api/inquiry/files";
 // Direct fallback shown if BOTH channels fail, so the visitor can still reach us.
 // Dual outward inboxes (Lu 2026-09-30): show both addresses.
 const FALLBACK_EMAILS = ["lunan@jdradiator.com", "kevin@jdradiator.com"];
-const MAX_IMAGES = 5;
-const MAX_DOCS = 3;
+// MAX_IMAGES (5) + MAX_DOCS (3) = MAX_INQUIRY_FILES (8), and the per-file cap
+// all come from lib/inquiry-limits.ts — the same numbers the server uses (B17).
 const MAX_TOTAL_BYTES = 9.5 * 1024 * 1024;
-// Per-file cap (one file per request; must match the server route).
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
 // Per-attachment request timeout. A hung upload must not leave the visitor
 // waiting forever: on timeout the file counts as not uploaded (same notice +
 // inquiry_attach_failed event as any other attachment failure).
@@ -139,6 +140,9 @@ export function ContactForm({
   );
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [dialError, setDialError] = useState(false);
+  // One submit key per form fill, reused by every retry (F1-P1-06); cleared
+  // once the inquiry is captured.
+  const submitSession = useRef<SubmitSession | null>(null);
 
   // Calculator "quote this plan" → /contact?msg=… prefills the message box
   // (uncontrolled textarea; only if still empty; capped length).
@@ -289,25 +293,21 @@ export function ContactForm({
 
     // PRIMARY: our server route. Same-origin, so we read the true result —
     // captured is only true when a durable channel (Feishu/email) accepted it.
-    let captured = false;
-    let inquiryId = "";
-    let httpStatus = 0;
-    try {
-      const res = await fetch(INQUIRY_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(text),
-      });
-      httpStatus = res.status;
-      const j = (await res.json()) as { ok?: boolean; message?: string; id?: string; phoneOnly?: boolean };
-      // Server-provided localized text (429 rate limit, 400/422 validation).
-      setErrMsg(!res.ok && j.message ? j.message : "");
-      captured = res.ok && j.ok === true;
-      inquiryId = j.id || "";
-      setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
-    } catch {
-      captured = false;
-    }
+    submitSession.current = nextAttempt(submitSession.current);
+    const r = await postInquiry(INQUIRY_ENDPOINT, text, submitSession.current);
+    const j = r.json;
+    const httpStatus = r.status;
+    const captured = j.ok === true;
+    const inquiryId = captured ? j.id || "" : "";
+    // Attachment upload credential (F1-P0-03); renewed by every upload reply.
+    let uploadToken = captured ? j.uploadToken || "" : "";
+    // Server-provided localized text (429 rate limit, 400/422 validation), or
+    // our own "timed out — try again" (F1-P1-05).
+    setErrMsg(
+      r.timedOut ? inquiryErrorMessage("timeout", locale) : !captured && j.message ? j.message : "",
+    );
+    setHint(captured && j.phoneOnly ? phoneOnlyHint(text.locale) : "");
+    if (captured) submitSession.current = null;
 
     // inquiry_failed 埋点: the POST was sent but the lead was not captured
     // (status 0 = no response at all). Same privacy rule: country only.
@@ -368,23 +368,35 @@ export function ContactForm({
     let timedOut = 0;
     if (uploadFiles) {
       for (let i = 0; i < files.length; i++) {
-        const fd = new FormData();
-        fd.append("id", inquiryId);
-        fd.append("index", String(i + 1));
-        fd.append("total", String(files.length));
-        fd.append("name", text.name);
-        fd.append("email", text.email);
-        fd.append("file", files[i], files[i].name);
         let fileOk = false;
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), FILE_TIMEOUT_MS);
-        try {
-          const r = await fetch(FILES_ENDPOINT, { method: "POST", body: fd, signal: ctrl.signal });
-          fileOk = r.ok && ((await r.json()) as { ok?: boolean }).ok === true;
-        } catch {
-          if (ctrl.signal.aborted) timedOut++;
-        } finally {
-          clearTimeout(timer);
+        // One retry, only when the server says its 台账 lookup failed
+        // (503 lookup_failed — our outage, not a bad request; F1-P1-08).
+        for (let attempt = 1; attempt <= 2 && !fileOk; attempt++) {
+          const fd = new FormData();
+          fd.append("id", inquiryId);
+          if (uploadToken) fd.append("token", uploadToken);
+          fd.append("index", String(i + 1));
+          fd.append("total", String(files.length));
+          fd.append("name", text.name);
+          fd.append("email", text.email);
+          fd.append("file", files[i], files[i].name);
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), FILE_TIMEOUT_MS);
+          let retry = false;
+          try {
+            const res = await fetch(FILES_ENDPOINT, { method: "POST", body: fd, signal: ctrl.signal });
+            const fj = (await res.json()) as { ok?: boolean; error?: string; token?: string };
+            // Renewed credential (B09): use it for the next file.
+            if (fj.token) uploadToken = fj.token;
+            fileOk = res.ok && fj.ok === true;
+            retry = fj.error === "lookup_failed";
+          } catch {
+            if (ctrl.signal.aborted) timedOut++;
+          } finally {
+            clearTimeout(timer);
+          }
+          if (!retry) break;
+          await new Promise((res) => setTimeout(res, 2000));
         }
         if (!fileOk) failedFiles++;
       }

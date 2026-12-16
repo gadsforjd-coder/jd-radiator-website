@@ -566,6 +566,7 @@
     "formInterestAccessories": "配件 / 设备",
     "formInterestOther": "其他",
     "formMessage": "请告诉我们您的需求……",
+    "formCharsLeft": "还可输入 {n} 字",
     "formSubmit": "发送询盘"
   },
   "blog": {

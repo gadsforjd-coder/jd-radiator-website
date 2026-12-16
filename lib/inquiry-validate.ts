@@ -9,13 +9,17 @@
 // never counted toward it.
 
 import { MIN_PHONE_DIGITS, phoneDigitCount } from "./phone-normalize";
+import { MAX_MESSAGE_CHARS, attachmentCountError } from "./inquiry-limits";
 
 export type InquiryError =
   | "invalid_type"
   | "no_contact"
   | "invalid_email"
   | "invalid_phone"
-  | "too_long";
+  | "too_long"
+  | "too_many_files"
+  // Client-only: the main POST timed out (F1-P1-05). Never returned by the server.
+  | "timeout";
 
 const MSG: Record<InquiryError, Record<string, string>> = {
   invalid_type: {
@@ -53,6 +57,30 @@ const MSG: Record<InquiryError, Record<string, string>> = {
     es: "Uno de los campos es demasiado largo. Acórtelo e inténtelo de nuevo.",
     mn: "Нэг талбарын текст хэт урт байна. Богиносгоод дахин оролдоно уу.",
   },
+  too_many_files: {
+    en: "Too many attachments — up to 8 files per inquiry (5 images + 3 documents). Please remove some and try again.",
+    zh: "附件过多：每次询盘最多 8 个文件（5 张图片 + 3 份文档），请删减后再提交。",
+    ru: "Слишком много вложений: к одному запросу можно приложить не более 8 файлов (5 изображений и 3 документа). Уберите лишние и отправьте снова.",
+    es: "Demasiados archivos adjuntos: se admiten hasta 8 por consulta (5 imágenes y 3 documentos). Quite algunos e inténtelo de nuevo.",
+    mn: "Хавсралт хэт олон байна — нэг хүсэлтэд дээд тал нь 8 файл (5 зураг, 3 баримт бичиг) хавсаргана. Заримыг нь хасаад дахин илгээнэ үү.",
+  },
+  timeout: {
+    en: "The server is taking too long to respond. Please try sending again — your inquiry will not be duplicated. Or email us directly:",
+    zh: "服务器响应超时，请再次提交（不会重复登记），或直接发邮件给我们：",
+    ru: "Сервер слишком долго не отвечает. Попробуйте отправить ещё раз — запрос не задвоится. Или напишите нам напрямую:",
+    es: "El servidor está tardando demasiado en responder. Intente enviarla de nuevo; su consulta no se duplicará. O escríbanos directamente:",
+    mn: "Сервер хариу өгөхгүй удаж байна. Дахин илгээж үзнэ үү — таны хүсэлт давхардахгүй. Эсвэл шууд имэйл бичнэ үү:",
+  },
+};
+
+// Collaborate form partnership type (audit B16): its own field, mapped to the
+// English label the sales team reads. Unknown values are dropped.
+export const COLLAB_TYPES: Record<string, string> = {
+  export: "Export / Bulk Order",
+  oem: "OEM / ODM",
+  distributor: "Regional Distribution",
+  accessories: "Accessories / Equipment",
+  other: "Other",
 };
 
 export function inquiryErrorMessage(err: InquiryError, locale?: unknown): string {
@@ -69,7 +97,7 @@ const USER_CAPS = {
   country: 100,
   region: 100,
   postal_code: 32,
-  message: 5000,
+  message: MAX_MESSAGE_CHARS, // the visitor's own text only (B16)
 } as const;
 // Machine-filled metadata: over the cap → truncate silently (never lose a lead
 // because of a long page URL).
@@ -80,8 +108,10 @@ const META_CAPS = {
   source: 200,
   shown_sales: 60,
   _gotcha: 200,
+  submit_key: 64, // F1-P1-06 retry idempotency (format checked by the route)
+  submit_attempt: 4, // "1", "2", … — attempts > 1 trigger the 台账 dedup lookup
+  collab_type: 20, // B16 partnership type key (see COLLAB_TYPES)
 } as const;
-const MAX_ATTACHMENT_NAMES = 20;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const PHONE_RE = /^[\d\s+\-()]+$/;
@@ -101,6 +131,9 @@ export type CleanInquiry = {
   source: string;
   shown_sales: string;
   _gotcha: string;
+  submit_key: string;
+  submit_attempt: string;
+  collab_type: string;
   attachments: string[];
 };
 
@@ -134,11 +167,14 @@ export function validateInquiry(
     out.attachments = [];
   } else if (!Array.isArray(att) || att.some((x) => typeof x !== "string")) {
     return { ok: false, error: "invalid_type", status: 400 };
+  } else if (attachmentCountError(att.length)) {
+    // B17: one limit (8) everywhere; more is an explicit error, never a
+    // silent cut that would make the notification, 台账 and upload disagree.
+    return { ok: false, error: "too_many_files", status: 400 };
   } else {
-    out.attachments = (att as string[])
-      .slice(0, MAX_ATTACHMENT_NAMES)
-      .map((x) => x.trim().slice(0, 255));
+    out.attachments = (att as string[]).map((x) => x.trim().slice(0, 255));
   }
+  if (!Object.prototype.hasOwnProperty.call(COLLAB_TYPES, String(out.collab_type))) out.collab_type = "";
 
   const v = out as CleanInquiry;
   // Honeypot is checked by the caller before contact rules, so bots still get
