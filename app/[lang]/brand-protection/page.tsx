@@ -16,7 +16,7 @@
 // - Scope per Lu 2026-10-09: statement + correct-logo education ONLY. No 防伪标/
 //   刮码/zx3315.cn verification mechanics anywhere on the site.
 // - No 防伪标 wording (removed 2026-12-16).
-// - Hotline: 022-69189950. Never name any other brand on this page.
+// - Hotline: 022-69189950 (zh) / +86-22-69189950 (other languages). Never name any other brand on this page.
 // ============================================================================
 
 import type { Metadata } from "next";
@@ -137,8 +137,12 @@ export default async function BrandProtectionPage({
             <h2 className={H2}>{t.reportTitle}</h2>
             <p className={P}>
               {t.report}
-              <a href="tel:022-69189950" className="text-[var(--jd-red)] font-bold whitespace-nowrap">
-                022-69189950
+              {/* zh keeps the domestic 022 format; other languages dial from abroad. */}
+              <a
+                href={lang === "zh" ? "tel:022-69189950" : "tel:+862269189950"}
+                className="text-[var(--jd-red)] font-bold whitespace-nowrap"
+              >
+                {lang === "zh" ? "022-69189950" : "+86-22-69189950"}
               </a>
               {t.reportEnd}
             </p>

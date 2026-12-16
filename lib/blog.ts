@@ -765,7 +765,7 @@ export const blogPosts: BlogPost[] = [
       mn: {
         title: "Эрс тэс хүйтэн уур амьсгалд яагаад ган радиатор тохиромжтой вэ",
         excerpt:
-          "−30…−40 °C-ийн өвөлтэй Монголын нөхцөлд радиаторт тавигдах шаардлага Европынхоос өөр. Ган радиаторын давуу тал, 150 Вт/м² гэсэн сонголтын жишиг, мөн JIUDING Монголын зах зээлд ажилласан 5 жилийн туршлагын тухай.",
+          "−30…−40 °C-ийн өвөлтэй Монголын нөхцөлд радиаторт тавигдах шаардлага Европынхоос өөр. Ган радиаторын давуу тал, 150 Вт/м² гэсэн сонголтын жишиг, мөн төслийн сонголтод JIUDING хэрхэн тусалдаг тухай.",
         body: [
           "Улаанбаатар бол дэлхийн хамгийн хүйтэн нийслэл: 1-р сарын шөнийн температур −30…−40 °C хүрч, халаалтын улирал 8–9 сар үргэлжилнэ. Ийм нөхцөлд радиатор бол тав тухын асуудал биш, барилгын найдвартай ажиллагааны асуудал. Энэ нийтлэлд эрс тэс уур амьсгалд ган радиатор яагаад зохимжтойг, Монголд хэвшсэн 150 Вт/м² жишгээр хэрхэн сонголт хийхийг тайлбарлая.",
           "## Монголын халаалтын нөхцөл юугаараа онцлог вэ",
@@ -778,15 +778,15 @@ export const blogPosts: BlogPost[] = [
           "Монголын зах зээлд радиаторыг ваттаар биш, халаах талбайгаар ярих нь хэвшсэн: 150 Вт/м² гэдэг нь нэг ам метр талбайг халаахад дунджаар 150 Вт хүчин чадал шаардлагатай гэсэн орон нутгийн зураг төслийн жишиг юм. Энэ тоо Европын 60–110 Вт/м²-аас өндөр нь санамсаргүй биш: гадна агаарын зураг төслийн температур хамаагүй доогуур, барилгын дулаан алдагдал их. Жишээ: 20 м² өрөөнд 20 × 150 = 3000 Вт хэрэгтэй. Сонгосон загварын нэг секц 150 Вт өгдөг бол 20 секц, 200 Вт өгдөг бол 15 секц шаардлагатай. Сонголтыг хялбарчлахын тулд [JIUDING-ийн бүтээгдэхүүний хуудсууд](/mn/products) Монголын зах зээлд зориулж хүчин чадлын хажуугаар 150 Вт/м²-ээр тооцсон «Халаах талбай» баганыг харуулдаг.",
           "## Сонголтод анхаарах дөрвөн зүйл",
           "Нэг: булангийн болон хойд талын өрөөнд жишиг утга дээр 10–15 % нэмнэ, том цонхтой бол мөн адил. Хоёр: холболтын төрөл — хажуугийн ба доод холболтын аль нь таны системд тохирохыг урьдчилан шийднэ; доод холболттой загвар нь шугам хоолойг шалан дор нуусан шинэ барилгад түгээмэл. Гурав: өндрийн сонголт — цонхны доорх 300–600 мм загвар агаарын хөшиг үүсгэхэд тохиромжтой бол 1500–1800 мм босоо загвар нарийн хананд их хүчин чадал өгнө. Дөрөв: даралтын баримт — нийлүүлэгчээс үйлдвэрийн туршилтын баримтыг заавал шаардаарай. Тооцооллоо [радиаторын тооцоолуураар](/mn/calculator) шалгаж болно.",
-          "## JIUDING Монголын зах зээлд: 5 жил",
-          "JIUDING Монголын зах зээлд тав дахь жилдээ ажиллаж байгаа бөгөөд тус зах зээлд хүлээн зөвшөөрөгдсөн нийлүүлэгч юм — Улаанбаатарын орон сууц, олон нийтийн барилгуудад олон мянган радиатор маань өвөл бүр ажиллаж байна. Тяньжин дахь ган радиаторын үйлдвэр маань ган хавтан болон баганат радиаторт зориулсан автомат шугамуудтай. Бүтээгдэхүүний дулааны үзүүлэлт Европын EN 442 стандартаар туршигдсан, чанарын удирдлага ISO 9001-ээр баталгаажсан. Гэрчилгээ, туршилтын тайланг [«Гэрчилгээ» хуудас](/mn/credentials) болон [баримт бичгийн төвөөс](/mn/documents) үзэж болно.",
+          "## JIUDING-ийн ган радиатор",
+          "Тяньжин дахь ган радиаторын үйлдвэр маань ган хавтан болон баганат радиаторт зориулсан автомат шугамуудтай. Бүтээгдэхүүний дулааны үзүүлэлт Европын EN 442 стандартаар туршигдсан, чанарын удирдлага ISO 9001-ээр баталгаажсан. Гэрчилгээ, туршилтын тайланг хүсэлтээр өгнө — [«Гэрчилгээ» хуудас](/mn/credentials), [баримт бичгийн төв](/mn/documents)-ийг үзнэ үү.",
           "Импортлогч, барилгын төслийн захиалагчдад: төслийнхөө талбай, давхрын тоо, холболтын төрлийг бидэнд илгээвэл 600 гаруй төрлийн хэмжээнээс тохирох цуврал, секцийн тооцоог хамт бэлтгэж өгнө. Түгээмэл асуултын хариуг [FAQ хуудаснаас](/mn/faq) үзнэ үү.",
         ],
       },
       en: {
         title: "Why Steel Radiators Suit Extreme Cold Climates",
         excerpt:
-          "Mongolian winters of −30…−40 °C place demands on radiators that differ from European norms. The advantages of steel, the local 150 W/m² sizing convention, and JIUDING's five years on the Mongolian market.",
+          "Mongolian winters of −30…−40 °C place demands on radiators that differ from European norms. The advantages of steel, the local 150 W/m² sizing convention, and how JIUDING supports project sizing.",
         body: [
           "Ulaanbaatar is the coldest capital city in the world: January nights reach −30…−40 °C and the heating season lasts 8–9 months. In such conditions a radiator is not a comfort question but a building reliability question. This article explains why steel radiators suit extreme cold, and how to size them using the 150 W/m² convention established in Mongolia.",
           "## What makes Mongolian heating conditions special",
@@ -799,15 +799,15 @@ export const blogPosts: BlogPost[] = [
           "On the Mongolian market radiators are discussed not in watts but in heated area: 150 W/m² is the local design convention — on average 150 W of output per square metre of floor. That this exceeds the European 60–110 W/m² is no accident: outdoor design temperatures are far lower and building heat losses higher. Example: a 20 m² room needs 20 × 150 = 3000 W. If the chosen model delivers 150 W per section, you need 20 sections; at 200 W per section, 15. To simplify selection, [JIUDING product pages](/en/products) show a heated-area column calculated at 150 W/m² alongside wattage for the Mongolian market.",
           "## Four things to check when selecting",
           "One: add 10–15% to the baseline for corner and north-facing rooms, and likewise for large glazing. Two: connection type — decide in advance between side and bottom connection; bottom-connection models are common in new buildings with pipework concealed in the floor. Three: height — 300–600 mm models under windows create an air curtain, while 1500–1800 mm verticals deliver high output on narrow walls. Four: pressure documentation — always require factory test evidence from the supplier. You can check your calculation with our [radiator calculator](/en/calculator).",
-          "## JIUDING on the Mongolian market: 5 years",
-          "JIUDING is now in its fifth year on the Mongolian market and is a recognised supplier there — thousands of our radiators work through every winter in Ulaanbaatar's residential and public buildings. Our steel-radiator production facility in Tianjin runs automated lines dedicated to steel panel and column radiators. Thermal performance is tested to the European EN 442 standard and quality management is certified to ISO 9001. Certificates and test reports are available on the [credentials page](/en/credentials) and in the [documentation centre](/en/documents).",
+          "## About JIUDING steel radiators",
+          "Our steel-radiator production facility in Tianjin runs automated lines dedicated to steel panel and column radiators. Thermal performance is tested to the European EN 442 standard and quality management is certified to ISO 9001. Certificates and test reports are available on request — see the [credentials page](/en/credentials) and the [documentation centre](/en/documents).",
           "For importers and construction project clients: send us your project's floor areas, storey count and connection type, and we will prepare a matching series and section calculation from over 600 specifications. Common questions are answered in the [FAQ](/en/faq).",
         ],
       },
       ru: {
         title: "Почему стальные радиаторы подходят для экстремально холодного климата",
         excerpt:
-          "Монгольская зима с −30…−40 °C предъявляет к радиаторам требования, отличные от европейских. Преимущества стали, местный норматив подбора 150 Вт/м² и пять лет работы JIUDING на рынке Монголии.",
+          "Монгольская зима с −30…−40 °C предъявляет к радиаторам требования, отличные от европейских. Преимущества стали, местный норматив подбора 150 Вт/м² и то, как JIUDING помогает с подбором для проекта.",
         body: [
           "Улан-Батор — самая холодная столица мира: январские ночи достигают −30…−40 °C, а отопительный сезон длится 8–9 месяцев. В таких условиях радиатор — это вопрос не комфорта, а надёжности здания. Разберём, почему стальные радиаторы подходят для экстремального холода и как подбирать их по принятому в Монголии нормативу 150 Вт/м².",
           "## Чем особенны условия отопления в Монголии",
@@ -820,15 +820,15 @@ export const blogPosts: BlogPost[] = [
           "На монгольском рынке радиаторы обсуждают не в ваттах, а в отапливаемой площади: 150 Вт/м² — местный проектный норматив, в среднем 150 Вт мощности на квадратный метр пола. Превышение европейских 60–110 Вт/м² не случайно: расчётные наружные температуры значительно ниже, теплопотери зданий выше. Пример: комнате 20 м² нужно 20 × 150 = 3000 Вт. Если секция выбранной модели отдаёт 150 Вт, потребуется 20 секций; при 200 Вт — 15. Для удобства подбора на [страницах продукции JIUDING](/ru/products) для монгольского рынка рядом с мощностью указана отапливаемая площадь из расчёта 150 Вт/м².",
           "## Четыре пункта проверки при подборе",
           "Первый: для угловых и северных комнат прибавьте к нормативу 10–15 %, то же — при большом остеклении. Второй: тип подключения — заранее решите между боковым и нижним; модели с нижним подключением распространены в новостройках со скрытой в полу разводкой. Третий: высота — модели 300–600 мм под окнами создают тепловую завесу, а вертикальные 1500–1800 мм дают высокую мощность на узких стенах. Четвёртый: документы по давлению — всегда требуйте у поставщика подтверждение заводских испытаний. Проверить расчёт можно в [калькуляторе радиаторов](/ru/calculator).",
-          "## JIUDING на рынке Монголии: 5 лет",
-          "JIUDING работает на монгольском рынке пятый год и является признанным поставщиком — тысячи наших приборов проходят каждую зиму в жилых и общественных зданиях Улан-Батора. Наше производство стальных радиаторов в Тяньцзине оснащено автоматическими линиями, предназначенными для стальных панельных и трубчатых радиаторов. Тепловые характеристики испытаны по европейскому стандарту EN 442, менеджмент качества сертифицирован по ISO 9001. Сертификаты и протоколы испытаний — на странице [«Сертификаты»](/ru/credentials) и в [центре документации](/ru/documents).",
+          "## О стальных радиаторах JIUDING",
+          "Наше производство стальных радиаторов в Тяньцзине оснащено автоматическими линиями, предназначенными для стальных панельных и трубчатых радиаторов. Тепловые характеристики испытаны по европейскому стандарту EN 442, менеджмент качества сертифицирован по ISO 9001. Сертификаты и протоколы испытаний предоставляются по запросу — см. страницу [«Сертификаты»](/ru/credentials) и [центр документации](/ru/documents).",
           "Импортёрам и заказчикам строительных проектов: пришлите площади помещений, этажность и тип подключения — подготовим подходящую серию и расчёт секций из более чем 600 типоразмеров. Ответы на частые вопросы — в [FAQ](/ru/faq).",
         ],
       },
       es: {
         title: "Por qué los radiadores de acero son idóneos para climas extremadamente fríos",
         excerpt:
-          "Los inviernos de Mongolia, con −30…−40 °C, imponen a los radiadores exigencias distintas de las europeas. Las ventajas del acero, la convención local de 150 W/m² y los cinco años de JIUDING en el mercado mongol.",
+          "Los inviernos de Mongolia, con −30…−40 °C, imponen a los radiadores exigencias distintas de las europeas. Las ventajas del acero, la convención local de 150 W/m² y cómo JIUDING ayuda a dimensionar cada proyecto.",
         body: [
           "Ulán Bator es la capital más fría del mundo: las noches de enero alcanzan −30…−40 °C y la temporada de calefacción dura 8–9 meses. En esas condiciones el radiador no es una cuestión de confort sino de fiabilidad del edificio. Este artículo explica por qué los radiadores de acero son idóneos para el frío extremo y cómo dimensionarlos con la convención de 150 W/m² establecida en Mongolia.",
           "## Qué hace especiales las condiciones de calefacción en Mongolia",
@@ -841,8 +841,8 @@ export const blogPosts: BlogPost[] = [
           "En el mercado mongol los radiadores no se discuten en vatios sino en superficie calefactada: 150 W/m² es la convención local de diseño — de media, 150 W de potencia por metro cuadrado de suelo. Que supere los 60–110 W/m² europeos no es casual: las temperaturas exteriores de diseño son mucho más bajas y las pérdidas térmicas, mayores. Ejemplo: una habitación de 20 m² necesita 20 × 150 = 3000 W. Si el modelo elegido entrega 150 W por elemento, hacen falta 20 elementos; con 200 W, 15. Para simplificar la selección, las [páginas de producto de JIUDING](/es/products) muestran para el mercado mongol una columna de superficie calefactada calculada a 150 W/m² junto a la potencia.",
           "## Cuatro comprobaciones al seleccionar",
           "Una: añada un 10–15 % a la referencia en habitaciones de esquina u orientadas al norte, e igualmente con grandes acristalamientos. Dos: tipo de conexión — decida de antemano entre lateral e inferior; los modelos de conexión inferior son habituales en obra nueva con tuberías ocultas en el suelo. Tres: la altura — los modelos de 300–600 mm bajo ventana crean una cortina de aire, mientras que los verticales de 1500–1800 mm dan gran potencia en paredes estrechas. Cuatro: documentación de presión — exija siempre al proveedor la evidencia del ensayo de fábrica. Puede verificar su cálculo con nuestra [calculadora de radiadores](/es/calculator).",
-          "## JIUDING en el mercado mongol: 5 años",
-          "JIUDING cumple su quinto año en el mercado mongol como proveedor reconocido — miles de nuestros radiadores funcionan cada invierno en edificios residenciales y públicos de Ulán Bator. Nuestra planta de radiadores de acero en Tianjin cuenta con líneas automatizadas dedicadas a radiadores de acero de panel y tubulares. El rendimiento térmico está ensayado según la norma europea EN 442 y la gestión de calidad certificada por ISO 9001. Los certificados e informes de ensayo están en la página de [Certificados](/es/credentials) y en el [centro de documentación](/es/documents).",
+          "## Sobre los radiadores de acero JIUDING",
+          "Nuestra planta de radiadores de acero en Tianjin cuenta con líneas automatizadas dedicadas a radiadores de acero de panel y tubulares. El rendimiento térmico está ensayado según la norma europea EN 442 y la gestión de calidad certificada por ISO 9001. Los certificados e informes de ensayo se facilitan bajo petición: consulte la página de [Certificados](/es/credentials) y el [centro de documentación](/es/documents).",
           "Para importadores y clientes de proyectos de construcción: envíennos las superficies, el número de plantas y el tipo de conexión, y prepararemos la serie adecuada y el cálculo de elementos entre más de 600 especificaciones. Las preguntas frecuentes se responden en el [FAQ](/es/faq).",
           "Vea también nuestra guía sobre la [exportación de radiadores de acero de China](/es/blog/china-steel-panel-radiator-export-market-2026).",
         ],
@@ -850,7 +850,7 @@ export const blogPosts: BlogPost[] = [
       zh: {
         title: "为什么钢制散热器适合极寒气候",
         excerpt:
-          "蒙古 −30…−40 °C 的冬季对散热器提出了不同于欧洲规范的要求。钢材的优势、当地 150 W/m² 的选型惯例，以及 JIUDING 深耕蒙古市场五年的历程。",
+          "蒙古 −30…−40 °C 的冬季对散热器提出了不同于欧洲规范的要求。钢材的优势、当地 150 W/m² 的选型惯例，以及 JIUDING 如何协助项目选型。",
         body: [
           "乌兰巴托是世界上最寒冷的首都：一月夜间气温可达 −30…−40 °C，供暖季长达 8–9 个月。在这样的条件下，散热器不是舒适度问题，而是建筑可靠性问题。本文将解释为何钢制散热器适合极寒，以及如何按蒙古确立的 150 W/m² 惯例进行选型。",
           "## 蒙古的供暖条件有何特殊",
@@ -863,8 +863,8 @@ export const blogPosts: BlogPost[] = [
           "在蒙古市场，散热器不以瓦数而以供暖面积来讨论：150 W/m² 是当地的设计惯例——平均每平方米地面 150 W 散热量。它高于欧洲的 60–110 W/m² 并非偶然：室外设计温度低得多，建筑热损失也更大。举例：一间 20 m² 的房间需要 20 × 150 = 3000 W。若所选型号每片输出 150 W，则需 20 片；每片 200 W 时则需 15 片。为简化选型，[JIUDING 产品页面](/zh/products)为蒙古市场在瓦数旁标出按 150 W/m² 计算的供暖面积列。",
           "## 选型时需核查的四点",
           "其一：对于角落和朝北房间，在基准值上加 10–15%，大面积玻璃同理。其二：连接方式——预先在侧向连接和底部连接之间决定；底部连接型号在管路暗埋于地面的新建建筑中很常见。其三：高度——窗下 300–600 mm 型号形成空气幕，而 1500–1800 mm 立式型号在窄墙上提供高散热量。其四：压力文件——务必向供应商索取出厂测试证明。您可用我们的[散热器计算器](/zh/calculator)核验计算结果。",
-          "## JIUDING 在蒙古市场：五年",
-          "JIUDING 进入蒙古市场已是第五个年头，是当地公认的供应商——我们成千上万台散热器每个冬天都在乌兰巴托的住宅和公共建筑中运行。我们位于天津的钢制散热器生产基地拥有专门用于钢制板式与钢柱散热器的自动化生产线。热工性能依照欧洲 EN 442 标准测试，质量管理通过 ISO 9001 认证。证书和检测报告可在[资质证书页面](/zh/credentials)和[文件中心](/zh/documents)查阅。",
+          "## 关于 JIUDING 钢制散热器",
+          "我们位于天津的钢制散热器生产基地拥有专门用于钢制板式与钢柱散热器的自动化生产线。热工性能依照欧洲 EN 442 标准测试，质量管理通过 ISO 9001 认证。证书和检测报告可应要求提供，详见[资质证书页面](/zh/credentials)和[文件中心](/zh/documents)。",
           "致进口商和建筑项目客户：请将贵项目的建筑面积、楼层数和连接方式发给我们，我们将从 600 多种规格中为您准备匹配的系列和片数计算。常见问题解答见 [FAQ](/zh/faq)。",
         ],
       },

@@ -17,23 +17,23 @@ export function productMetaDescription(p: Product, lang: string, category: strin
     case "zh":
       return fd
         ? `${head}。散热量 ${heat}（ΔT=50°C，工厂数据），高度 ${heights}。九鼎散热器新款${category}，颜色可定制，支持OEM。`
-        : `${head}。散热量 ${heat}，高度 ${heights}。九鼎散热器${category}，持有CE/EN442认证，颜色可定制，支持OEM。`;
+        : `${head}。散热量 ${heat}，高度 ${heights}。九鼎散热器${category}，具备CE标志、符合EN 442，颜色可定制，支持OEM。`;
     case "ru":
       return fd
         ? `${head}. Теплоотдача ${heat} (ΔT=50°C, заводские данные), высота ${heights}. Новинка: ${category.toLowerCase()} ${SITE_NAME}. Любой цвет RAL, OEM.`
-        : `${head}. Теплоотдача ${heat}, высота ${heights}. ${category} ${SITE_NAME} с сертификатами CE/EN442. Любой цвет RAL, OEM.`;
+        : `${head}. Теплоотдача ${heat}, высота ${heights}. ${category} ${SITE_NAME} с маркировкой CE, соответствие EN 442. Любой цвет RAL, OEM.`;
     case "es":
       return fd
         ? `${head}. Potencia térmica ${heat} (ΔT=50°C, datos de fábrica), alturas ${heights}. Nuevo: ${category.toLowerCase()} de ${SITE_NAME}. Colores personalizados y OEM disponibles.`
-        : `${head}. Potencia térmica ${heat}, alturas ${heights}. ${category} de ${SITE_NAME} con certificación CE/EN442. Colores personalizados y OEM disponibles.`;
+        : `${head}. Potencia térmica ${heat}, alturas ${heights}. ${category} de ${SITE_NAME} con marcado CE y conformidad con EN 442. Colores personalizados y OEM disponibles.`;
     case "mn":
       return fd
         ? `${head}. Дулаан ялгаруулалт ${heat} (ΔT=50°C, үйлдвэрийн өгөгдөл), өндөр ${heights}. ${SITE_NAME}-ийн шинэ ${category.toLowerCase()}. Захиалгат өнгө, OEM боломжтой.`
-        : `${head}. Дулаан ялгаруулалт ${heat}, өндөр ${heights}. ${SITE_NAME}-ийн CE/EN442 гэрчилгээтэй ${category.toLowerCase()}. Захиалгат өнгө, OEM боломжтой.`;
+        : `${head}. Дулаан ялгаруулалт ${heat}, өндөр ${heights}. ${SITE_NAME}-ийн CE тэмдэгтэй, EN 442-т нийцсэн ${category.toLowerCase()}. Захиалгат өнгө, OEM боломжтой.`;
     default:
       return fd
         ? `${head}. Heat output ${p.specs.heatRange} (ΔT=50°C, factory data), heights ${heightsWithNote(p.slug, p.specs.heights, "en")}. New ${category.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`
-        : `${head}. Heat output ${p.specs.heatRange}, heights ${heightsWithNote(p.slug, p.specs.heights, "en")}. CE/EN442-certified ${category.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
+        : `${head}. Heat output ${p.specs.heatRange}, heights ${heightsWithNote(p.slug, p.specs.heights, "en")}. CE-marked, EN 442-compliant ${category.toLowerCase()} by ${SITE_NAME}. Custom colors and OEM available.`;
   }
 }
 
