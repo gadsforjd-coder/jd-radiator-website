@@ -35,7 +35,10 @@ const RATE_MAX = envInt("ANTIBOT_RATE_MAX", 120); // page requests...
 // as links scroll into view) are counted in their own, looser bucket so a
 // normal visitor browsing a long list page is never 429'd. Separate cap (not
 // exempt) so spoofing the header cannot be used to scrape without limit.
-const PREFETCH_MAX = envInt("ANTIBOT_PREFETCH_MAX", 400);
+// Measured 12-16 on a preview: slow normal browsing (8 pages, 2s apart, scroll
+// + 3 link clicks) produced ~525 in-app fetches in one 60s window (Next 16
+// segment prefetch = several requests per visible link). ~3x headroom.
+const PREFETCH_MAX = envInt("ANTIBOT_PREFETCH_MAX", 1500);
 const RATE_WINDOW_MS = envInt("ANTIBOT_RATE_WINDOW_MS", 60_000); // ...per 60s
 // Master switch: set ANTIBOT_DISABLED=1 to turn the whole layer off instantly
 // (escape hatch if anything ever goes wrong in production).
