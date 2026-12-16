@@ -24,8 +24,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { forwardedIp, trustedProxyClientIp } from "./client-ip";
 
 // --- Tunables (overridable via env, with safe defaults) ---------------------
-const RATE_MAX = Number(process.env.ANTIBOT_RATE_MAX ?? 60); // requests...
-const RATE_WINDOW_MS = Number(process.env.ANTIBOT_RATE_WINDOW_MS ?? 60_000); // ...per 60s
+// Non-numeric / non-positive env values fall back to the default instead of
+// becoming NaN (NaN would make every `> max` check false = limiter silently off).
+function envInt(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+const RATE_MAX = envInt("ANTIBOT_RATE_MAX", 120); // page requests...
+// In-app fetches (Next.js RSC navigations + link prefetches, sent automatically
+// as links scroll into view) are counted in their own, looser bucket so a
+// normal visitor browsing a long list page is never 429'd. Separate cap (not
+// exempt) so spoofing the header cannot be used to scrape without limit.
+// Measured 12-16 on a preview: slow normal browsing (8 pages, 2s apart, scroll
+// + 3 link clicks) produced ~525 in-app fetches in one 60s window (Next 16
+// segment prefetch = several requests per visible link). ~3x headroom.
+const PREFETCH_MAX = envInt("ANTIBOT_PREFETCH_MAX", 1500);
+const RATE_WINDOW_MS = envInt("ANTIBOT_RATE_WINDOW_MS", 60_000); // ...per 60s
 // Master switch: set ANTIBOT_DISABLED=1 to turn the whole layer off instantly
 // (escape hatch if anything ever goes wrong in production).
 const DISABLED = process.env.ANTIBOT_DISABLED === "1";
@@ -172,7 +186,29 @@ function getClientIp(request: NextRequest): string {
   return trustedProxyClientIp(request.headers) || forwardedIp(request.headers) || "unknown";
 }
 
-function rateLimited(ip: string): { limited: boolean; retryAfter: number } {
+// Is this a full document load (strict page bucket) or an in-app fetch
+// (RSC navigation / prefetch -> looser bucket)?
+// NOTE: Next strips the RSC / next-router-prefetch / segment-prefetch headers
+// and the _rsc param BEFORE middleware runs (next/dist/server/web/adapter.js
+// FLIGHT_HEADERS), so they cannot be used here. sec-fetch-dest is set by the
+// browser itself and survives: "document" (or iframe) = page load, "empty" =
+// fetch() (RSC nav/prefetch). Clients without Fetch Metadata (old browsers,
+// scripts) fall back to Accept: an HTML Accept counts as a page load.
+// KNOWN LIMIT (accepted): sec-fetch-dest is a client header, so a script can
+// forge "empty" and land in the looser PREFETCH_MAX bucket — i.e. PREFETCH_MAX
+// is the effective ceiling for a determined scraper. This is a best-effort,
+// per-instance in-memory limiter anyway. The bucket choice happens only AFTER
+// steps 1-2 in antiBot(): crawler allowlist and bad-UA/empty-UA 403 are
+// decided by User-Agent alone and are NOT relaxed by any Fetch Metadata header.
+function isDocumentRequest(request: NextRequest): boolean {
+  const h = request.headers;
+  const dest = (h.get("sec-fetch-dest") ?? "").toLowerCase();
+  if (dest) return dest === "document" || dest === "iframe" || dest === "frame";
+  const accept = (h.get("accept") ?? "").toLowerCase();
+  return accept === "" || accept.includes("text/html");
+}
+
+function rateLimited(ip: string, max: number = RATE_MAX): { limited: boolean; retryAfter: number } {
   const now = Date.now();
   const windowStart = now - RATE_WINDOW_MS;
   const recent = (hits.get(ip) ?? []).filter((t) => t > windowStart);
@@ -187,7 +223,7 @@ function rateLimited(ip: string): { limited: boolean; retryAfter: number } {
     }
   }
 
-  if (recent.length > RATE_MAX) {
+  if (recent.length > max) {
     return { limited: true, retryAfter: Math.ceil(RATE_WINDOW_MS / 1000) };
   }
   return { limited: false, retryAfter: 0 };
@@ -222,7 +258,9 @@ export function antiBot(request: NextRequest): NextResponse | null {
 
   // 3) Best-effort per-IP rate limit -> 429.
   const ip = getClientIp(request);
-  const { limited, retryAfter } = rateLimited(ip);
+  const { limited, retryAfter } = isDocumentRequest(request)
+    ? rateLimited(ip, RATE_MAX)
+    : rateLimited(`pf:${ip}`, PREFETCH_MAX);
   if (limited) {
     return new NextResponse("Too Many Requests", {
       status: 429,
