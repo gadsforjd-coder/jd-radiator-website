@@ -218,12 +218,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
                 // Local images with known dimensions go through next/image
                 // with their intrinsic width/height (no layout shift, WebP/AVIF).
                 // The post's first image is the LCP candidate → preloaded, not
-                // lazy; later ones stay lazy. Tall posters (h ≥ 1.5 w) are capped
-                // at 360px wide so they don't take 1.5 screens on desktop — the
+                // lazy; later ones stay lazy. Portrait images (h > 1.2 w) are capped
+                // at 360px wide so they don't take over a desktop screen — the
                 // full poster is still shown, never cropped (image review 23/24).
                 const dims = imageDims[imageSrc];
                 if (dims) {
-                  const tall = dims[1] >= dims[0] * 1.5;
+                  const tall = dims[1] > dims[0] * 1.2;
                   const isFirst = !wasSeen;
                   return (
                     <figure key={i} className={`my-10 ${tall ? "max-w-[360px] mx-auto" : ""}`}>
