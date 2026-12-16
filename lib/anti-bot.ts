@@ -194,6 +194,12 @@ function getClientIp(request: NextRequest): string {
 // browser itself and survives: "document" (or iframe) = page load, "empty" =
 // fetch() (RSC nav/prefetch). Clients without Fetch Metadata (old browsers,
 // scripts) fall back to Accept: an HTML Accept counts as a page load.
+// KNOWN LIMIT (accepted): sec-fetch-dest is a client header, so a script can
+// forge "empty" and land in the looser PREFETCH_MAX bucket — i.e. PREFETCH_MAX
+// is the effective ceiling for a determined scraper. This is a best-effort,
+// per-instance in-memory limiter anyway. The bucket choice happens only AFTER
+// steps 1-2 in antiBot(): crawler allowlist and bad-UA/empty-UA 403 are
+// decided by User-Agent alone and are NOT relaxed by any Fetch Metadata header.
 function isDocumentRequest(request: NextRequest): boolean {
   const h = request.headers;
   const dest = (h.get("sec-fetch-dest") ?? "").toLowerCase();
