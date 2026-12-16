@@ -386,15 +386,14 @@
       "success": "Thank you! We'll reply within 24 hours.",
       "error": "Something went wrong — please email us directly.",
       "full": "Need to attach drawings or documents? Full quote request →",
-      "countryRequired": "Please select your country.",
       "noJsHelp": "Can't submit the form? Contact us directly →"
     },
     "formRegion": "Region / State (optional)",
     "formPostal": "Postal / ZIP code (optional)",
-    "formDialCode": "Code",
-    "formCountryRequired": "Please select your country.",
     "formNoContact": "Please provide an email or a phone number.",
-    "formDialRequired": "Enter the country dialing code for your phone."
+    "formDialRequired": "Please select the country code for your phone number.",
+    "formPhoneCountry": "Phone country code",
+    "formTargetCountry": "Destination country (where the products will be used)"
   },
   "footer": {
     "support": "SUPPORT",

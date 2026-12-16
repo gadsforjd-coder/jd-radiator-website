@@ -53,7 +53,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
           t={d.contact}
           locale={locale}
           countryDict={{
-            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+            countrySearchPlaceholder: d.contact.formTargetCountry,
             countryOther: d.calculator.countryOther,
           }}
         />

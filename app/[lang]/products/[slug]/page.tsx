@@ -306,7 +306,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               model={product.model}
               t={d.contact.quickInquiry}
               countryDict={{
-                countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+                countrySearchPlaceholder: d.contact.formTargetCountry,
                 countryOther: d.calculator.countryOther,
               }}
             />

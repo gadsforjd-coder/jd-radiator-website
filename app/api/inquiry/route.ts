@@ -92,7 +92,7 @@ function bitableFields(b: InquiryBody, iso: string, id: string): BitableFields {
     姓名: b.name || "",
     邮箱: b.email || "",
     电话: fmtPhone(b),
-    国家: b.country || "",
+    目标国: b.country || "",
     地区: b.region || "",
     邮编: b.postal_code || "",
     公司: b.company || "",
@@ -385,7 +385,7 @@ function fmtAlert(b: InquiryBody, iso: string, id: string): string {
   const phoneLine = fmtPhone(b);
   const countryLine =
     b.country || b.region
-      ? `国家: ${b.country || "未填"}${
+      ? `目标国: ${b.country || "未填"}${
           b.region ? ` / ${b.region}` : ""
         }`
       : null;

@@ -73,7 +73,6 @@ export default function QuickInquiry({
       ? (COUNTRIES.find((c) => c.code === initialCountryCode) ?? null)
       : null,
   );
-  const [countryError, setCountryError] = useState(false);
   // The submit button's data-umami-event="quick_inquiry_submit" counts every
   // TAP, including taps the browser's required-field check or the country
   // check stop before any request is sent (2026-12-12: 10 Yandex taps with no
@@ -108,13 +107,6 @@ export default function QuickInquiry({
       return;
     }
 
-    // Country is required (the only field added to the quick form).
-    if (!country) {
-      setCountryError(true);
-      track("inquiry_blocked", { reason: "no_country", form_location: location });
-      return;
-    }
-
     const contact = ((raw.get("contact") as string) || "").trim();
     // One field accepts either an email or a WhatsApp/phone number. Route it to
     // the right server field by a simple shape check so attribution stays clean.
@@ -125,7 +117,7 @@ export default function QuickInquiry({
       name: ((raw.get("name") as string) || "").trim(),
       email: isEmail ? contact : "",
       phone: isEmail ? "" : contact,
-      country: country.en, // canonical English country name
+      country: country?.en ?? "", // canonical English country name
       message: ((raw.get("requirement") as string) || "").trim(),
       page: path,
       locale: path.split("/")[1] || locale,
@@ -142,7 +134,7 @@ export default function QuickInquiry({
 
     // inquiry_attempt 埋点: fires on every real submit BEFORE the POST, carrying
     // ONLY country (no email/phone — privacy).
-    track("inquiry_attempt", { country: country.en, form_location: location });
+    track("inquiry_attempt", { country: country?.en ?? "", form_location: location });
 
     let captured = false;
     let httpStatus = 0;
@@ -165,7 +157,7 @@ export default function QuickInquiry({
       // aborted); 200 here = a non-JSON or ok:false body.
       track("inquiry_failed", {
         status: httpStatus,
-        country: country.en,
+        country: country?.en ?? "",
         form_location: location,
       });
     }
@@ -227,25 +219,21 @@ export default function QuickInquiry({
         />
       </div>
 
-      {/* Country — required, searchable, IP-preselected & editable. Kept minimal
+      {/* 目标国 — optional, searchable, IP-preselected & editable. Kept minimal
           (single added field) to protect mobile conversion. */}
       <div className="mb-1">
         <CountryPicker
           value={country}
           onChange={(c) => {
             setCountry(c);
-            setCountryError(false);
           }}
           locale={locale}
           dict={countryDict}
           showFactor={false}
-          className={`w-full p-3 border rounded bg-white ${countryError ? "border-red-500" : "border-gray-300"}`}
+          className={`w-full p-3 border rounded bg-white border-gray-300`}
         />
       </div>
-      {countryError && (
-        <p className="text-red-600 text-xs mb-2">{t.countryRequired}</p>
-      )}
-      <div className={countryError ? "" : "mb-3"} />
+      <div className="mb-3" />
 
       <input
         name="requirement"
