@@ -730,9 +730,10 @@ export function localizeSpecText(value: string, locale: string): string {
  * Localize measurement units in spec values.
  * RU/MN use Cyrillic units (мм/Вт/МПа — shared Russian/Mongolian
  * convention); ES keeps SI symbols (mm/W/bar) and only localizes the
- * per-section prefix. RU shows pressure as МПа + атм (local passports
- * use МПа, others use атм — dual units cover both conventions) and uses
- * decimal commas; MN keeps бар and uses decimal commas before м².
+ * per-section prefix. RU/MN show pressure as МПа + бар, e.g.
+ * "1,0 МПа (10 бар)" (audit F3-P1-03: бар, not атм, to match the passports
+ * and the rest of the ru copy). RU uses decimal commas; MN uses decimal
+ * commas before м².
  */
 export function localizeSpecValue(value: string, locale: string): string {
   // Translate textual values (material/colors/finish) before unit conversion.
@@ -743,7 +744,7 @@ export function localizeSpecValue(value: string, locale: string): string {
     let v = value
       .replace(/\bmm\b/g, "мм")
       .replace(/\bW\b/g, "Вт")
-      .replace(/\bbar\b/g, locale === "ru" ? "атм" : "бар")
+      .replace(/\bbar\b/g, "бар")
       .replace(/\bMPa\b/g, "МПа")
       .replace(/\bm²/g, "м²")
       .replace(/Per section:/g, locale === "ru" ? "На секцию:" : "Секц тутамд:");
