@@ -7,6 +7,7 @@ import { BASE_URL } from "@/lib/constants";
 import { ContactForm } from "./ContactForm";
 import SalesContacts from "./SalesContacts";
 import { CopyButton } from "../ContactContext";
+import { officeTelLabel } from "../sales";
 
 export async function generateMetadata({
   params,
@@ -79,11 +80,11 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/70 mb-3">
               {d.contactWidget.emailLabel}
             </p>
-            <SalesContacts t={d.contactWidget} />
+            <SalesContacts t={d.contactWidget} locale={locale} />
 
             <div className="space-y-4 text-white/85 mt-6">
             <p><strong className="text-white">{d.contact.phoneLabel}</strong>{" "}
-              <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">022-6918 9950</a>
+              <a href="tel:+862269189950" className="font-semibold hover:opacity-80 transition-opacity">{officeTelLabel(locale)}</a>
               <CopyButton
                 text="+862269189950"
                 event="tel_copy"
@@ -92,7 +93,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
                 className="ml-2 align-middle rounded-md border border-white/30 bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 transition-colors"
               />
             </p>
-            <p><strong className="text-white">{d.contact.addressLabel}</strong> No. 9, Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China</p>
+            <p><strong className="text-white">{d.contact.addressLabel}</strong> {d.contactWidget.address}{locale === "zh" || locale === "en" ? null : <span className="opacity-80"> (No. 9 Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China)</span>}</p>
             <p><strong className="text-white">LinkedIn:</strong>{" "}
               <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">Jiuding Radiator</a>
             </p>

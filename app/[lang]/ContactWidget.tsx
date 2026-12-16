@@ -11,11 +11,10 @@ const POPPED_KEY = "jd_contact_popped";
 
 // SALES lives in ./sales (shared with ContactContext); re-exported here so
 // existing imports keep working.
-import { SALES } from "./sales";
+import { SALES, salesDisplayName, officeTelLabel } from "./sales";
 export { SALES };
 
 const OFFICE_TEL = "+862269189950";
-const OFFICE_TEL_LABEL = "022-6918 9950";
 
 // Factory coordinates in each provider's required datum (WGS84 → GCJ02 → BD09
 // converted from the GPS point). Using coordinate markers via each provider's
@@ -191,7 +190,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
               const p = sales;
               return (
               <div key={p.name} className="rounded-xl border border-[#F1E7DC] bg-[#FFFBF6] p-3.5">
-                <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{p.name}</p>
+                <p className="font-bold text-[var(--jd-dark)] text-sm mb-2">{salesDisplayName(p.name, locale)}</p>
 
                 {p.emails.map((em) => (
                   <div key={em} className="flex items-center gap-2">
@@ -263,7 +262,7 @@ export function ContactWidget({ locale, t }: { locale: Locale; t: ContactWidgetS
               <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
             </svg>
             <span className="text-[11px] text-[var(--jd-muted)] uppercase tracking-wide">{t.officeLabel}:</span>
-            <span>{OFFICE_TEL_LABEL}</span>
+            <span>{officeTelLabel(locale)}</span>
           </a>
           <CopyButton text={OFFICE_TEL} event="tel_copy" who="office" src="widget" />
           </div>

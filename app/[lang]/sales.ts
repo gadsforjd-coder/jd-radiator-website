@@ -36,3 +36,19 @@ export const SALES = [
     wechat: "Steven-CN188",
   },
 ] as const;
+
+// Visible name per page language (Kathy: customer-facing text follows the page
+// language). Analytics / ledger keep the Latin `name` so reports don't split.
+const LOCAL_NAMES: Record<string, Partial<Record<string, string>>> = {
+  "Lu Nan": { zh: "鲁楠", ru: "Лу Нань", mn: "Лу Нань" },
+};
+export function salesDisplayName(name: string, locale: string): string {
+  return LOCAL_NAMES[name]?.[locale] ?? name;
+}
+
+// Office hotline as shown to visitors: domestic format on zh pages,
+// international format everywhere else (Kathy 2026-12-16). tel: links always
+// use +862269189950.
+export function officeTelLabel(locale: string): string {
+  return locale === "zh" ? "022-6918 9950" : "+86-22-6918 9950";
+}
