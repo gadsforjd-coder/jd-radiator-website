@@ -13,11 +13,16 @@ import {
   parseRange,
   parseHeights,
   primaryCategory,
+  outputAtHeight,
+  fitsInstall,
+  tallestFittingHeight,
   type RoomType,
   type Insulation,
   type Heating,
   type Category,
 } from "@/lib/sizing";
+import { panelSizes } from "@/lib/panelSizes";
+import { HEAT_TABLE, TOWEL_TABLE } from "@/lib/heatTable";
 import CountryPicker from "@/components/CountryPicker";
 
 const dicts: Record<string, Promise<Record<string, Record<string, string>>>> = {
@@ -33,22 +38,50 @@ const dicts: Record<string, Promise<Record<string, Record<string, string>>>> = {
 // Sizing constants, presets and the core formula live in lib/sizing.ts so the
 // standalone calculator and the per-product widget stay in lockstep.
 
-type Ranked = Product & { min: number; max: number; perSection: boolean; heightMin: number };
-const RANKED: Ranked[] = products.map((p) => {
-  const heightList = parseHeights(p.specs.heights);
-  return { ...p, ...parseRange(p.specs.heatRange), heightMin: heightList[0] ?? 0 };
-});
+type Ranked = Product & { min: number; max: number; perSection: boolean; heightList: number[] };
+const RANKED: Ranked[] = products.map((p) => ({ ...p, ...parseRange(p.specs.heatRange), heightList: parseHeights(p.specs.heights) }));
 
-// A model physically fits an install slot when its shortest listed height is no
-// taller than the slot (mm). installH ≤ 0 means "no constraint given".
-const fitsSlot = (p: Ranked, installH: number) => installH <= 0 || p.heightMin === 0 || p.heightMin <= installH;
+// What a model can actually deliver inside the install slot (installH × installW,
+// mm; ≤0 = no constraint). Uses real per-size data where the data files have it:
+// panels → lib/panelSizes (height × length), welded designer → lib/heatTable
+// (height × unit width), towel rails with passport data → TOWEL_TABLE (h × w). Otherwise output is interpolated at the tallest listed
+// height that fits (per section for column / bimetal — their section width is
+// not in the data, so width cannot filter them). null = nothing fits the slot.
+type SlotFit = { min: number; max: number; perSection: boolean; height?: number };
+function slotFit(p: Ranked, installH: number, installW: number): SlotFit | null {
+  const sizes = panelSizes[p.slug];
+  if (p.category === "panel" && sizes?.length) {
+    const qs = sizes.filter((s) => fitsInstall(s.h, s.l, installH, installW)).map((s) => s.q);
+    return qs.length ? { min: Math.min(...qs), max: Math.max(...qs), perSection: false } : null;
+  }
+  const rows = p.category === "designer" ? HEAT_TABLE[p.slug] : p.category === "towel" ? TOWEL_TABLE[p.slug] : undefined;
+  if (rows?.length) {
+    const ws = rows.filter((r) => fitsInstall(r.h, r.w, installH, installW)).map((r) => r.watt);
+    return ws.length ? { min: Math.min(...ws), max: Math.max(...ws), perSection: false } : null;
+  }
+  if (p.heightList.length === 0) return { min: p.min, max: p.max, perSection: p.perSection };
+  const h = tallestFittingHeight(p.heightList, installH);
+  if (h === undefined) return null;
+  const atH = Math.round(outputAtHeight(h, p.heightList, p.min, p.max));
+  // Per section: one fixed value at that height. Whole unit: smallest listed
+  // output up to what the tallest fitting height delivers.
+  return p.perSection ? { min: atH, max: atH, perSection: true, height: h } : { min: p.min, max: atH, perSection: false, height: h };
+}
+
+type Slot = { installH: number; installW: number };
+type Fitted = Ranked & { fit: SlotFit };
+const fittedIn = (slot: Slot) =>
+  RANKED.flatMap((p) => {
+    const fit = slotFit(p, slot.installH, slot.installW);
+    return fit ? [{ ...p, fit }] : [];
+  });
 
 // Pick the smallest-capacity model in a category whose single unit still covers
-// Q (best fit, avoids oversizing); fall back to the largest if none reaches Q.
-// Only considers models that fit the install height.
-function bestFit(category: Category, q: number, installH: number): Ranked | undefined {
-  const pool = RANKED.filter((p) => p.category === category && !p.perSection && fitsSlot(p, installH)).sort((a, b) => a.max - b.max);
-  return pool.find((p) => p.max >= q) ?? pool[pool.length - 1];
+// Q inside the slot (best fit, avoids oversizing); fall back to the largest if
+// none reaches Q. Only considers models that fit the install slot.
+function bestFit(pool: Fitted[], category: Category, q: number): Fitted | undefined {
+  const c = pool.filter((p) => p.category === category && !p.fit.perSection).sort((a, b) => a.fit.max - b.fit.max);
+  return c.find((p) => p.fit.max >= q) ?? c[c.length - 1];
 }
 
 // Panel-type preference for independent heating, per owner (2026-07-11):
@@ -56,31 +89,36 @@ function bestFit(category: Category, q: number, installH: number): Ranked | unde
 // lighter output) → 33K (triple — highest output). 11K is intentionally
 // EXCLUDED from the auto-recommendation. Which type leads follows the required
 // output (散热量 — which already folds in the region/climate factor): default
-// 22K, but step up to 33K when demand exceeds a single 22K's rated capacity.
-function panelByPref(q: number, installH: number): { primary?: Ranked; ordered: Ranked[] } {
-  const bySlug = (s: string) => RANKED.find((p) => p.slug === s && fitsSlot(p, installH));
+// 22K, but step up to 33K when demand exceeds the largest 22K that fits the slot.
+function panelByPref(pool: Fitted[], q: number): { primary?: Fitted; ordered: Fitted[] } {
+  const bySlug = (s: string) => pool.find((p) => p.slug === s);
   const k22 = bySlug("jd-22k"), k21 = bySlug("jd-21k"), k33 = bySlug("jd-33k");
-  const ordered = [k22, k21, k33].filter(Boolean) as Ranked[]; // 22K → 21K → 33K
-  const primary = k22 && q <= k22.max ? k22 : (k33 ?? k22 ?? k21 ?? ordered[0]);
+  const ordered = [k22, k21, k33].filter(Boolean) as Fitted[]; // 22K → 21K → 33K
+  const primary = k22 && q <= k22.fit.max ? k22 : (k33 ?? k22 ?? k21 ?? ordered[0]);
   return { primary, ordered };
 }
 
-function recommend(q: number, room: RoomType, heating: Heating, installH: number) {
+// Highest per-section output at the slot height (fewest sections) in a family.
+const topSectioned = (pool: Fitted[], category: Category) =>
+  pool.filter((p) => p.category === category).sort((a, b) => b.fit.max - a.fit.max)[0];
+
+function recommend(q: number, room: RoomType, heating: Heating, slot: Slot) {
+  const pool = fittedIn(slot);
   // Primary family follows heating method + room (see lib/sizing primaryCategory):
   // central → column, independent → panel, bathroom → towel.
   const primaryCat = primaryCategory(heating, room);
   const sectioned = primaryCat === "column" || primaryCat === "bimetal";
-  const panel = panelByPref(q, installH); // preferred panel (22K default) + 22K/21K/33K order
+  const panel = panelByPref(pool, q); // preferred panel (22K default) + 22K/21K/33K order
   const primary = sectioned
-    ? RANKED.filter((p) => p.category === primaryCat && fitsSlot(p, installH)).sort((a, b) => b.max - a.max)[0]
+    ? topSectioned(pool, primaryCat)
     : primaryCat === "panel"
       ? panel.primary
-      : bestFit(primaryCat, q, installH); // bathroom → towel
+      : bestFit(pool, primaryCat, q); // bathroom → towel
 
-  const alts: Ranked[] = [];
-  const columnAlt = RANKED.filter((p) => p.category === "column" && fitsSlot(p, installH)).sort((a, b) => b.max - a.max)[0];
-  const bimetalAlt = RANKED.filter((p) => p.category === "bimetal" && fitsSlot(p, installH)).sort((a, b) => b.max - a.max)[0];
-  const designer = bestFit("designer", q, installH); // 搭接焊 welded designer, whole unit
+  const alts: Fitted[] = [];
+  const columnAlt = topSectioned(pool, "column");
+  const bimetalAlt = topSectioned(pool, "bimetal");
+  const designer = bestFit(pool, "designer", q); // 搭接焊 welded designer, whole unit
   // Alternatives by context:
   // independent → the other panel types in owner priority (22K/21K/33K, primary
   //   filtered out below) then a welded designer option;
@@ -213,14 +251,21 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
     setResult({ volume: s.volume, roomLoad: s.qRoom, ratedNeed: s.qRatedNeed, supply: s.supply, deltaT: s.deltaT, factor: s.F });
   }
 
-  const rec = result !== null && heating !== "" ? recommend(result.ratedNeed, room, heating as Heating, parseFloat(installH) || 0) : null;
+  const rec =
+    result !== null && heating !== ""
+      ? recommend(result.ratedNeed, room, heating as Heating, { installH: parseFloat(installH) || 0, installW: parseFloat(installW) || 0 })
+      : null;
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
-  const displayName = (p: Ranked) => `${p.model} · ${cat[p.category]}`;
-  const outputText = (p: Ranked) =>
-    p.perSection && result
-      ? fmt(t.sectionsEst, { n: Math.max(1, Math.ceil(result.ratedNeed / p.max)) })
-      : `${p.min.toLocaleString()}–${p.max.toLocaleString()} ${t.watts}`;
+  const displayName = (p: Fitted) => `${p.model} · ${cat[p.category]}`;
+  // Section count uses the per-section output at the height that fits the slot
+  // (not the series' tallest-section maximum).
+  const outputText = (p: Fitted) =>
+    p.fit.perSection && result
+      ? p.fit.height !== undefined
+        ? fmt(t.sectionsEstAtHeight, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)), h: p.fit.height })
+        : fmt(t.sectionsEst, { n: Math.max(1, Math.ceil(result.ratedNeed / p.fit.max)) })
+      : `${p.fit.min.toLocaleString()}–${p.fit.max.toLocaleString()} ${t.watts}`;
 
   const roomLabel: Record<RoomType, string> = {
     living: t.roomTypeLiving,
@@ -381,11 +426,27 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                 </ul>
               </div>
 
+              {!rec.primary && (
+                <div className="p-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED]">
+                  <p className="font-bold text-[#1E293B] leading-snug">⚠️ {t.noFit}</p>
+                  <a
+                    href={`/${locale}/contact`}
+                    data-umami-event="contact_click"
+                    data-umami-event-src="calculator_nofit"
+                    className="inline-flex h-11 items-center mt-4 px-5 bg-[var(--jd-red)] text-white font-extrabold rounded hover:bg-orange-700 transition-colors"
+                  >
+                    {t.noFitCta} →
+                  </a>
+                </div>
+              )}
+
               {rec.primary && (
                 <>
                   <h3 className="text-xl font-bold mb-4">{t.primaryTitle}</h3>
-                  <a href={`/${locale}/products/${rec.primary.slug}`} className="block p-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED] hover:shadow-[0_0_24px_rgba(234,88,12,0.18)] transition-all">
-                    <div className="flex justify-between items-center gap-4">
+                  <a href={`/${locale}/products/${rec.primary.slug}`} className="block p-5 pr-12 lg:pr-5 mb-8 rounded-lg border-2 border-[var(--jd-orange)] bg-[#FFF7ED] hover:shadow-[0_0_24px_rgba(234,88,12,0.18)] transition-all">
+                    {/* Mobile: name and output stack, and pr-12 keeps text clear of the
+                        floating contact button (ContactWidget: 48px at right-4 bottom-4). */}
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4">
                       <span className="font-extrabold text-lg text-[#1E293B]">{displayName(rec.primary)}</span>
                       <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(rec.primary)}</span>
                     </div>
@@ -403,7 +464,7 @@ export default function CalculatorPage({ params }: { params: Promise<{ lang: str
                   <h3 className="text-xl font-bold mb-4">{t.otherTitle}</h3>
                   <div className="grid gap-3">
                     {rec.alts.map((p) => (
-                      <a key={p.slug} href={`/${locale}/products/${p.slug}`} className="flex justify-between items-center gap-4 p-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
+                      <a key={p.slug} href={`/${locale}/products/${p.slug}`} className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:items-center sm:gap-4 p-4 pr-12 lg:pr-4 border border-gray-200 rounded hover:border-[var(--jd-orange)] transition-colors">
                         <span className="font-semibold">{displayName(p)}</span>
                         <span className="text-[var(--jd-red)] font-bold whitespace-nowrap">{outputText(p)}</span>
                       </a>

@@ -93,7 +93,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     sizes: {
       h2: "Which JD-22K sizes are available?",
       paragraphs: [
-        "Standard heights are 300, 400, 500, 600, 700 and 900 mm; standard lengths run from 400 to 2400 mm (from 300 mm at 500 and 600 mm height), all with a 100 mm depth. The table below lists heat output, weight and water content for every standard size. Other lengths and heights can be made to order.",
+        "Standard heights are 300, 400, 500, 600, 700 and 900 mm; standard lengths run from 400 to 2400 mm (from 300 mm at 500 and 600 mm height), all with a 100 mm depth. The table below lists heat output for every standard size, plus weight and water content for the 300–700 mm heights (900 mm figures are still being confirmed). Other lengths and heights can be made to order.",
       ],
     },
     certification: {
@@ -196,7 +196,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     sizes: {
       h2: "Какие размеры JD-22K есть в линейке?",
       paragraphs: [
-        "Стандартные высоты — 300, 400, 500, 600, 700 и 900 мм; длины — от 400 до 2400 мм (при высоте 500 и 600 мм — от 300 мм), глубина у всех размеров 100 мм. В таблице ниже — теплоотдача, вес и объём воды по каждому типоразмеру. Другие длины и высоты изготавливаем под заказ.",
+        "Стандартные высоты — 300, 400, 500, 600, 700 и 900 мм; длины — от 400 до 2400 мм (при высоте 500 и 600 мм — от 300 мм), глубина у всех размеров 100 мм. В таблице ниже — теплоотдача по каждому типоразмеру, а также вес и объём воды для высот 300–700 мм (данные для 900 мм уточняются). Другие длины и высоты изготавливаем под заказ.",
       ],
     },
     certification: {

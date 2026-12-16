@@ -97,6 +97,7 @@
     "marketLine2": "Fabricación responsable: plantilla con un 40% de mujeres.",
     "sizeThisProduct": "Dimensionar este radiador para mi habitación",
     "recSize": "Recomendado: {h} × {l} mm (profundidad {d} mm), potencia {q} W, aprox. {w} kg",
+    "recSizeNoWeight": "Recomendado: {h} × {l} mm (profundidad {d} mm), potencia {q} W",
     "recGroups": "Una sola unidad no basta — se sugieren {n} unidades en paralelo",
     "recSections": "Unos {n} elementos/columnas (estimado hasta {per} W cada uno; varía según la altura)",
     "recUnits": "Una unidad cubre {min}–{max} W; necesitas {need} W → se sugieren {n} unidad(es)",
@@ -106,9 +107,10 @@
     "recUnitsByHeight": "Se sugieren {n} unidades a {h} mm (~{q} W cada una, ~{total} W en total)",
     "recDesigner": "Recomendado: {cfg}, {h} × {w} mm ({pipes} tubos), ≈{q} W por unidad",
     "recDesignerUnits": "Sugerimos {n}× {cfg} {h} × {w} mm ({pipes} tubos) (≈{q} W c/u, ≈{total} W total)",
+    "recTowel": "Recomendado: {h} × {w} mm (fondo {d} mm, {bars} travesaños), ≈{q} W por unidad",
+    "recTowelUnits": "Sugerimos {n}× {h} × {w} mm ({bars} travesaños) (≈{q} W c/u, ≈{total} W total)",
     "designerSD": "Una fila (SD)",
-    "designerDD": "Doble fila (DD)",
-    "recNoFit": "Su espacio de instalación es pequeño: todos los tamaños lo superan. Se muestra la unidad más pequeña; considere un hueco más alto u otro modelo."
+    "designerDD": "Doble fila (DD)"
   },
   "tech": {
     "kicker": "Tecnología",
@@ -285,6 +287,7 @@
     "primaryReason": "Cubre los {watts} W que necesitas.",
     "otherTitle": "Otras opciones adecuadas",
     "sectionsEst": "≈ {n} secciones+",
+    "sectionsEstAtHeight": "≈ {n} secciones+ · {h} mm",
     "viewProduct": "Ver producto",
     "homeCta": "¿No sabes qué tamaño elegir? Encuéntralo en 30 segundos",
     "kicker": "Cálculo de potencia",
@@ -343,7 +346,9 @@
     "heatingSelectHint": "Elija su método de calefacción (obligatorio): recomendamos un tipo de radiador distinto para cada uno.",
     "whyCentral": "Por qué este tipo: la calefacción central funciona a alta presión; los radiadores de columna de acero o de diseño soldado soportan la presión, resisten la corrosión y duran más.",
     "whyIndependent": "Por qué este tipo: la calefacción independiente se adapta a los radiadores de panel de acero: mejor emisión de calor, calentamiento rápido y gran relación calidad-precio.",
-    "whyBathroom": "Por qué este tipo: los baños usan radiadores toalleros: calientan la sala y secan toallas, resistentes a la humedad e ideales para zonas húmedas."
+    "whyBathroom": "Por qué este tipo: los baños usan radiadores toalleros: calientan la sala y secan toallas, resistentes a la humedad e ideales para zonas húmedas.",
+    "noFit": "No hay un tamaño adecuado para este espacio de instalación. Contacte con nuestro equipo de ventas: podemos estudiar medidas a medida.",
+    "noFitCta": "Contactar con ventas"
   },
   "contact": {
     "phoneLabel": "Teléfono:",
