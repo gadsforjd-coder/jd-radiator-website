@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { getDictionary } from "@/lib/dictionary";
+import { coverWidthFactor } from "@/lib/imageSizing";
+import { scaleSize } from "@/lib/imagePosition";
 import { products, categoryLabels, productImages, imageObjectPosition, getLocalizedSubtitle, localizeSpecValue } from "@/lib/products";
 import { getPostBySlug } from "@/lib/blog";
 import type { Locale } from "@/lib/i18n";
@@ -29,6 +31,20 @@ export async function generateMetadata({
     },
     openGraph: pageOpenGraph({ lang, title: meta.title, description: meta.description, url: `${BASE_URL}/${lang}/products` }),
   };
+}
+
+// List card = 3:4 object-cover frame. Card widths follow the grid: 2 cols
+// with px-6 + gap-4 below md, 3 cols (md), 4 cols with lg:px-14 (lg+). Wide
+// photos are cover-scaled to the card HEIGHT, so the rendered width is the
+// card width × coverWidthFactor — `sizes` must say so or the browser fetches
+// a candidate too narrow to fill the card (image review #25).
+function listCardSizes(src: string): string {
+  const f = coverWidthFactor(src, 3 / 4);
+  return [
+    `(max-width: 767px) ${scaleSize("calc(50vw - 32px)", f)}`,
+    `(max-width: 1023px) ${scaleSize("calc(33.3vw - 27px)", f)}`,
+    scaleSize("calc(25vw - 40px)", f),
+  ].join(", ");
 }
 
 export default async function ProductsPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -160,7 +176,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
                   <Link key={p.slug} href={`/${locale}/products/${p.slug}`} className="border border-gray-200 hover:border-[var(--jd-orange)] transition-colors group rounded-lg overflow-hidden">
                     <div className="relative aspect-[3/4] bg-gray-50">
                       {heroSrc ? (
-                        <Image src={heroSrc} alt={p.model} fill className="object-cover" style={{ objectPosition: imageObjectPosition[heroSrc] }} sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+                        <Image src={heroSrc} alt={p.model} fill className="object-cover" style={{ objectPosition: imageObjectPosition[heroSrc] }} sizes={listCardSizes(heroSrc)} />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <span className="text-2xl font-black text-gray-300">{p.model}</span>

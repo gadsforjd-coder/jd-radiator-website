@@ -71,7 +71,10 @@ const CE_CERTS = [
 ];
 
 const TRADEMARK_IMAGES = [
-  { src: "/assets/certs/trademark-jiuding.jpg", key: "tm1" as const },
+  // 8925×12690 / 4.09 MiB original scan: Vercel's optimizer passed it through
+  // untouched (4.09 MiB per thumbnail view), so the card shows an 800×1138
+  // web preview (~95 KB). The original stays published at its URL.
+  { src: "/assets/certs/trademark-jiuding-preview.jpg", key: "tm1" as const },
   { src: "/assets/certs/trademark-sunshine.jpg", key: "tm2" as const },
   { src: "/assets/certs/trademark-montreal.jpg", key: "tm3" as const },
 ];

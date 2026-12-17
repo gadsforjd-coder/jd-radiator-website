@@ -119,7 +119,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   // Original static hero (reproduces the pre-carousel hero exactly).
   slides.push({
-    image: "/assets/ai-images/hero-banner.png",
+    image: "/assets/ai-images/hero-banner.jpg",
     kicker: d.hero.kicker,
     title: d.hero.title,
     lead: d.hero.lead,
@@ -151,6 +151,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       advantages: panel.advantages,
       cta1: heroCta1,
       cta2: heroCta2,
+      // Panel radiator spans ~4–37% of the photo width. A centred crop left only
+      // a sliver on phones (image review #01) and touched its left end on
+      // 1440×900; 8% keeps the body centred in the ~30%-wide mobile window and
+      // clear of the left edge on desktop.
+      focal: "8% center",
     });
   }
 
@@ -218,10 +223,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { title: d.products.designer, desc: d.products.designerDesc, href: `/${locale}/products#designer`, img: "/assets/ai-images/cat-designer.png", num: "01" },
-            { title: d.products.steel, desc: d.products.steelDesc, href: `/${locale}/products#panel`, img: "/assets/ai-images/cat-panel.png", num: "02" },
+            { title: d.products.designer, desc: d.products.designerDesc, href: `/${locale}/products#designer`, img: "/assets/ai-images/cat-designer.jpg", num: "01" },
+            { title: d.products.steel, desc: d.products.steelDesc, href: `/${locale}/products#panel`, img: "/assets/ai-images/cat-panel.jpg", num: "02" },
             { title: d.products.towel, desc: d.products.towelDesc, href: `/${locale}/products#towel`, img: "/assets/products/jdwy-s/scene-1.jpg", num: "03" },
-            { title: d.products.oem, desc: d.products.oemDesc, href: `/${locale}/contact`, img: "/assets/ai-images/cat-column.png", num: "04" },
+            { title: d.products.oem, desc: d.products.oemDesc, href: `/${locale}/contact`, img: "/assets/ai-images/cat-column.jpg", num: "04" },
           ].map((p) => (
             <Link
               key={p.num}
@@ -320,10 +325,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         {/* Each manufacturing step shown with its own photo */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
           {[
-            { label: d.manufacturing.welding, img: "/assets/ai-images/hero-manufacturing.png" },
-            { label: d.manufacturing.surface, img: "/assets/ai-images/article-surface-treatment.png" },
-            { label: d.manufacturing.inspection, img: "/assets/ai-images/about-quality-testing.png" },
-            { label: d.manufacturing.packaging, img: "/assets/ai-images/about-factory-aerial.png" },
+            { label: d.manufacturing.welding, img: "/assets/ai-images/hero-manufacturing.jpg" },
+            { label: d.manufacturing.surface, img: "/assets/ai-images/article-surface-treatment.jpg" },
+            { label: d.manufacturing.inspection, img: "/assets/ai-images/about-quality-testing.jpg" },
+            { label: d.manufacturing.packaging, img: "/assets/ai-images/about-factory-aerial.jpg" },
           ].map((m, i) => (
             <div key={i} className="group relative aspect-[4/5] rounded-xl overflow-hidden border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.06)] hover:shadow-[0_12px_30px_rgba(234,88,12,0.16)] transition-all duration-300">
               <Image
@@ -463,7 +468,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-[#F97316] via-[var(--jd-orange)] to-[var(--jd-orange-dark)] p-12 lg:p-20">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/10 rounded-full blur-[120px]" />
           <div className="grid lg:grid-cols-[200px_1fr] gap-12 items-center relative z-10">
-            <img src="/assets/logo.png" alt="Jiuding" className="w-full max-w-[200px] brightness-0 invert" />
+            <img src="/assets/logo.png" alt="Jiuding" width={1000} height={1000} className="w-full h-auto max-w-[200px] brightness-0 invert" />
             <div>
               <p className="text-white/80 uppercase jd-kicker-gap jd-kicker">{d.contact.kicker}</p>
               <h2 className="text-white jd-section">{d.contact.title}</h2>

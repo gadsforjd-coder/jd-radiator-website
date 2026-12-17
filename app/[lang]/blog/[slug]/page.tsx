@@ -9,6 +9,8 @@ import { DEFAULT_OG_IMAGE, pageOpenGraph } from "@/lib/og";
 import { safeImageSrc, safeLinkHref } from "@/lib/safe-url";
 import { firstBodyImage, internalizeHref, parsePipeTable } from "@/lib/blog-render";
 import Link from "next/link";
+import Image from "next/image";
+import { imageDims } from "@/lib/imageDims";
 import { notFound, redirect } from "next/navigation";
 
 /**
@@ -182,6 +184,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
     url: `${BASE_URL}/${locale}/blog/${post.slug}`,
   };
 
+  // Only the post's first body image is preloaded (LCP); later ones lazy-load.
+  let seenImage = false;
+
   return (
     <div>
       <script
@@ -208,6 +213,32 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
               const imageSrc = image ? safeImageSrc(image[2]) : null;
               if (image && !imageSrc) return null;
               if (image && imageSrc) {
+                const wasSeen = seenImage;
+                seenImage = true;
+                // Local images with known dimensions go through next/image
+                // with their intrinsic width/height (no layout shift, WebP/AVIF).
+                // The post's first image is the LCP candidate → preloaded, not
+                // lazy; later ones stay lazy. Portrait images (h > 1.2 w) are capped
+                // at 360px wide so they don't take over a desktop screen — the
+                // full poster is still shown, never cropped (image review 23/24).
+                const dims = imageDims[imageSrc];
+                if (dims) {
+                  const tall = dims[1] > dims[0] * 1.2;
+                  const isFirst = !wasSeen;
+                  return (
+                    <figure key={i} className={`my-10 ${tall ? "max-w-[360px] mx-auto" : ""}`}>
+                      <Image
+                        src={imageSrc}
+                        alt={image[1]}
+                        width={dims[0]}
+                        height={dims[1]}
+                        sizes={tall ? "(max-width: 407px) calc(100vw - 48px), 360px" : "(max-width: 815px) calc(100vw - 48px), 768px"}
+                        {...(isFirst ? { preload: true } : { loading: "lazy" as const })}
+                        className="w-full h-auto rounded-2xl border border-gray-200"
+                      />
+                    </figure>
+                  );
+                }
                 return (
                   <figure key={i} className="my-10">
                     <img

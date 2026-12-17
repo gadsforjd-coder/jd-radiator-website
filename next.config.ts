@@ -66,6 +66,22 @@ const nextConfig: NextConfig = {
         destination: "https://jdradiator.com/:path*",
         permanent: true,
       },
+      // Former .png names of 8 JPEG files renamed to .jpg (image review 12-16):
+      // keep indexed / shared image URLs alive.
+      ...[
+        "about-factory-aerial",
+        "about-quality-testing",
+        "article-surface-treatment",
+        "cat-column",
+        "cat-designer",
+        "cat-panel",
+        "hero-banner",
+        "hero-manufacturing",
+      ].map((n) => ({
+        source: `/assets/ai-images/${n}.png`,
+        destination: `/assets/ai-images/${n}.jpg`,
+        permanent: true,
+      })),
       // Certificate / test-report PDFs are no longer published (owner 2026-12-16:
       // originals on request). Every former URL goes to the credentials page.
       ...[
