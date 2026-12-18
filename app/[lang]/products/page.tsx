@@ -65,6 +65,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   const buyerGuides = [
     "type-22-panel-radiators-china-wholesale-reliable-manufacturer",
     "tianjin-steel-panel-radiator-manufacturer-how-to-verify",
+    "steel-tubular-radiators-towel-rails-uzbekistan",
   ].flatMap((slug) => {
     const post = getPostBySlug(slug);
     const title = post?.content[locale]?.title;
