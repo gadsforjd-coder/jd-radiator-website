@@ -60,7 +60,13 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     ...((d.faq as Record<string, string>).q20
       ? [{ q: (d.faq as Record<string, string>).q20, a: (d.faq as Record<string, string>).a20 }]
       : []),
-  ];
+    // MOQ & mixed-container orders (owner-approved V3, 2026-12-18). "moq" is
+    // the anchor target for /<lang>/faq#moq links from product pages.
+    { q: d.faq.qMoq, a: d.faq.aMoq, id: "moq" },
+    { q: d.faq.qLcl, a: d.faq.aLcl },
+    { q: d.faq.qLoad, a: d.faq.aLoad },
+    { q: d.faq.qTerms, a: d.faq.aTerms },
+  ] as { q: string; a: string; id?: string }[];
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -94,7 +100,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
       <section className="jd-sec px-6 lg:px-14 bg-white">
         <div className="max-w-3xl mx-auto">
           {faqs.map((item, i) => (
-            <details key={i} className="group border-b border-gray-200">
+            <details key={i} id={item.id} className="group border-b border-gray-200 scroll-mt-24">
               <summary className="flex items-center justify-between cursor-pointer py-6 text-lg font-bold text-gray-900 hover:text-[var(--jd-red)] transition-colors list-none [&::-webkit-details-marker]:hidden">
                 <span>{item.q}</span>
                 <span className="ml-4 text-2xl text-gray-400 group-open:rotate-45 transition-transform select-none">+</span>

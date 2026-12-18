@@ -111,7 +111,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     moq: {
       h2: "What is the MOQ, and how is the JD-22K shipped?",
       paragraphs: [
-        "There is no single fixed minimum: for panel radiators the practical minimum is set by the container. A 40HQ suits a full-container order; a 20GP suits a smaller or trial order. The JD-22K can be loaded together with Type 11, 21 and 33 in one mixed container, in the heights and lengths your market uses.",
+        "Our MOQ starts from 50 units per order, counted across the whole order rather than per model. The JD-22K can be combined with Type 11, 21 and 33 in one order, in the heights and lengths your market uses; full-container and LCL orders are both welcome. See our [FAQ on MOQ and mixed containers](/en/faq#moq).",
         "Send us your model and size list with quantities and your destination port, and we will prepare a loading plan for a 40HQ or 20GP before you confirm the order. Samples can be ordered before a bulk order. More detail: [MOQ and mixed containers](/en/blog/minimum-order-quantity-steel-panel-radiators-mixed-container) and [how many panel radiators fit in a 40HQ](/en/blog/40hq-container-loading-steel-panel-radiators).",
       ],
     },
@@ -135,7 +135,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
       },
       {
         q: "What is the minimum order quantity for Type 22 radiators?",
-        a: "There is no fixed piece count: the minimum is set by the container. You can mix Type 11, 21, 22 and 33 and different sizes in one 40HQ or 20GP, and order samples first. Send your size list and destination port for a loading plan.",
+        a: "50 units per order, counted across the whole order rather than per model. You can mix Type 11, 21, 22 and 33 and different sizes in one order, full container or LCL. Send your size list and destination port for a loading plan.",
       },
       {
         q: "Which certificates does JIUDING hold for panel radiators?",
@@ -214,7 +214,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     moq: {
       h2: "Какой минимальный заказ и как отгружается JD-22K?",
       paragraphs: [
-        "Фиксированного минимума в штуках нет: для панельных радиаторов минимальную партию на практике определяет контейнер. 40HQ — под полную загрузку, 20GP — под небольшую или пробную партию. JD-22K можно отгружать в одном сборном контейнере вместе с типами 11, 21 и 33 — в тех высотах и длинах, которые востребованы на вашем рынке.",
+        "Минимальный заказ — от 50 штук, причём считается весь заказ целиком, а не каждая модель отдельно. JD-22K можно сочетать в одном заказе с типами 11, 21 и 33 — в тех высотах и длинах, которые востребованы на вашем рынке; принимаем как полный контейнер, так и сборный груз (LCL). См. также [FAQ о минимальном заказе и сборных контейнерах](/ru/faq#moq).",
         "Пришлите спецификацию (модели, размеры, количество) и порт назначения — до подтверждения заказа подготовим схему загрузки 40HQ или 20GP. Перед оптовой партией можно заказать образцы. Подробнее: [минимальный заказ и сборный контейнер](/ru/blog/minimum-order-quantity-steel-panel-radiators-mixed-container) и [сколько панельных радиаторов помещается в 40HQ](/ru/blog/40hq-container-loading-steel-panel-radiators).",
       ],
     },
@@ -238,7 +238,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
       },
       {
         q: "Какой минимальный заказ радиаторов тип 22?",
-        a: "Фиксированного минимума в штуках нет — партию определяет контейнер. В один 40HQ или 20GP можно собрать типы 11, 21, 22 и 33 разных размеров, а перед оптом — заказать образцы. Пришлите спецификацию и порт назначения, и мы рассчитаем загрузку.",
+        a: "От 50 штук на заказ — считается весь заказ целиком, а не каждая модель. В одном заказе можно сочетать типы 11, 21, 22 и 33 разных размеров, полным контейнером или сборным грузом (LCL). Пришлите спецификацию и порт назначения, и мы рассчитаем загрузку.",
       },
       {
         q: "Какие сертификаты есть у JIUDING на панельные радиаторы?",
