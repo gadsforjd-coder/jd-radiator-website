@@ -38,6 +38,11 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
     { q: d.faq.q5, a: d.faq.a5 },
     { q: d.faq.q6, a: d.faq.a6 },
     { q: d.faq.q7, a: d.faq.a7 },
+    // zh-only current certification list (GEO W51, 2026-12-18; other locales
+    // do not define qCerts/aCerts)
+    ...((d.faq as Record<string, string>).qCerts
+      ? [{ q: (d.faq as Record<string, string>).qCerts, a: (d.faq as Record<string, string>).aCerts }]
+      : []),
     { q: d.faq.q8, a: d.faq.a8 },
     { q: d.faq.qUkca, a: d.faq.aUkca },
     { q: d.faq.q9, a: d.faq.a9 },

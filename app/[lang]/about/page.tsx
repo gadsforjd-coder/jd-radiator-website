@@ -8,6 +8,7 @@ import { BASE_URL } from "@/lib/constants";
 import { VRTour } from "../VRTour";
 import { vrTourUrl } from "@/lib/vr";
 import { pageOpenGraph } from "@/lib/og";
+import Link from "next/link";
 
 export async function generateMetadata({
   params,
@@ -53,6 +54,20 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
     { h: d.about.brandStory.h2, p: d.about.brandStory.p2 },
     { h: d.about.brandStory.h3, p: d.about.brandStory.p3 },
   ];
+
+  // zh-only current certification list (GEO W51, 2026-12-18): an authoritative,
+  // citable cert summary for domestic AI answers. Wording follows the
+  // credentials page (CE/EN 442, ISO 9001/14001, UKCA scoped to BSRIA-tested
+  // multi-column models, GOST held — no certificate numbers). Other locales do
+  // not define these keys, so nothing renders for them.
+  const about = d.about as typeof d.about & {
+    certListKicker?: string;
+    certListTitle?: string;
+    certListIntro?: string;
+    certList?: { name: string; desc: string }[];
+    certListNote?: string;
+    certListLink?: string;
+  };
 
   return (
     <div>
@@ -122,6 +137,27 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
           </div>
         ))}
       </section>
+
+      {/* Current certification list (zh only) */}
+      {about.certList && about.certList.length > 0 && (
+        <section id="certifications" className="jd-sec px-6 lg:px-14 scroll-mt-24">
+          <p className="uppercase jd-kicker-gap jd-kicker jd-light">{about.certListKicker}</p>
+          <h2 className="jd-section">{about.certListTitle}</h2>
+          <p className="max-w-3xl jd-lead-gap jd-head jd-lead jd-light">{about.certListIntro}</p>
+          <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {about.certList.map((c) => (
+              <div key={c.name} className="bg-[#FFF7ED] border border-[#F1E7DC] p-7 rounded-lg">
+                <dt className="text-[var(--jd-red)] mb-3 jd-card">{c.name}</dt>
+                <dd className="text-gray-700 jd-body">{c.desc}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 max-w-3xl text-gray-500 jd-small">
+            {about.certListNote}{" "}
+            <Link href={`/${locale}/credentials`} className="text-[var(--jd-red)] font-semibold hover:underline">{about.certListLink} →</Link>
+          </p>
+        </section>
+      )}
 
       {/* VR Factory Tour */}
       <VRTour url={vrTourUrl(locale)} t={d.vr} />

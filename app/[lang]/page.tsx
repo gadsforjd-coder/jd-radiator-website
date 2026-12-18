@@ -15,6 +15,7 @@ import QuickInquiry from "./products/[slug]/QuickInquiry";
 import TrademarkTicker from "./TrademarkTicker";
 import { OemSteps, WhyChooseList } from "./ExpandList";
 import { pageOpenGraph } from "@/lib/og";
+import { getPostBySlug } from "@/lib/blog";
 
 // Small line icons paired with the homepage stat metrics.
 const ICON = "w-5 h-5";
@@ -158,6 +159,21 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       focal: "8% center",
     });
   }
+
+  // /ru wholesale-buyer guides (GEO W51, 2026-12-18): contextual links from the
+  // Russian homepage to the two Russian articles that answer RU buyer queries
+  // (Type 22 wholesale; how to verify a Tianjin factory). ru only — no other
+  // locale's homepage has a guides block. Anchor = the post's ru title.
+  const ruBuyerGuides =
+    locale === "ru"
+      ? [
+          "type-22-panel-radiators-china-wholesale-reliable-manufacturer",
+          "tianjin-steel-panel-radiator-manufacturer-how-to-verify",
+        ].flatMap((slug) => {
+          const title = getPostBySlug(slug)?.content.ru?.title;
+          return title ? [{ slug, title }] : [];
+        })
+      : [];
 
   return (
     <>
@@ -427,6 +443,23 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               { title: d.whyChoose.service, desc: d.whyChoose.serviceDesc },
             ]}
           />
+          {ruBuyerGuides.length > 0 && (
+            <div className="mt-12">
+              <p className="uppercase mb-4 jd-kicker jd-light">Оптовым покупателям</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {ruBuyerGuides.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/${locale}/blog/${g.slug}`}
+                    className="group flex items-center justify-between gap-4 rounded-lg border border-[var(--jd-orange)]/40 bg-[#FFF7ED] px-6 py-5 hover:border-[var(--jd-orange)] hover:shadow-[0_0_24px_rgba(234,88,12,0.15)] transition-all"
+                  >
+                    <span className="text-[#1E293B] jd-meta">{g.title}</span>
+                    <span className="text-[var(--jd-red)] font-black text-xl shrink-0 group-hover:translate-x-1 transition-transform">→</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

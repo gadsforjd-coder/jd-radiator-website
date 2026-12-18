@@ -58,6 +58,18 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   // feeding internal-link equity to the guide from a high-authority page.
   const coldBottomGuide = getPostBySlug("radiator-cold-at-bottom");
   const coldBottomTitle = coldBottomGuide?.content[locale]?.title ?? coldBottomGuide?.content.en?.title;
+  // Wholesale-buyer guides (GEO W51, 2026-12-18): the Type 22 wholesale article
+  // and the "verify a Tianjin factory" article answer the buyer questions paid
+  // and AI-referred visitors arrive with. Both exist in all 5 locales; anchor =
+  // the post's localized title. Rendered next to the cold-bottom guide link.
+  const buyerGuides = [
+    "type-22-panel-radiators-china-wholesale-reliable-manufacturer",
+    "tianjin-steel-panel-radiator-manufacturer-how-to-verify",
+  ].flatMap((slug) => {
+    const post = getPostBySlug(slug);
+    const title = post?.content[locale]?.title;
+    return title ? [{ slug, title }] : [];
+  });
 
   // Certification badge strip (运营 copy B1 — landing-copy-fixes_2026-11-06_V1).
   // The products listing is the primary paid-traffic landing page yet carried no
@@ -136,10 +148,23 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         />
       </div>
 
-      {coldBottomTitle && (
-        <Link href={`/${locale}/blog/radiator-cold-at-bottom`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline mb-10">
-          <span aria-hidden="true">📘</span>{coldBottomTitle} →
-        </Link>
+      {(coldBottomTitle || buyerGuides.length > 0) && (
+        <ul className="flex flex-col gap-2.5 mb-10">
+          {buyerGuides.map((g) => (
+            <li key={g.slug}>
+              <Link href={`/${locale}/blog/${g.slug}`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
+                <span aria-hidden="true">📘</span>{g.title} →
+              </Link>
+            </li>
+          ))}
+          {coldBottomTitle && (
+            <li>
+              <Link href={`/${locale}/blog/radiator-cold-at-bottom`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
+                <span aria-hidden="true">📘</span>{coldBottomTitle} →
+              </Link>
+            </li>
+          )}
+        </ul>
       )}
 
       {/* Native intro text (non-English locales): the listing was a bare model
