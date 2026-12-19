@@ -156,7 +156,15 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   <ul className="mt-3 lg:mt-7 flex flex-col items-end gap-1.5 lg:gap-2.5">
                     {slide.advantages.map((adv, idx) => (
                       <li key={idx} className="flex items-center justify-end gap-2 text-white/95 jd-small [text-shadow:0_1px_10px_rgba(67,20,7,0.55)]">
-                        <span>{adv}</span>
+                        {/* Keep each "·"-separated phrase intact so narrow (360px) screens wrap only at the separators. */}
+                        <span>
+                          {adv.split(" · ").map((part, j, arr) => (
+                            <span key={j}>
+                              <span className="whitespace-nowrap">{part}</span>
+                              {j < arr.length - 1 ? "\u00a0· " : null}
+                            </span>
+                          ))}
+                        </span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 lg:w-5 lg:h-5 shrink-0 text-orange-300" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
                       </li>
                     ))}

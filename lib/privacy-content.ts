@@ -126,7 +126,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
         "blocks": [
           {
             "type": "p",
-            "text": "This website, jdradiator.com, is operated by Tianjin Jiuding Yangguang HVAC Co., Ltd. (\"Jiuding\", \"we\" or \"us\"). Address: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. For privacy-related questions, please contact: kevin@jdradiator.com."
+            "text": "This website, jdradiator.com, is operated by Tianjin Jiuding Yangguang HVAC Co., Ltd. (\"JIUDING\", \"we\" or \"us\"). Address: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. For privacy-related questions, please contact: kevin@jdradiator.com."
           }
         ]
       },
@@ -166,7 +166,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
           {
             "type": "ul",
             "items": [
-              "Jiuding sales staff responsible for the relevant market",
+              "JIUDING sales staff responsible for the relevant market",
               "Third parties that provide services to us, only to the extent necessary to provide those services: website hosting (Vercel), form-to-email forwarding (FormSubmit), internal work notifications (Feishu (Lark)), and website analytics (Google Analytics / Google Tag Manager, Yandex Metrica, and our self-hosted Umami)",
               "Government or judicial authorities, where required by law"
             ]
@@ -238,7 +238,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Сайт jdradiator.com управляется компанией Tianjin Jiuding Yangguang HVAC Co., Ltd. (далее — «Jiuding», «мы»). Адрес: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. По вопросам конфиденциальности обращайтесь: kevin@jdradiator.com."
+            "text": "Сайт jdradiator.com управляется компанией Tianjin Jiuding Yangguang HVAC Co., Ltd. (далее — «JIUDING», «мы»). Адрес: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. По вопросам конфиденциальности обращайтесь: kevin@jdradiator.com."
           }
         ]
       },
@@ -278,7 +278,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
           {
             "type": "ul",
             "items": [
-              "Сотрудники отдела продаж Jiuding, отвечающие за соответствующий рынок",
+              "Сотрудники отдела продаж JIUDING, отвечающие за соответствующий рынок",
               "Третьи лица, оказывающие нам услуги, — только в объёме, необходимом для оказания этих услуг: хостинг сайта (Vercel), пересылка данных форм по электронной почте (FormSubmit), внутренние рабочие уведомления (Feishu (Lark)), статистика сайта (Google Analytics / Google Tag Manager, Yandex Metrica и наша собственная система Umami)",
               "Государственные или судебные органы — в случаях, предусмотренных законом"
             ]
@@ -350,7 +350,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Este sitio web, jdradiator.com, es operado por Tianjin Jiuding Yangguang HVAC Co., Ltd. (en adelante, «Jiuding» o «nosotros»). Dirección: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. Para consultas relacionadas con la privacidad, escríbanos a: kevin@jdradiator.com."
+            "text": "Este sitio web, jdradiator.com, es operado por Tianjin Jiuding Yangguang HVAC Co., Ltd. (en adelante, «JIUDING» o «nosotros»). Dirección: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. Para consultas relacionadas con la privacidad, escríbanos a: kevin@jdradiator.com."
           }
         ]
       },
@@ -390,7 +390,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
           {
             "type": "ul",
             "items": [
-              "El personal de ventas de Jiuding responsable del mercado correspondiente",
+              "El personal de ventas de JIUDING responsable del mercado correspondiente",
               "Terceros que nos prestan servicios, únicamente en la medida necesaria para prestarlos: alojamiento web (Vercel), reenvío de formularios por correo electrónico (FormSubmit), notificaciones internas de trabajo (Feishu (Lark)) y estadísticas del sitio web (Google Analytics / Google Tag Manager, Yandex Metrica y Umami, alojado por nosotros mismos)",
               "Autoridades gubernamentales o judiciales, cuando la ley lo exija"
             ]
@@ -462,7 +462,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
         "blocks": [
           {
             "type": "p",
-            "text": "jdradiator.com вэб сайтыг Tianjin Jiuding Yangguang HVAC Co., Ltd. (цаашид «Jiuding», «бид» гэх) ажиллуулдаг. Хаяг: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. Нууцлалтай холбоотой асуудлаар kevin@jdradiator.com хаягаар холбогдоно уу."
+            "text": "jdradiator.com вэб сайтыг Tianjin Jiuding Yangguang HVAC Co., Ltd. (цаашид «JIUDING», «бид» гэх) ажиллуулдаг. Хаяг: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. Нууцлалтай холбоотой асуудлаар kevin@jdradiator.com хаягаар холбогдоно уу."
           }
         ]
       },
@@ -502,7 +502,7 @@ export const PRIVACY: Record<Locale, PrivacyDoc> = {
           {
             "type": "ul",
             "items": [
-              "Тухайн зах зээлийг хариуцсан Jiuding-ийн борлуулалтын ажилтнууд",
+              "Тухайн зах зээлийг хариуцсан JIUDING-ийн борлуулалтын ажилтнууд",
               "Бидэнд үйлчилгээ үзүүлдэг гуравдагч этгээдүүд, зөвхөн тухайн үйлчилгээг үзүүлэхэд шаардлагатай хэмжээнд: вэб сайтын хостинг (Vercel), маягтын мэдээллийг имэйлээр дамжуулах (FormSubmit), дотоод ажлын мэдэгдэл (Feishu (Lark)), вэб сайтын статистик (Google Analytics / Google Tag Manager, Yandex Metrica, бидний өөрсдөө байршуулсан Umami)",
               "Хуульд заасан тохиолдолд төрийн болон шүүхийн байгууллага"
             ]

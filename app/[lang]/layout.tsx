@@ -39,7 +39,7 @@ const organizationJsonLd = (locale: Locale) => ({
   logo: `${BASE_URL}/assets/logo.png`,
   foundingDate: "2002",
   description:
-    "Jiuding Radiator (JIUDING) — Tianjin Jiuding Yangguang HVAC Co., Ltd. — is a family-run manufacturer of steel panel radiators, along with steel column and designer radiators, established in 2002 in Tianjin, China. Products serve residential and commercial heating markets across Europe, Russia, and Central Asia. Manufacturing is EN 442 compliant.",
+    "JIUDING Radiator (JIUDING) — Tianjin Jiuding Yangguang HVAC Co., Ltd. — is a family-run manufacturer of steel panel radiators, along with steel column and designer radiators, established in 2002 in Tianjin, China. Products serve residential and commercial heating markets across Europe, Russia, and Central Asia. Manufacturing is EN 442 compliant.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "No.9, Wuwei Road, Economic Development Zone",
@@ -162,9 +162,10 @@ export default async function LangLayout({
           />
         </noscript>
         {/* Header */}
-        <header className="h-[96px] fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-xl flex items-center justify-between px-6 lg:px-14 z-50 border-b border-[#F1E7DC] shadow-[0_1px_12px_rgba(30,41,59,0.05)]">
-          <Link href={`/${locale}`} className="flex items-center gap-3 shrink-0">
-            <Image src="/assets/logo-mark.png" alt="Jiuding" width={75} height={56} className="object-contain" />
+        <header className="h-[96px] fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-xl flex items-center justify-between gap-3 px-6 lg:px-14 z-50 border-b border-[#F1E7DC] shadow-[0_1px_12px_rgba(30,41,59,0.05)]">
+          <Link href={`/${locale}`} className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Narrower mark below sm so the wordmark keeps clear of the language switcher at 360px. */}
+            <Image src="/assets/logo-mark.png" alt="JIUDING" width={75} height={56} className="object-contain w-[52px] h-auto sm:w-[75px]" />
             <div>
               <b className="text-xl tracking-wider text-[#1E293B] whitespace-nowrap">JIUDING</b>
               <span className="block text-[var(--jd-orange)] text-[11px] tracking-[0.35em] mt-0.5 whitespace-nowrap">RADIATOR</span>

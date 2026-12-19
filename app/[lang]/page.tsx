@@ -36,7 +36,7 @@ const STAT_ICONS = {
 
 const metaByLocale: Record<string, { title: string; description: string }> = {
   en: {
-    title: "Jiuding Radiator | Steel Radiator Manufacturer & OEM Partner",
+    title: "JIUDING Radiator | Steel Radiator Manufacturer & OEM Partner",
     description:
       "EN 442 compliant steel radiator manufacturer since 2002. Designer, column, panel radiators and heated towel rails. OEM/ODM for Europe, Russia and Central Asia. Get a quote today.",
   },
@@ -48,17 +48,17 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
       "天津市九鼎阳光暖通有限公司(九鼎散热器)，2002年成立，专业制造钢制散热器：设计款、柱式、板式及毛巾架，产品符合 CE、EN 442，供货欧洲、俄罗斯、中亚，支持OEM/ODM，欢迎询价。",
   },
   ru: {
-    title: "Jiuding Radiator | Производитель стальных радиаторов и OEM-партнёр",
+    title: "JIUDING Radiator | Производитель стальных радиаторов и OEM-партнёр",
     description:
       "Производитель стальных радиаторов с 2002 года, соответствие EN 442. Дизайнерские, колончатые, панельные радиаторы и полотенцесушители. OEM/ODM для Европы, России и Центральной Азии.",
   },
   mn: {
-    title: "Jiuding Radiator | Ган радиатор үйлдвэрлэгч ба OEM түнш",
+    title: "JIUDING Radiator | Ган радиатор үйлдвэрлэгч ба OEM түнш",
     description:
       "2002 оноос хойш EN 442-д нийцсэн ган радиатор үйлдвэрлэгч. Дизайнер, баганат, хавтгай радиатор, алчуур хатаагч. Европ, Орос, Төв Азид OEM/ODM.",
   },
   es: {
-    title: "Jiuding Radiator | Fabricante de Radiadores de Acero y Socio OEM",
+    title: "JIUDING Radiator | Fabricante de Radiadores de Acero y Socio OEM",
     description:
       "Fabricante de radiadores de acero conforme con EN 442 desde 2002. Radiadores de diseño, columna, panel y toalleros calefactados. OEM/ODM para Europa, Rusia y Asia Central.",
   },
@@ -500,8 +500,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-[#F97316] via-[var(--jd-orange)] to-[var(--jd-orange-dark)] p-12 lg:p-20">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/10 rounded-full blur-[120px]" />
-          <div className="grid lg:grid-cols-[200px_1fr] gap-12 items-center relative z-10">
-            <img src="/assets/logo.png" alt="Jiuding" width={1000} height={1000} className="w-full h-auto max-w-[200px] brightness-0 invert" />
+          <div className="grid lg:grid-cols-[340px_1fr] gap-12 items-center relative z-10">
+            <img src="/assets/logo.png" alt="JIUDING" width={1000} height={1000} className="w-full h-auto max-w-[200px] lg:max-w-[340px] brightness-0 invert" />
             <div>
               <p className="text-white/80 uppercase jd-kicker-gap jd-kicker">{d.contact.kicker}</p>
               <h2 className="text-white jd-section">{d.contact.title}</h2>

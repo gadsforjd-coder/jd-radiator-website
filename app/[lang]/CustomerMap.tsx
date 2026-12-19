@@ -381,7 +381,7 @@ function FactoryCard({ lang, zoom, below }: { lang: string; zoom: number; below:
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/logo.png"
-            alt="Jiuding"
+            alt="JIUDING"
             width={40}
             height={40}
             className="w-10 h-10 object-contain rounded-md bg-white/95 p-1 shrink-0"

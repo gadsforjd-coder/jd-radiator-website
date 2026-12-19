@@ -66,7 +66,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
           />
 
           <div className="relative z-10">
-            <h3 className="mb-6 jd-card">Jiuding Radiator</h3>
+            <h3 className="mb-6 jd-card">JIUDING Radiator</h3>
 
             {/* Sales team — single source of truth, shared with the floating
                 ContactWidget (SALES + WeChatRow). Per-visitor rotation: only the
@@ -92,10 +92,10 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             </p>
             <p><strong className="text-white">{d.contact.addressLabel}</strong> {d.contactWidget.address}{locale === "zh" || locale === "en" ? null : <span className="opacity-80"> (No. 9 Wuwei Road, Economic Development Zone, Ninghe District, Tianjin, China)</span>}</p>
             <p><strong className="text-white">LinkedIn:</strong>{" "}
-              <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">Jiuding Radiator</a>
+              <a href="https://www.linkedin.com/company/tianjin-jiuding-sunshine-radiator-co-ltd/posts/?feedView=all" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">JIUDING Radiator</a>
             </p>
             <p><strong className="text-white">Facebook:</strong>{" "}
-              <a href="https://www.facebook.com/profile.php?id=61551859532584" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">Jiuding Radiator</a>
+              <a href="https://www.facebook.com/profile.php?id=61551859532584" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">JIUDING Radiator</a>
             </p>
             <p><strong className="text-white">Instagram:</strong>{" "}
               <a href="https://www.instagram.com/jiudingradiator/" target="_blank" rel="noopener" className="text-white font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity">@jiudingradiator</a>

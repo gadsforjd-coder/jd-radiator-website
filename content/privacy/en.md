@@ -3,7 +3,7 @@
 Last updated: 16 December 2026
 
 ## 1. Who We Are
-This website, jdradiator.com, is operated by Tianjin Jiuding Yangguang HVAC Co., Ltd. ("Jiuding", "we" or "us"). Address: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. For privacy-related questions, please contact: kevin@jdradiator.com.
+This website, jdradiator.com, is operated by Tianjin Jiuding Yangguang HVAC Co., Ltd. ("JIUDING", "we" or "us"). Address: No. 9 Wuwei Road, Ninghe Economic Development Zone, Tianjin, China. For privacy-related questions, please contact: kevin@jdradiator.com.
 
 ## 2. What Information We Collect
 1. Information you provide to us: the name, company, email address, phone number (including country code), country/region, postal code and message you enter in our inquiry form, quick inquiry form or partnership application form, as well as any attachments you upload.
@@ -18,7 +18,7 @@ This website, jdradiator.com, is operated by Tianjin Jiuding Yangguang HVAC Co.,
 We do not sell your personal information, and we do not use your contact details for purposes unrelated to our business.
 
 ## 4. Who Has Access to This Information
-- Jiuding sales staff responsible for the relevant market
+- JIUDING sales staff responsible for the relevant market
 - Third parties that provide services to us, only to the extent necessary to provide those services: website hosting (Vercel), form-to-email forwarding (FormSubmit), internal work notifications (Feishu (Lark)), and website analytics (Google Analytics / Google Tag Manager, Yandex Metrica, and our self-hosted Umami)
 - Government or judicial authorities, where required by law
 

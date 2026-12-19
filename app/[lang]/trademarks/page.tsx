@@ -125,11 +125,11 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     fullListLink: "Trademarks and patents on our Certifications page →",
     jiudingTitle: "About JIUDING",
     jiudingBody: [
-      "JIUDING is the Latin-script form of our Chinese brand name 九鼎 (Jiuding). It is the name you will see on export products, in photo watermarks and across our overseas marketing.",
+      "JIUDING is the Latin-script form of our Chinese brand name 九鼎 (JIUDING). It is the name you will see on export products, in photo watermarks and across our overseas marketing.",
       "We use JIUDING as the Latin-script mark of 九鼎. The name alone cannot tell you whether a product is genuine.",
     ],
     genuineTitle: "How to Identify Genuine Products",
-    genuineIntro: "To confirm a Jiuding product is genuine, check these three points:",
+    genuineIntro: "To confirm a JIUDING product is genuine, check these three points:",
     genuinePoints: [
       {
         h: "Factory name and address",
@@ -163,12 +163,12 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     fullListLink: "Товарные знаки и патенты на странице сертификатов →",
     jiudingTitle: "О названии JIUDING",
     jiudingBody: [
-      "JIUDING — это написание латиницей нашего китайского бренда 九鼎 (Jiuding). Именно это название используется на экспортной продукции, в водяных знаках на фотографиях и в зарубежных рекламных материалах.",
+      "JIUDING — это написание латиницей нашего китайского бренда 九鼎 (JIUDING). Именно это название используется на экспортной продукции, в водяных знаках на фотографиях и в зарубежных рекламных материалах.",
       "Мы используем JIUDING как обозначение бренда 九鼎 латиницей. Одна лишь надпись не позволяет определить подлинность продукции.",
     ],
     genuineTitle: "Как отличить оригинальную продукцию",
     genuineIntro:
-      "Чтобы убедиться, что перед вами оригинальная продукция Jiuding, проверьте три пункта:",
+      "Чтобы убедиться, что перед вами оригинальная продукция JIUDING, проверьте три пункта:",
     genuinePoints: [
       {
         h: "Название и адрес завода",
@@ -202,11 +202,11 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     fullListLink: "Гэрчилгээний хуудас: барааны тэмдэг ба патентын жагсаалт →",
     jiudingTitle: "JIUDING гэж юу вэ",
     jiudingBody: [
-      "JIUDING бол манай хятад брэнд 九鼎 (Jiuding)-ийн латин үсгийн бичлэг юм. Экспортын бүтээгдэхүүн, зургийн усан тэмдэг болон гадаад сурталчилгаанд энэ нэрийг ашигладаг.",
+      "JIUDING бол манай хятад брэнд 九鼎 (JIUDING)-ийн латин үсгийн бичлэг юм. Экспортын бүтээгдэхүүн, зургийн усан тэмдэг болон гадаад сурталчилгаанд энэ нэрийг ашигладаг.",
       "Бид JIUDING-ийг 九鼎 брэндийн латин үсгийн тэмдэглэгээ болгон ашигладаг. Зөвхөн энэ бичгээр бүтээгдэхүүн жинхэнэ эсэхийг тодорхойлох боломжгүй.",
     ],
     genuineTitle: "Жинхэнэ бүтээгдэхүүнийг таних",
-    genuineIntro: "Жинхэнэ Jiuding бүтээгдэхүүнийг таних гурван зүйлийг шалгаарай:",
+    genuineIntro: "Жинхэнэ JIUDING бүтээгдэхүүнийг таних гурван зүйлийг шалгаарай:",
     genuinePoints: [
       {
         h: "Үйлдвэрийн нэр, хаяг",
@@ -240,12 +240,12 @@ const CONTENT: Record<Locale, TrademarkContent> = {
     fullListLink: "Marcas y patentes en nuestra página de certificaciones →",
     jiudingTitle: "Sobre JIUDING",
     jiudingBody: [
-      "JIUDING es la escritura en alfabeto latino de nuestra marca china 九鼎 (Jiuding). Es el nombre que verá en los productos de exportación, en las marcas de agua de las fotografías y en nuestra comunicación internacional.",
+      "JIUDING es la escritura en alfabeto latino de nuestra marca china 九鼎 (JIUDING). Es el nombre que verá en los productos de exportación, en las marcas de agua de las fotografías y en nuestra comunicación internacional.",
       "Utilizamos JIUDING como identificador en alfabeto latino de 九鼎. El nombre por sí solo no permite determinar si un producto es original.",
     ],
     genuineTitle: "Cómo identificar un producto original",
     genuineIntro:
-      "Para comprobar que un producto Jiuding es original, verifique estos tres puntos:",
+      "Para comprobar que un producto JIUDING es original, verifique estos tres puntos:",
     genuinePoints: [
       {
         h: "Nombre y dirección de la fábrica",

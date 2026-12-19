@@ -13,7 +13,7 @@ export async function generateMetadata({
   return {
     title: "Downloads — Product Catalogs & Technical Specifications",
     description:
-      "Download Jiuding Radiator product catalogs, technical datasheets, installation guides, and CE/EN442 certification documents.",
+      "Download JIUDING Radiator product catalogs, technical datasheets, installation guides, and CE/EN442 certification documents.",
     alternates: {
       canonical: `${BASE_URL}/${lang}/downloads`,
       languages: languageAlternates("/downloads"),

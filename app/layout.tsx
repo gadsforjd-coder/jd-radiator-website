@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Jiuding Radiator — family-run manufacturer of steel panel radiators, designer radiators, column radiators and heated towel rails since 2002. EN 442 compliant OEM/ODM partner for Europe, Russia and Central Asia.",
+    "JIUDING Radiator — family-run manufacturer of steel panel radiators, designer radiators, column radiators and heated towel rails since 2002. EN 442 compliant OEM/ODM partner for Europe, Russia and Central Asia.",
   keywords: [
     "radiator manufacturer",
     "steel panel radiator",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     "OEM radiator",
     "CE EN442 radiator",
     "China radiator factory",
-    "Jiuding Radiator",
+    "JIUDING Radiator",
   ],
   authors: [{ name: "Tianjin Jiuding Yangguang HVAC Co., Ltd." }],
   openGraph: {

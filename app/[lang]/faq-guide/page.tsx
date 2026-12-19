@@ -25,7 +25,7 @@ import { pageOpenGraph } from "@/lib/og";
 
 const PAGE_TITLE = "Steel Panel Radiator Buying & Installation Guide (FAQ)";
 const PAGE_DESC =
-  "A practical FAQ on steel panel radiators: how to choose one, Type 11/21/22/33 differences, sizing and heat output, installation basics, what EN 442 means, and maintenance. From Jiuding Radiator, a family-run manufacturer since 2002.";
+  "A practical FAQ on steel panel radiators: how to choose one, Type 11/21/22/33 differences, sizing and heat output, installation basics, what EN 442 means, and maintenance. From JIUDING Radiator, a family-run manufacturer since 2002.";
 
 // Localized <title>/<meta description> (珊 approved 12-09; copy V1 2026-12-08).
 const LOCALIZED_META: Record<string, { title: string; desc: string }> = {
@@ -35,15 +35,15 @@ const LOCALIZED_META: Record<string, { title: string; desc: string }> = {
   },
   ru: {
     title: "Стальные панельные радиаторы: как выбрать и установить (FAQ)",
-    desc: "Практические ответы о стальных панельных радиаторах: как выбрать, чем отличаются типы 11/21/22/33, подбор по размеру и теплоотдаче, основы монтажа, что означает стандарт EN 442, уход. Jiuding Radiator — семейное производство с 2002 года.",
+    desc: "Практические ответы о стальных панельных радиаторах: как выбрать, чем отличаются типы 11/21/22/33, подбор по размеру и теплоотдаче, основы монтажа, что означает стандарт EN 442, уход. JIUDING Radiator — семейное производство с 2002 года.",
   },
   mn: {
     title: "Ган хавтгай радиатор сонгох, суурилуулах гарын авлага (FAQ)",
-    desc: "Ган хавтгай радиаторын талаарх практик асуулт хариулт: хэрхэн сонгох, 11/21/22/33 төрлийн ялгаа, хэмжээ ба дулааны гарцыг тооцох, суурилуулалтын үндэс, EN 442 стандарт гэж юу вэ, арчилгаа. Jiuding Radiator — 2002 оноос хойш үйл ажиллагаа явуулж буй гэр бүлийн үйлдвэр.",
+    desc: "Ган хавтгай радиаторын талаарх практик асуулт хариулт: хэрхэн сонгох, 11/21/22/33 төрлийн ялгаа, хэмжээ ба дулааны гарцыг тооцох, суурилуулалтын үндэс, EN 442 стандарт гэж юу вэ, арчилгаа. JIUDING Radiator — 2002 оноос хойш үйл ажиллагаа явуулж буй гэр бүлийн үйлдвэр.",
   },
   es: {
     title: "Radiadores de panel de acero: guía de compra e instalación (FAQ)",
-    desc: "Preguntas frecuentes prácticas sobre radiadores de panel de acero: cómo elegir, diferencias entre los tipos 11/21/22/33, dimensionado y potencia térmica, nociones de instalación, qué significa la norma EN 442 y mantenimiento. Jiuding Radiator, fabricante familiar desde 2002.",
+    desc: "Preguntas frecuentes prácticas sobre radiadores de panel de acero: cómo elegir, diferencias entre los tipos 11/21/22/33, dimensionado y potencia térmica, nociones de instalación, qué significa la norma EN 442 y mantenimiento. JIUDING Radiator, fabricante familiar desde 2002.",
   },
 };
 
