@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
-import { BASE_URL } from "@/lib/constants";
+import { AQUAFLAME_EXPIRY_MS, BASE_URL } from "@/lib/constants";
 import Link from "next/link";
 import Image from "next/image";
 import TechBreakdown from "./TechBreakdown";
@@ -198,6 +198,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           {locale === "zh" && (
             <p className="border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl px-5 lg:px-9 py-3 text-[#64748B] jd-small">
               九鼎散热器由天津市九鼎阳光暖通有限公司生产，2002年成立，专业制造钢制散热器，供应欧洲、俄罗斯及中亚市场，支持OEM/ODM。
+              {/* Aquaflame 2027 note (owner 珊 2026-12-20); drops after the show with the /ru bar. */}
+              {Date.now() < AQUAFLAME_EXPIRY_MS &&
+                "2027年2月1–4日参展俄罗斯莫斯科 Aquaflame 2027 暖通展（克洛库斯展览中心 14 号馆 B8155 展位），欢迎预约洽谈。"}
             </p>
           )}
           <div data-fab-avoid className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
