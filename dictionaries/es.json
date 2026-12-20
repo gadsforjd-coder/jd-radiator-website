@@ -44,6 +44,18 @@
       ],
       "cta1": "Ver Productos",
       "cta2": "Contacto"
+    },
+    "aquaflame": {
+      "kicker": "Aquaflame 2027 · 1–4 de febrero",
+      "title": "Visítenos en el stand B8155",
+      "lead": "Crocus Expo, Krasnogorsk (región de Moscú) · Pabellón 14",
+      "advantages": [
+        "Radiadores tubulares de columna de acero",
+        "Radiadores de panel (tipos 11·21·22·33)",
+        "Radiadores de diseño y toalleros"
+      ],
+      "cta1": "Concertar una reunión",
+      "cta2": "Ver productos"
     }
   },
   "stats": {
@@ -123,6 +135,7 @@
     "feature1Desc": "Cada unidad se prueba a 13 bar (1,3× la presión de trabajo de 10 bar), 30 minutos sin fugas — seguridad de presión verificada.",
     "feature2": "Aletas en U invertida y elevadas",
     "feature2Desc": "Aletas de convección en U invertida con diseño elevado amplían la superficie de calor y mejoran la convección — calienta antes, mayor rendimiento.",
+    "feature2Note": "Patente propia",
     "feature3": "Rejilla superior en forma de gota",
     "feature3Desc": "Una rejilla superior en forma de gota permite un flujo de aire suave, un aspecto limpio y menos acumulación de polvo.",
     "feature4": "Decapado y fosfatado o e-coat",

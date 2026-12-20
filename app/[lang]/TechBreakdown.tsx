@@ -7,6 +7,8 @@ interface Feature {
   title: string;
   desc: string;
   num: string;
+  // Optional small muted footnote under the desc (e.g. "Proprietary patent").
+  note?: string;
 }
 
 interface StatItem {
@@ -105,6 +107,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                     }`}>{f.num}</span>
                     <h3 className="text-[#1E293B] mb-1.5 jd-card">{f.title}</h3>
                     <p className="text-[#64748B] jd-body">{f.desc}</p>
+                    {f.note && <p className="mt-2 text-xs font-medium tracking-wide text-[#94A3B8]">{f.note}</p>}
                   </div>
                 </div>
                 {/* Active indicator line */}
@@ -172,6 +175,7 @@ export default function TechBreakdown({ kicker, title, subtitle, features, stats
                     }`}>{f.num}</span>
                     <h3 className="text-[#1E293B] mb-1.5 jd-card">{f.title}</h3>
                     <p className="text-[#64748B] jd-body">{f.desc}</p>
+                    {f.note && <p className="mt-2 text-xs font-medium tracking-wide text-[#94A3B8]">{f.note}</p>}
                   </div>
                 </div>
                 {/* Active indicator line */}

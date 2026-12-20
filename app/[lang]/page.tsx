@@ -160,6 +160,36 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     });
   }
 
+  // Aquaflame 2027 (Moscow, Crocus Expo, 1–4 Feb 2027) booth announcement —
+  // all locales (owner 珊 2026-12-20). Code-rendered text only; NO contact
+  // person/phone/email/WhatsApp on this slide (sales staff are at the booth).
+  // Dropped automatically once a build/render happens after AQUAFLAME_EXPIRY_MS.
+  const aquaflame = d.heroSlides?.aquaflame;
+  if (aquaflame && Date.now() < AQUAFLAME_EXPIRY_MS) {
+    slides.push({
+      image: "/assets/ai-images/hero-aquaflame-2027.webp",
+      kicker: aquaflame.kicker,
+      title: aquaflame.title,
+      lead: aquaflame.lead,
+      advantages: aquaflame.advantages,
+      cta1: {
+        label: aquaflame.cta1,
+        href: `/${locale}/contact`,
+        event: "hero_expo_click",
+        eventSrc: "home_hero_aquaflame",
+      },
+      cta2: {
+        label: aquaflame.cta2,
+        href: `/${locale}/products`,
+        event: "hero_expo_products_click",
+        eventSrc: "home_hero_aquaflame",
+      },
+      // Product render spans ~5–35% of the photo width; keep it in frame on
+      // narrow viewports.
+      focal: "6% center",
+    });
+  }
+
   // /ru wholesale-buyer guides (GEO W51, 2026-12-18): contextual links from the
   // Russian homepage to the two Russian articles that answer RU buyer queries
   // (Type 22 wholesale; how to verify a Tianjin factory). ru only — no other
@@ -178,8 +208,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   return (
     <>
       {/* 商标与品牌公告滚动条 — homepage only, all locales, links to the
-          locale's /trademarks page (owner 珊 2026-12-02). */}
-      <TrademarkTicker locale={locale} text={d.announcement.trademarks} />
+          locale's /trademarks page (owner 珊 2026-12-02). Not on zh: the
+          site-wide 谨防仿冒 BrandProtectionBar already covers it, and two
+          stacked tickers looked duplicated (珊 2026-12-20). */}
+      {locale !== "zh" && (
+        <TrademarkTicker locale={locale} text={d.announcement.trademarks} />
+      )}
       {/* Hero — rotating full-bleed carousel with warm scrim behind the text only */}
       {/* Full-bleed hero. NOTE: do NOT reintroduce `aspect-[..] max-h-screen`
           together — on wide/short viewports the aspect-ratio + capped height
@@ -198,9 +232,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           {locale === "zh" && (
             <p className="border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl px-5 lg:px-9 py-3 text-[#64748B] jd-small">
               九鼎散热器由天津市九鼎阳光暖通有限公司生产，2002年成立，专业制造钢制散热器，供应欧洲、俄罗斯及中亚市场，支持OEM/ODM。
-              {/* Aquaflame 2027 note (owner 珊 2026-12-20); drops after the show with the /ru bar. */}
-              {Date.now() < AQUAFLAME_EXPIRY_MS &&
-                "2027年2月1–4日参展俄罗斯莫斯科 Aquaflame 2027 暖通展（克洛库斯展览中心 14 号馆 B8155 展位），欢迎预约洽谈。"}
             </p>
           )}
           <div data-fab-avoid className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#F1E7DC] bg-white/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
@@ -292,7 +323,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         cutawayCaption={d.tech.cutawayCaption}
         features={[
           { title: d.tech.feature1, desc: d.tech.feature1Desc, num: "01" },
-          { title: d.tech.feature2, desc: d.tech.feature2Desc, num: "02" },
+          { title: d.tech.feature2, desc: d.tech.feature2Desc, note: d.tech.feature2Note, num: "02" },
           { title: d.tech.feature3, desc: d.tech.feature3Desc, num: "03" },
           { title: d.tech.feature4, desc: d.tech.feature4Desc, num: "04" },
         ]}
