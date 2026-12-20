@@ -12,7 +12,6 @@ import { VRTour } from "./VRTour";
 import { vrTourUrl } from "@/lib/vr";
 import CustomerMap from "./CustomerMap";
 import QuickInquiry from "./products/[slug]/QuickInquiry";
-import TrademarkTicker from "./TrademarkTicker";
 import { OemSteps, WhyChooseList } from "./ExpandList";
 import { pageOpenGraph } from "@/lib/og";
 import { getPostBySlug } from "@/lib/blog";
@@ -207,13 +206,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      {/* 商标与品牌公告滚动条 — homepage only, all locales, links to the
-          locale's /trademarks page (owner 珊 2026-12-02). Not on zh: the
-          site-wide 谨防仿冒 BrandProtectionBar already covers it, and two
-          stacked tickers looked duplicated (珊 2026-12-20). */}
-      {locale !== "zh" && (
-        <TrademarkTicker locale={locale} text={d.announcement.trademarks} />
-      )}
       {/* Hero — rotating full-bleed carousel with warm scrim behind the text only */}
       {/* Full-bleed hero. NOTE: do NOT reintroduce `aspect-[..] max-h-screen`
           together — on wide/short viewports the aspect-ratio + capped height

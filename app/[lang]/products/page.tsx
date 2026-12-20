@@ -12,7 +12,7 @@ import Link from "next/link";
 import Image from "next/image";
 import QuickInquiry from "./[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
-import { listingIntro, categoryLead, modelsCount } from "@/lib/productsListingCopy";
+import { listingIntro, categoryLead, categoryCardDesc, modelsCount } from "@/lib/productsListingCopy";
 import { pageOpenGraph } from "@/lib/og";
 
 export async function generateMetadata({
@@ -46,6 +46,17 @@ function listCardSizes(src: string): string {
     scaleSize("calc(25vw - 40px)", f),
   ].join(", ");
 }
+
+// Category-card images (top of the listing). Bimetal uses a real JD80/80
+// product photo — the old AI category image showed a cast-iron-style column,
+// not the copper-tube/aluminium-fin product.
+const categoryCardImages: Record<"designer" | "column" | "towel" | "bimetal" | "panel", string> = {
+  designer: "/assets/ai-images/cat-designer.jpg",
+  column: "/assets/ai-images/cat-column.jpg",
+  towel: "/assets/products/jdwy-s/scene-1.jpg",
+  bimetal: "/assets/products/jd80-80/hero.jpg",
+  panel: "/assets/ai-images/cat-panel.jpg",
+};
 
 export default async function ProductsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -129,50 +140,32 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
       </div>
       <div className="pt-8 pb-16 px-6 lg:px-14">
 
-      {/* First-screen quick inquiry — the products LISTING page is where paid
-          traffic actually lands (/ru/products accounts for ~100% of ad
-          sessions), yet the lead form previously lived only on detail pages, so
-          paid visitors never saw a form (inquiries stuck at 0). Generic model
-          (no single product here); location="list" splits attribution from the
-          detail-page form (Umami form_location=list + source=products_list_quick). */}
-      <div id="quick-inquiry" className="scroll-mt-24 max-w-3xl mx-auto mb-14">
-        <QuickInquiry
-          locale={locale}
-          model="products-listing"
-          t={d.contact.quickInquiry}
-          countryDict={{
-            countryLabel: d.contact.formCountry,
-            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
-            countryOther: d.calculator.countryOther,
-          }}
-          location="list"
-        />
+      {/* Category cards — first thing under the hero (owner 珊 2026-12-20).
+          Same visual language as the homepage product cards (orange ordinal,
+          rounded border, hover glow); each jumps to its section anchor below.
+          Image height steps down at 5 columns so the whole row (incl. the
+          one-line desc) fits under the hero on a 1440×900 first screen; on
+          mobile the 5th card spans both columns instead of leaving a hole. */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-14">
+        {categories.map((cat, i) => (
+          <Link
+            key={cat}
+            href={`#${cat}`}
+            className="group relative flex flex-col overflow-hidden rounded-lg bg-white border border-[#F1E7DC] shadow-[0_4px_16px_rgba(30,41,59,0.05)] product-card-hover transition-all duration-500 max-md:last:col-span-2"
+          >
+            <div className="relative h-[170px] md:h-[230px] lg:h-[180px] xl:h-[190px] overflow-hidden bg-gradient-to-b from-[#FFF7ED] to-white">
+              <Image src={categoryCardImages[cat]} alt={labels[cat]} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw" />
+              <span className="absolute top-3 left-4 text-[var(--jd-red)]/80 jd-ordinal">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <div className="p-4 lg:p-5 flex-1">
+              <p className="mb-1 text-[#1E293B] group-hover:text-[var(--jd-red)] transition-colors jd-card max-md:text-[16px]!">{labels[cat]}</p>
+              <p className="text-gray-400 mb-2 jd-small">{modelsCount(products.filter((p) => p.category === cat).length, locale)}</p>
+              <p className="text-[#64748B] jd-small">{(categoryCardDesc[locale] ?? categoryCardDesc.en)[cat]}</p>
+            </div>
+            <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--jd-red)] scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+          </Link>
+        ))}
       </div>
-
-      {(coldBottomTitle || buyerGuides.length > 0) && (
-        <ul className="flex flex-col gap-2.5 mb-10">
-          {buyerGuides.map((g) => (
-            <li key={g.slug}>
-              <Link href={`/${locale}/blog/${g.slug}`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
-                <span aria-hidden="true">📘</span>{g.title} →
-              </Link>
-            </li>
-          ))}
-          {coldBottomTitle && (
-            <li>
-              <Link href={`/${locale}/blog/radiator-cold-at-bottom`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
-                <span aria-hidden="true">📘</span>{coldBottomTitle} →
-              </Link>
-            </li>
-          )}
-        </ul>
-      )}
-
-      {/* Native intro text (non-English locales): the listing was a bare model
-          grid with no body copy — flagged by Yandex Webmaster as low-value. */}
-      {listingIntro[locale] && (
-        <p className="max-w-4xl text-gray-600 mb-10 jd-body">{listingIntro[locale]}</p>
-      )}
 
       {certStrip && (
         <div className="mb-14 rounded-xl border border-[#F1E7DC] bg-[#FFF7ED] px-5 py-4">
@@ -221,6 +214,53 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
           </div>
         );
       })}
+
+      {/* Quick inquiry + buyer guides + intro — moved to the END of the listing
+          (owner 珊 2026-12-20: show categories first). The hero 索取报价 CTA still
+          jumps here via #quick-inquiry. Originally first-screen because the products LISTING page is where paid
+          traffic actually lands (/ru/products accounts for ~100% of ad
+          sessions), yet the lead form previously lived only on detail pages, so
+          paid visitors never saw a form (inquiries stuck at 0). Generic model
+          (no single product here); location="list" splits attribution from the
+          detail-page form (Umami form_location=list + source=products_list_quick). */}
+      <div id="quick-inquiry" className="scroll-mt-24 max-w-3xl mx-auto mt-4 mb-14">
+        <QuickInquiry
+          locale={locale}
+          model="products-listing"
+          t={d.contact.quickInquiry}
+          countryDict={{
+            countryLabel: d.contact.formCountry,
+            countrySearchPlaceholder: d.calculator.countrySearchPlaceholder,
+            countryOther: d.calculator.countryOther,
+          }}
+          location="list"
+        />
+      </div>
+
+      {(coldBottomTitle || buyerGuides.length > 0) && (
+        <ul className="flex flex-col gap-2.5 mb-10">
+          {buyerGuides.map((g) => (
+            <li key={g.slug}>
+              <Link href={`/${locale}/blog/${g.slug}`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
+                <span aria-hidden="true">📘</span>{g.title} →
+              </Link>
+            </li>
+          ))}
+          {coldBottomTitle && (
+            <li>
+              <Link href={`/${locale}/blog/radiator-cold-at-bottom`} className="inline-flex items-center gap-2 text-sm text-[var(--jd-red)] font-semibold hover:underline">
+                <span aria-hidden="true">📘</span>{coldBottomTitle} →
+              </Link>
+            </li>
+          )}
+        </ul>
+      )}
+
+      {/* Native intro text (non-English locales): the listing was a bare model
+          grid with no body copy — flagged by Yandex Webmaster as low-value. */}
+      {listingIntro[locale] && (
+        <p className="max-w-4xl text-gray-600 mb-10 jd-body">{listingIntro[locale]}</p>
+      )}
       </div>
     </div>
   );
