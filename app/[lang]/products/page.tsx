@@ -52,7 +52,7 @@ function listCardSizes(src: string): string {
 // not the copper-tube/aluminium-fin product.
 const categoryCardImages: Record<"designer" | "column" | "towel" | "bimetal" | "panel", string> = {
   designer: "/assets/ai-images/cat-designer.jpg",
-  column: "/assets/ai-images/cat-column.jpg",
+  column: "/assets/products/jdgz3/hero.jpg",
   towel: "/assets/products/jdwy-s/scene-1.jpg",
   bimetal: "/assets/products/jd80-80/hero.jpg",
   panel: "/assets/ai-images/cat-panel.jpg",
