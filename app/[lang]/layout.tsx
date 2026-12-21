@@ -17,6 +17,7 @@ import { ContactProvider, type ContactContextValue } from "./ContactContext";
 import CantonFairBar from "./CantonFairBar";
 import AquaflameBar from "./AquaflameBar";
 import { serializeJsonLd } from "@/lib/json-ld";
+import HideOnLanding from "./HideOnLanding";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -224,11 +225,19 @@ export default async function LangLayout({
             <CantonFairBar locale={locale} text={d.announcement.cantonFair} />
           )}
           {/* Aquaflame 2027 (Moscow) bar — ru only; auto-expires 2027-02-05 MSK. */}
-          {locale === "ru" && Date.now() < AQUAFLAME_EXPIRY_MS && <AquaflameBar />}
+          {/* Paid-ad landing pages (/ru/opt) skip both bars and the floating
+              contact widget — see HideOnLanding.tsx. */}
+          {locale === "ru" && Date.now() < AQUAFLAME_EXPIRY_MS && (
+            <HideOnLanding>
+              <AquaflameBar />
+            </HideOnLanding>
+          )}
           {/* Site-wide brand notice marquee (谨防仿冒 warning + trademark notice),
               all 5 locales, every page — owner 珊 2026-12-20. Replaces the
               zh-only BrandProtectionBar and the homepage TrademarkTicker. */}
-          <BrandNoticeBar locale={locale} warning={d.announcement.counterfeit} notice={d.announcement.trademarks} />
+          <HideOnLanding>
+            <BrandNoticeBar locale={locale} warning={d.announcement.counterfeit} notice={d.announcement.trademarks} />
+          </HideOnLanding>
           {children}
         </main>
 
@@ -287,7 +296,9 @@ export default async function LangLayout({
           </div>
         </footer>
 
-        <ContactWidget locale={locale} t={d.contactWidget} />
+        <HideOnLanding>
+          <ContactWidget locale={locale} t={d.contactWidget} />
+        </HideOnLanding>
         </ContactProvider>
       </body>
     </html>

@@ -49,6 +49,7 @@ export default function QuickInquiry({
   countryDict,
   initialCountryCode = null,
   location = "detail",
+  compact = false,
 }: {
   locale: Locale;
   model: string;
@@ -66,7 +67,13 @@ export default function QuickInquiry({
   // Umami "inquiry" event with form_location AND split the server-side payload
   // source. Defaults to "detail" to keep the existing detail-page usage
   // byte-for-byte unchanged.
-  location?: "list" | "detail" | "home";
+  // "opt" = the RU wholesale paid-ad landing page (/ru/opt, 2026-12-21).
+  location?: "list" | "detail" | "home" | "opt";
+  // Compact first-screen variant (/ru/opt): no lead line, no visible country
+  // picker (the IP-preselected country is still sent), no "full form" link,
+  // and the contact field is phone-first (inputMode=tel). Same endpoint,
+  // payload shape and tracking as every other placement.
+  compact?: boolean;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   // Field ids for the visible labels (audit B12).
@@ -142,7 +149,12 @@ export default function QuickInquiry({
     const contact = ((raw.get("contact") as string) || "").trim();
     // One field accepts either an email or a WhatsApp/phone number. Route it to
     // the right server field by a simple shape check so attribution stays clean.
-    const isEmail = contact.includes("@");
+    // Compact (phone-first) variant: only a real-looking address counts as an
+    // email, so a Telegram "@handle" gets the clear phone-number hint instead
+    // of an "invalid email" error.
+    const isEmail = compact
+      ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
+      : contact.includes("@");
 
     // A phone/WhatsApp number needs at least 6 digits (same rule as the server).
     if (contact && !isEmail && phoneDigitCount(contact) < MIN_PHONE_DIGITS) {
@@ -165,7 +177,9 @@ export default function QuickInquiry({
           ? "products_list_quick"
           : location === "home"
             ? "home_quick"
-            : `product_quick:${model}`,
+            : location === "opt"
+              ? "ru_opt_quick"
+              : `product_quick:${model}`,
       shown_sales: sales.name,
     };
 
@@ -216,6 +230,8 @@ export default function QuickInquiry({
     }
   }
 
+  const noJsFrom = location === "home" ? "home" : location === "opt" ? "opt" : "product";
+
   if (status === "success") {
     return (
       <div role="status" className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-6">
@@ -233,7 +249,7 @@ export default function QuickInquiry({
     // no-JS safety net → localized "contact us directly" page.
     <form
       method="post"
-      action={`/api/inquiry/nojs?lang=${locale}&from=${location === "home" ? "home" : "product"}`}
+      action={`/api/inquiry/nojs?lang=${locale}&from=${noJsFrom}`}
       onSubmit={onSubmit}
       onInvalidCapture={onInvalid}
       className="rounded-lg border border-[#F1E7DC] bg-[#FFFBF6] p-5 lg:p-6"
@@ -241,11 +257,11 @@ export default function QuickInquiry({
       {/* Whole form locked while sending. */}
       <fieldset disabled={status === "sending"} className="contents">
       <p className="text-[var(--jd-dark)] mb-1 jd-card">{t.title}</p>
-      <p className="text-gray-600 mb-4 jd-body">{t.lead}</p>
+      {compact ? <div className="mb-2" /> : <p className="text-gray-600 mb-4 jd-body">{t.lead}</p>}
 
       {/* Persistent visible labels (audit B12): placeholders vanished once
           typing started, so a filled form could not be re-checked. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+      <div className={`grid grid-cols-1 gap-3 mb-3 ${compact ? "" : "sm:grid-cols-2"}`}>
         <div>
           <label htmlFor={`${fid}-name`} className={labelCls}>{t.name}</label>
           <input
@@ -262,6 +278,7 @@ export default function QuickInquiry({
             id={`${fid}-contact`}
             name="contact"
             required
+            {...(compact ? { type: "tel", inputMode: "tel" as const, autoComplete: "tel" } : {})}
             className="ym-disable-keys p-3 border border-gray-300 rounded w-full bg-white jd-input"
           />
         </div>
@@ -269,7 +286,7 @@ export default function QuickInquiry({
 
       {/* 目标国 — optional, searchable, IP-preselected & editable. Kept minimal
           (single added field) to protect mobile conversion. */}
-      <div className="mb-1">
+      <div className={compact ? "hidden" : "mb-1"}>
         <label htmlFor={`${fid}-country`} className={labelCls}>{countryDict.countryLabel}</label>
         <CountryPicker
           id={`${fid}-country`}
@@ -284,7 +301,7 @@ export default function QuickInquiry({
           className={`w-full p-3 border rounded bg-white border-gray-300`}
         />
       </div>
-      <div className="mb-3" />
+      {!compact && <div className="mb-3" />}
 
       <label htmlFor={`${fid}-req`} className={labelCls}>{t.requirement}</label>
       <input
@@ -312,7 +329,9 @@ export default function QuickInquiry({
             ? "products_list"
             : location === "home"
               ? "home"
-              : "product"
+              : location === "opt"
+                ? "ru_opt"
+                : "product"
         }
         className="w-full min-h-12 bg-[var(--jd-red)] text-white jd-action rounded hover:bg-orange-700 transition-colors disabled:opacity-60"
       >
@@ -321,7 +340,7 @@ export default function QuickInquiry({
       <NoJsInquiryHelp
         mounted={mounted}
         locale={locale}
-        from={location === "home" ? "home" : "product"}
+        from={noJsFrom}
         label={t.noJsHelp}
       />
       <PrivacyConsent locale={locale} />
@@ -341,14 +360,16 @@ export default function QuickInquiry({
         </p>
       )}
 
-      <Link
-        href={`/${locale}/contact`}
-        data-umami-event="contact_click"
-        data-umami-event-src="product_quick_full"
-        className="block jd-meta text-[var(--jd-red)] hover:underline mt-4"
-      >
-        {t.full}
-      </Link>
+      {!compact && (
+        <Link
+          href={`/${locale}/contact`}
+          data-umami-event="contact_click"
+          data-umami-event-src="product_quick_full"
+          className="block jd-meta text-[var(--jd-red)] hover:underline mt-4"
+        >
+          {t.full}
+        </Link>
+      )}
       </fieldset>
     </form>
   );

@@ -7,6 +7,8 @@ const RETURN_PATHS = {
   collaborate: "/collaborate",
   product: "/products#quick-inquiry",
   home: "/#quick-inquiry",
+  // RU wholesale ad landing page (ru-only route).
+  opt: "/opt#opt-form",
 } as const;
 
 export type InquiryFrom = keyof typeof RETURN_PATHS;

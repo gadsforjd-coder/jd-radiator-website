@@ -341,3 +341,9 @@ button,input,select,textarea{font-family:inherit}
   .jd-kicker-gap{margin-bottom:var(--jd-kicker-gap)}
   .jd-lead-gap{margin-top:var(--jd-lead-gap)}
 }
+
+/* /ru/opt mobile bottom bar (app/[lang]/opt/OptStickyBar.tsx): keep the
+   footer's last line clear of the fixed bar. */
+@media (max-width: 767px) {
+  body:has([data-opt-bar]) footer { padding-bottom: 5.5rem; }
+}

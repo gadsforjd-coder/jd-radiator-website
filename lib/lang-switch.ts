@@ -17,7 +17,10 @@ export function switchLocaleHref(pathname: string, search: string, hash: string,
   const segments = pathname.split("/");
   if (segments.length > 1 && LOCALE_SEGMENT.test(segments[1] ?? "")) segments[1] = locale;
   else segments.splice(1, 0, locale);
-  const path = segments.join("/").replace(/\/+$/, "") || `/${locale}`;
+  let path = segments.join("/").replace(/\/+$/, "") || `/${locale}`;
+  // /ru/opt (wholesale ad landing page) exists in Russian only: other
+  // languages go to their product catalog instead of a 404.
+  if (locale !== "ru" && path === `/${locale}/opt`) path = `/${locale}/products`;
 
   const from = new URLSearchParams(search);
   const keep = new URLSearchParams();
