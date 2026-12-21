@@ -12,7 +12,7 @@ import { LangSwitcher } from "./LangSwitcher";
 import { MobileNav } from "./MobileNav";
 import { ContactWidget } from "./ContactWidget";
 import FooterSalesWhatsApp from "./FooterSalesWhatsApp";
-import BrandProtectionBar from "./BrandProtectionBar";
+import BrandNoticeBar from "./BrandNoticeBar";
 import { ContactProvider, type ContactContextValue } from "./ContactContext";
 import CantonFairBar from "./CantonFairBar";
 import AquaflameBar from "./AquaflameBar";
@@ -225,8 +225,10 @@ export default async function LangLayout({
           )}
           {/* Aquaflame 2027 (Moscow) bar — ru only; auto-expires 2027-02-05 MSK. */}
           {locale === "ru" && Date.now() < AQUAFLAME_EXPIRY_MS && <AquaflameBar />}
-          {/* 中文访客品牌保护滚动声明条+验真入口 — zh only, 其他语言完全不渲染 */}
-          {locale === "zh" && <BrandProtectionBar />}
+          {/* Site-wide brand notice marquee (谨防仿冒 warning + trademark notice),
+              all 5 locales, every page — owner 珊 2026-12-20. Replaces the
+              zh-only BrandProtectionBar and the homepage TrademarkTicker. */}
+          <BrandNoticeBar locale={locale} warning={d.announcement.counterfeit} notice={d.announcement.trademarks} />
           {children}
         </main>
 

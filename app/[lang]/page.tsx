@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { locales, languageAlternates } from "@/lib/i18n";
-import { BASE_URL } from "@/lib/constants";
+import { AQUAFLAME_EXPIRY_MS, BASE_URL } from "@/lib/constants";
 import Link from "next/link";
 import Image from "next/image";
 import TechBreakdown from "./TechBreakdown";
@@ -12,7 +12,6 @@ import { VRTour } from "./VRTour";
 import { vrTourUrl } from "@/lib/vr";
 import CustomerMap from "./CustomerMap";
 import QuickInquiry from "./products/[slug]/QuickInquiry";
-import TrademarkTicker from "./TrademarkTicker";
 import { OemSteps, WhyChooseList } from "./ExpandList";
 import { pageOpenGraph } from "@/lib/og";
 import { getPostBySlug } from "@/lib/blog";
@@ -160,6 +159,36 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     });
   }
 
+  // Aquaflame 2027 (Moscow, Crocus Expo, 1–4 Feb 2027) booth announcement —
+  // all locales (owner 珊 2026-12-20). Code-rendered text only; NO contact
+  // person/phone/email/WhatsApp on this slide (sales staff are at the booth).
+  // Dropped automatically once a build/render happens after AQUAFLAME_EXPIRY_MS.
+  const aquaflame = d.heroSlides?.aquaflame;
+  if (aquaflame && Date.now() < AQUAFLAME_EXPIRY_MS) {
+    slides.push({
+      image: "/assets/ai-images/hero-aquaflame-2027.webp",
+      kicker: aquaflame.kicker,
+      title: aquaflame.title,
+      lead: aquaflame.lead,
+      advantages: aquaflame.advantages,
+      cta1: {
+        label: aquaflame.cta1,
+        href: `/${locale}/contact`,
+        event: "hero_expo_click",
+        eventSrc: "home_hero_aquaflame",
+      },
+      cta2: {
+        label: aquaflame.cta2,
+        href: `/${locale}/products`,
+        event: "hero_expo_products_click",
+        eventSrc: "home_hero_aquaflame",
+      },
+      // Product render spans ~5–35% of the photo width; keep it in frame on
+      // narrow viewports.
+      focal: "6% center",
+    });
+  }
+
   // /ru wholesale-buyer guides (GEO W51, 2026-12-18): contextual links from the
   // Russian homepage to the two Russian articles that answer RU buyer queries
   // (Type 22 wholesale; how to verify a Tianjin factory). ru only — no other
@@ -177,9 +206,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      {/* 商标与品牌公告滚动条 — homepage only, all locales, links to the
-          locale's /trademarks page (owner 珊 2026-12-02). */}
-      <TrademarkTicker locale={locale} text={d.announcement.trademarks} />
       {/* Hero — rotating full-bleed carousel with warm scrim behind the text only */}
       {/* Full-bleed hero. NOTE: do NOT reintroduce `aspect-[..] max-h-screen`
           together — on wide/short viewports the aspect-ratio + capped height
@@ -289,7 +315,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         cutawayCaption={d.tech.cutawayCaption}
         features={[
           { title: d.tech.feature1, desc: d.tech.feature1Desc, num: "01" },
-          { title: d.tech.feature2, desc: d.tech.feature2Desc, num: "02" },
+          { title: d.tech.feature2, desc: d.tech.feature2Desc, note: d.tech.feature2Note, num: "02" },
           { title: d.tech.feature3, desc: d.tech.feature3Desc, num: "03" },
           { title: d.tech.feature4, desc: d.tech.feature4Desc, num: "04" },
         ]}

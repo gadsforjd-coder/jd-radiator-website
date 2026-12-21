@@ -25,7 +25,7 @@ export default function AquaflameBar() {
   if (expired) return null;
 
   return (
-    // relative z-30: same stacking pattern as CantonFairBar/BrandProtectionBar.
+    // relative z-30: same stacking pattern as CantonFairBar/BrandNoticeBar.
     <Link
       id="aquaflame"
       href="/ru/contact"

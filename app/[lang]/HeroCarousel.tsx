@@ -151,7 +151,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               <div className="animate-in max-w-3xl text-right">
                 <p className="uppercase mb-2 lg:mb-6 jd-kicker [text-shadow:0_1px_10px_rgba(67,20,7,0.65)]">{slide.kicker}</p>
                 <h1 className="text-white whitespace-pre-line jd-hero [text-shadow:0_2px_24px_rgba(67,20,7,0.45)]">{slide.title}</h1>
-                <p className="text-white/90 mt-2 lg:mt-7 max-w-2xl ml-auto jd-lead [text-shadow:0_1px_12px_rgba(67,20,7,0.5)]">{slide.lead}</p>
+                <p className="text-white/90 mt-2 lg:mt-7 max-w-2xl ml-auto jd-lead whitespace-pre-line [text-shadow:0_1px_12px_rgba(67,20,7,0.5)]">{slide.lead}</p>
                 {slide.advantages && slide.advantages.length > 0 && (
                   <ul className="mt-3 lg:mt-7 flex flex-col items-end gap-1.5 lg:gap-2.5">
                     {slide.advantages.map((adv, idx) => (

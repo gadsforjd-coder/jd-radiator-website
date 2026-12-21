@@ -1,7 +1,8 @@
 {
   "announcement": {
     "cantonFair": "Meet us at the 140th Canton Fair — Phase 1: Oct 15–19 · Area A · Booth 3.1 L34 | Phase 2: Oct 23–27 · Area B · Booth 9.1 I22–23",
-    "trademarks": "Official notice: JIUDING registered trademarks & genuine product verification"
+    "trademarks": "Official notice: JIUDING registered trademarks & genuine product verification",
+    "counterfeit": "⚠️ Beware of counterfeits: Tianjin Jiuding Yangguang HVAC Co., Ltd. hereby declares — look for the official JIUDING logo and company name; to verify, call +86-22-69189950"
   },
   "nav": {
     "home": "Home",
@@ -29,7 +30,7 @@
     "steelColumn": {
       "kicker": "Steel Column Radiators",
       "title": "European Certified · Export Grade",
-      "lead": "Hollow 3-column steel tubes that carry the water, CE (EN 442) certified",
+      "lead": "Certified: CE (EN 442), UKCA, GOST R, ISO 9001, ISO 14001\n47 national patents (incl. 3 invention patents) and registered trademarks",
       "cta1": "View Products",
       "cta2": "Contact Us"
     },
@@ -44,6 +45,18 @@
       ],
       "cta1": "View Products",
       "cta2": "Contact Us"
+    },
+    "aquaflame": {
+      "kicker": "Aquaflame 2027 · 1–4 February",
+      "title": "Visit Us at Booth B8155",
+      "lead": "Crocus Expo, Krasnogorsk (Moscow region) · Hall 14",
+      "advantages": [
+        "Steel column (tubular) radiators",
+        "Panel radiators (types 11·21·22·33)",
+        "Designer radiators & towel warmers"
+      ],
+      "cta1": "Book a Meeting",
+      "cta2": "View Products"
     }
   },
   "stats": {
@@ -123,6 +136,7 @@
     "feature1Desc": "Every unit is pressure-tested at 13 bar (1.3× the 10 bar working pressure), held 30 minutes with zero leakage — verified pressure safety.",
     "feature2": "Inverted-U & Raised Fins",
     "feature2Desc": "Inverted-U convection fins with a raised design enlarge the heating surface and boost convection — faster warm-up, higher output.",
+    "feature2Note": "Proprietary patent",
     "feature3": "Drop-Shaped Top Grille",
     "feature3Desc": "A drop-shaped top grille gives smooth airflow and a clean look while reducing dust build-up.",
     "feature4": "Pickling, Phosphating or E-coat",

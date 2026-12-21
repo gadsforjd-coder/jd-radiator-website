@@ -29,7 +29,7 @@ export default function CantonFairBar({ locale, text }: { locale: Locale; text: 
   return (
     // relative z-30 so the bar paints above the homepage Hero (which pulls
     // itself up over this slot via -mt-[96px]) while staying below the fixed
-    // header (z-50) — same stacking pattern as BrandProtectionBar.
+    // header (z-50) — same stacking pattern as BrandNoticeBar.
     <Link
       href={`/${locale}/blog/meet-jd-radiator-140th-canton-fair-2026`}
       className="relative z-30 block bg-[var(--jd-red)] hover:bg-[var(--jd-orange-dark)] transition-colors text-white text-center text-[12px] sm:text-[13px] font-semibold leading-snug px-4 py-2"

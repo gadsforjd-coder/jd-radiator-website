@@ -96,8 +96,9 @@ test("F6-P1-10 (rev 12-16): current logo carries ® with reg. 64658297, never a 
     assert.ok(bp.markSub.includes("64658297"), l);
     assert.ok(!/旭日|rising sun|sol naciente|восходящее|мандах/i.test(bp.markAlt + bp.markCaption), l);
   }
-  const bar = readFileSync("app/[lang]/BrandProtectionBar.tsx", "utf8");
-  assert.ok(bar.includes("现用品牌标识®") && !bar.includes("旭日"));
+  // The zh 如何识别正品 modal (BrandProtectionBar) was removed 2026-12-20 in
+  // favour of the site-wide BrandNoticeBar; the logo caption now lives only in
+  // content/brand-protection/*.json, checked above.
 });
 
 test("B15: zh About timeline has no export-market count, no 通过…认证", () => {

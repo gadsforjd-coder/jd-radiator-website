@@ -44,6 +44,49 @@ export const categoryLead: Record<string, Record<Cat, string>> = {
   },
 };
 
+/**
+ * One-line descriptions for the category cards at the top of the products
+ * listing (owner 珊 2026-12-20). All 5 locales. Keep compliance: no capacity,
+ * patent or export-count claims.
+ */
+export const categoryCardDesc: Record<string, Record<Cat, string>> = {
+  zh: {
+    designer: "为现代室内空间打造的造型散热器",
+    column: "经典钢制柱式，适配多种供暖系统",
+    towel: "浴室供暖与毛巾烘干两用",
+    bimetal: "铜管穿铝翅片结构，适用于水暖系统",
+    panel: "钢制板式，用途广泛、安装简便",
+  },
+  en: {
+    designer: "Sculptural radiators made for modern interiors",
+    column: "Classic steel tubular columns for many heating systems",
+    towel: "Bathroom heating and towel drying in one",
+    bimetal: "Copper tube with aluminium fins for water heating",
+    panel: "Versatile steel panels that are easy to install",
+  },
+  ru: {
+    designer: "Дизайнерские радиаторы для современных интерьеров",
+    column: "Классические стальные трубчатые радиаторы для разных систем",
+    towel: "Обогрев ванной и сушка полотенец в одном",
+    bimetal: "Медная труба и алюминиевое оребрение для водяного отопления",
+    panel: "Универсальные стальные панели с простым монтажом",
+  },
+  es: {
+    designer: "Radiadores escultóricos para interiores modernos",
+    column: "Columnas tubulares de acero clásicas para diversas instalaciones",
+    towel: "Calefacción del baño y secado de toallas en uno",
+    bimetal: "Tubo de cobre con aletas de aluminio para calefacción por agua",
+    panel: "Paneles de acero versátiles y fáciles de instalar",
+  },
+  mn: {
+    designer: "Орчин үеийн интерьерт зориулсан загварлаг радиатор",
+    column: "Олон төрлийн халаалтын системд тохирох сонгодог ган радиатор",
+    towel: "Угаалгын өрөөний халаалт ба алчуур хатаалт нэг дор",
+    bimetal: "Зэс хоолой, хөнгөн цагаан сэрвээтэй усан халаалтын радиатор",
+    panel: "Олон зориулалттай, суурилуулахад хялбар ган радиатор",
+  },
+};
+
 /** "N models" label in the listing headings. */
 export function modelsCount(n: number, locale: string): string {
   if (locale === "ru") {
