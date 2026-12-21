@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import QuickInquiry from "../products/[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
 import OptStickyBar from "./OptStickyBar";
+import OptExpoStrip from "./OptExpoStrip";
+import { AQUAFLAME_EXPIRY_MS } from "@/lib/constants";
 
 // ============================================================================
 // /ru/opt — Russian WHOLESALE landing page for paid traffic (Yandex Direct /
@@ -59,7 +60,6 @@ const LINES = [
     id: "panel",
     title: "Стальные панельные радиаторы",
     desc: "Типы 11, 21, 22, 33. Высота 300–900 мм, рабочее давление 10 бар, белый RAL 9016.",
-    img: "/assets/products/jd-22k/hero.jpg",
     models: [
       { slug: "jd-11k", label: "JD-11K" },
       { slug: "jd-22k", label: "JD-22K" },
@@ -70,7 +70,6 @@ const LINES = [
     id: "column",
     title: "Стальные трубчатые радиаторы",
     desc: "2-, 3- и 4-колончатые. Высота 300–1800 мм, рабочее давление 10 бар, любой цвет RAL.",
-    img: "/assets/products/jdgz3/hero.jpg",
     models: [
       { slug: "jdgz2", label: "JDGZ2" },
       { slug: "jdgz3", label: "JDGZ3" },
@@ -81,7 +80,6 @@ const LINES = [
     id: "towel",
     title: "Водяные полотенцесушители",
     desc: "Из низкоуглеродистой стали, прямые и изогнутые. Белый, хром или цвет по RAL.",
-    img: "/assets/products/jdwy-s/hero.jpg",
     models: [
       { slug: "jdwy-s", label: "JDWY(S)" },
       { slug: "jdwy-c", label: "JDWY(C)" },
@@ -140,16 +138,6 @@ export default async function OptLandingPage({ params }: { params: Promise<{ lan
     <div>
       {/* ---------- First screen: offer + proofs + MOQ + form ---------- */}
       <section className="relative overflow-hidden bg-[#1C1310]">
-        <Image
-          src="/assets/factory/process-04-coating-line.jpg"
-          alt=""
-          aria-hidden="true"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-30"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1C1310]/60 via-[#1C1310]/40 to-[#1C1310]/80" aria-hidden="true" />
         <div className="relative px-4 sm:px-6 lg:px-14 pt-4 pb-8 lg:pt-12 lg:pb-14 grid gap-5 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_440px] items-start max-w-[1400px] mx-auto">
           <div className="text-white">
             <p className="text-[var(--jd-orange)] uppercase jd-kicker mb-1.5 lg:mb-4">Только опт · напрямую с завода</p>
@@ -197,6 +185,11 @@ export default async function OptLandingPage({ params }: { params: Promise<{ lan
         </div>
       </section>
 
+      {/* ---------- Aquaflame 2027 invitation — below the first screen;
+          auto-expires 2027-02-05 00:00 MSK (build-time gate here + client gate
+          inside OptExpoStrip), same constant as the site-wide AquaflameBar. */}
+      {Date.now() < AQUAFLAME_EXPIRY_MS && <OptExpoStrip />}
+
       {/* ---------- Product lines ---------- */}
       <section className="px-4 sm:px-6 lg:px-14 py-12 lg:py-16 max-w-[1400px] mx-auto">
         <h2 className="jd-subhead mb-2">Что поставляем оптом</h2>
@@ -206,9 +199,6 @@ export default async function OptLandingPage({ params }: { params: Promise<{ lan
         <div className="grid gap-4 md:grid-cols-3">
           {LINES.map((l) => (
             <div key={l.id} className="flex flex-col rounded-lg border border-[#F1E7DC] bg-white overflow-hidden shadow-[0_4px_16px_rgba(30,41,59,0.05)]">
-              <Link href={`/${locale}/products#${l.id}`} className="relative block aspect-[4/3] bg-gradient-to-b from-[#FFF7ED] to-white">
-                <Image src={l.img} alt={l.title} fill className="object-cover" sizes="(max-width: 767px) 100vw, 33vw" />
-              </Link>
               <div className="p-4 lg:p-5 flex flex-col flex-1">
                 <h3 className="jd-card text-[#1E293B]">{l.title}</h3>
                 <p className="text-gray-600 jd-small mt-1 mb-3">{l.desc}</p>
@@ -290,22 +280,15 @@ export default async function OptLandingPage({ params }: { params: Promise<{ lan
         </div>
       </section>
 
-      {/* ---------- Factory (real photos, also on /about) ---------- */}
+      {/* ---------- Factory (text only; photos on /about) ---------- */}
       <section className="px-4 sm:px-6 lg:px-14 pb-14 lg:pb-20 max-w-[1400px] mx-auto">
-        <h2 className="jd-subhead mb-6">Наше производство</h2>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-          {[
-            { img: "/assets/factory/process-02-seam-welding.jpg", caption: d.about.process2 },
-            { img: "/assets/factory/process-04-coating-line.jpg", caption: d.about.process4 },
-          ].map((f) => (
-            <figure key={f.img} className="rounded-lg overflow-hidden border border-[#F1E7DC]">
-              <div className="relative aspect-[16/9] bg-gray-100">
-                <Image src={f.img} alt={f.caption} fill className="object-cover" sizes="(max-width: 639px) 100vw, 50vw" />
-              </div>
-              <figcaption className="p-3 text-gray-600 jd-small">{f.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <h2 className="jd-subhead mb-3">Наше производство</h2>
+        <p className="text-gray-600 jd-body max-w-3xl">
+          Шовная сварка по кромке панели, покраска на подвесном конвейере, опрессовка каждого радиатора.{" "}
+          <Link href={`/${locale}/about`} className="text-[var(--jd-red)] font-semibold hover:underline">
+            Подробнее о производстве →
+          </Link>
+        </p>
         <div className="flex flex-wrap gap-3 mt-8">
           <a
             href="#opt-form"
