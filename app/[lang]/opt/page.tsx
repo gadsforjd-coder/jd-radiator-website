@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/i18n";
 import QuickInquiry from "../products/[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
 import OptStickyBar from "./OptStickyBar";
+import OptExpoStrip from "./OptExpoStrip";
+import { AQUAFLAME_EXPIRY_MS } from "@/lib/constants";
 
 // ============================================================================
 // /ru/opt — Russian WHOLESALE landing page for paid traffic (Yandex Direct /
@@ -196,6 +198,11 @@ export default async function OptLandingPage({ params }: { params: Promise<{ lan
           </div>
         </div>
       </section>
+
+      {/* ---------- Aquaflame 2027 invitation — below the first screen;
+          auto-expires 2027-02-05 00:00 MSK (build-time gate here + client gate
+          inside OptExpoStrip), same constant as the site-wide AquaflameBar. */}
+      {Date.now() < AQUAFLAME_EXPIRY_MS && <OptExpoStrip />}
 
       {/* ---------- Product lines ---------- */}
       <section className="px-4 sm:px-6 lg:px-14 py-12 lg:py-16 max-w-[1400px] mx-auto">
