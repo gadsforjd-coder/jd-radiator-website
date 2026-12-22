@@ -12,6 +12,7 @@ import Link from "next/link";
 import Image from "next/image";
 import QuickInquiry from "./[slug]/QuickInquiry";
 import SalesWaLink from "../SalesWaLink";
+import ColumnHeaders from "./ColumnHeaders";
 import { listingIntro, categoryLead, categoryCardDesc, modelsCount } from "@/lib/productsListingCopy";
 import { pageOpenGraph } from "@/lib/og";
 
@@ -211,6 +212,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
                 );
               })}
             </div>
+            {cat === "column" && <ColumnHeaders locale={locale} />}
           </div>
         );
       })}
