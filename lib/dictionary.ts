@@ -12,11 +12,8 @@ const dictionaries = {
 // locales that have not yet been given the extra hero-carousel slides (e.g. zh)
 // still satisfy the type; the homepage guards against its absence at runtime.
 type EnDictionary = Awaited<ReturnType<(typeof dictionaries)["en"]>>;
-// hero.advantages exists only in zh/en/mn (es/ru brand leads are full sentences).
-export type Dictionary = Omit<EnDictionary, "heroSlides" | "hero"> &
-  Partial<Pick<EnDictionary, "heroSlides">> & {
-    hero: Omit<EnDictionary["hero"], "advantages"> & { advantages?: string[] };
-  };
+export type Dictionary = Omit<EnDictionary, "heroSlides"> &
+  Partial<Pick<EnDictionary, "heroSlides">>;
 
 export async function getDictionary(locale: Locale): Promise<Dictionary> {
   // Runtime guard (audit F6-P1-12): `locale` usually comes from a URL segment

@@ -123,7 +123,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     title: d.hero.title,
     lead: d.hero.lead,
     // zh/en/mn only (owner 12-22: brand slide too little text); es/ru leads are full sentences.
-    advantages: d.hero.advantages,
+    advantages: (d.hero as { advantages?: string[] }).advantages,
     // Brand slide primary → About (owner 12-22: "Talk to an Engineer" clashed with
     // the brand headline). RU keeps its price/availability inquiry button.
     cta1: locale === "ru" ? heroCta1 : {
