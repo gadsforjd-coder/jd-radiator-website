@@ -327,7 +327,7 @@ export const productImages: Record<string, string[]> = {
   "jd60-15df": ["/assets/products/jd60-15df/hero.jpg", "/assets/products/jd60-15df/detail-1.jpg", "/assets/products/jd60-15df/detail-2.jpg"],
   "jd60-30": ["/assets/products/jd60-30/hero.jpg", "/assets/products/jd60-30/gallery-1.jpg", "/assets/products/jd60-30/gallery-2.jpg", "/assets/products/jd60-30/detail-1.jpg"],
   "jd68-12": ["/assets/products/jd68-12/hero.jpg", "/assets/products/jd68-12/gallery-1.jpg", "/assets/products/jd68-12/detail-1.jpg"],
-  "jd70-15": ["/assets/products/jd70-15/hero.jpg", "/assets/products/jd70-15/gallery-1.jpg", "/assets/products/jd70-15/detail-1.jpg"],
+  "jd70-15": ["/assets/products/jd70-15/hero.jpg", "/assets/products/jd70-15/gallery-1.jpg", "/assets/products/jd70-15/detail-1.jpg", "/assets/products/jd70-15/detail-2.jpg"],
   "jd75-75tl": ["/assets/products/jd75-75tl/hero.jpg", "/assets/products/jd75-75tl/gallery-1.jpg", "/assets/products/jd75-75tl/detail-1.jpg", "/assets/products/jd75-75tl/detail-2.jpg"],
   "jd80-80": ["/assets/products/jd80-80/hero.jpg", "/assets/products/jd80-80/gallery-1.jpg", "/assets/products/jd80-80/gallery-2.jpg", "/assets/products/jd80-80/detail-1.jpg", "/assets/products/jd80-80/detail-2.jpg"],
   "jdgz2": ["/assets/products/jdgz2/hero.jpg", "/assets/products/jdgz2/gallery-1.jpg", "/assets/products/jdgz2/detail-1.jpg"],
