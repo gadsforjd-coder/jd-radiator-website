@@ -122,7 +122,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     kicker: d.hero.kicker,
     title: d.hero.title,
     lead: d.hero.lead,
-    cta1: heroCta1,
+    // Brand slide primary → About (owner 12-22: "Talk to an Engineer" clashed with
+    // the brand headline). RU keeps its price/availability inquiry button.
+    cta1: locale === "ru" ? heroCta1 : {
+      label: d.hero.ctaAbout,
+      href: `/${locale}/about`,
+      event: "hero_about_click",
+      eventSrc: "home_hero_about",
+    },
     cta2: heroCta2,
     focal: "left center", // product on the left — keep it from being cropped on narrow viewports
   });
