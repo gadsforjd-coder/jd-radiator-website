@@ -19,6 +19,8 @@ type NavLabels = {
   blog: string;
   contact: string;
   calculator: string;
+  support: string;
+  company: string;
 };
 
 // `wide` locales (RU/MN) keep the hamburger up to 2xl because their long nav
@@ -43,16 +45,20 @@ export function MobileNav({ locale, nav, wide = false }: { locale: Locale; nav: 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const links: { href: string; label: string }[] = [
+  // Same grouping as the desktop nav (owner 12-22): group headings are plain labels, sub-links indented.
+  type Item = { href: string; label: string; sub?: boolean } | { heading: string };
+  const links: Item[] = [
     { href: `/${locale}/products`, label: nav.products },
-    { href: `/${locale}/about`, label: nav.about },
-    { href: `/${locale}/credentials`, label: nav.credentials },
     { href: `/${locale}/cases`, label: nav.cases },
-    { href: `/${locale}/documents`, label: nav.documents },
-    { href: `/${locale}/faq`, label: nav.faq },
-    { href: `/${locale}/blog`, label: nav.blog },
+    { heading: nav.support },
+    { href: `/${locale}/documents`, label: nav.documents, sub: true },
+    { href: `/${locale}/faq`, label: nav.faq, sub: true },
+    { href: `/${locale}/calculator`, label: nav.calculator, sub: true },
+    { heading: nav.about },
+    { href: `/${locale}/about`, label: nav.company, sub: true },
+    { href: `/${locale}/credentials`, label: nav.credentials, sub: true },
+    { href: `/${locale}/blog`, label: nav.blog, sub: true },
     { href: `/${locale}/contact`, label: nav.contact },
-    { href: `/${locale}/calculator`, label: nav.calculator },
   ];
 
   return (
@@ -73,16 +79,22 @@ export function MobileNav({ locale, nav, wide = false }: { locale: Locale; nav: 
       {open && (
         <div className="fixed left-0 right-0 top-[96px] bg-white border-b border-[#F1E7DC] shadow-[0_12px_24px_rgba(30,41,59,0.08)] z-50 max-h-[calc(100vh-96px)] overflow-y-auto">
           <nav className="flex flex-col py-2 px-6">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="py-3.5 border-b border-[#F1E7DC] last:border-b-0 text-[#1E293B]/80 jd-nav hover:text-[var(--jd-red)] transition-colors"
-              >
-                {l.label}
-              </Link>
-            ))}
+            {links.map((l) =>
+              "heading" in l ? (
+                <div key={`h-${l.heading}`} className="pt-4 pb-1.5 text-[#1E293B]/45 jd-meta uppercase tracking-wider">
+                  {l.heading}
+                </div>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`${l.sub ? "pl-4 py-3" : "py-3.5"} border-b border-[#F1E7DC] last:border-b-0 text-[#1E293B]/80 jd-nav hover:text-[var(--jd-red)] transition-colors`}
+                >
+                  {l.label}
+                </Link>
+              ),
+            )}
           </nav>
         </div>
       )}
