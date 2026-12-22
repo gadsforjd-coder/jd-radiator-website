@@ -119,7 +119,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     faq: [
       {
         q: "What is the difference between Type 21, Type 22 and Type 33 panel radiators?",
-        a: "The number is panels + convector rows. Type 21 has 2 panels and 1 convector (67 mm deep), Type 22 has 2 panels and 2 convectors (100 mm deep), Type 33 has 3 panels and 3 convectors (160 mm deep). At 600 × 1000 mm our models give 1265 W (JD-21K), 1614 W (JD-22K) and 2285 W (JD-33K) at ΔT 50 °C. See the [JD-21K](/en/products/jd-21k) and [JD-33K](/en/products/jd-33k).",
+        a: "The number is panels + convector rows. Type 21 has 2 panels and 1 convector (70 mm deep), Type 22 has 2 panels and 2 convectors (100 mm deep), Type 33 has 3 panels and 3 convectors (150 mm deep). At 600 × 1000 mm our models give 1265 W (JD-21K), 1614 W (JD-22K) and 2285 W (JD-33K) at ΔT 50 °C. See the [JD-21K](/en/products/jd-21k) and [JD-33K](/en/products/jd-33k).",
       },
       {
         q: "What heat output does a 600 × 1000 mm JD-22K give?",
@@ -222,7 +222,7 @@ const jd22k: Record<"en" | "ru", BuyerPage> = {
     faq: [
       {
         q: "Чем отличаются панельные радиаторы тип 21, тип 22 и тип 33?",
-        a: "Цифры обозначают количество панелей и рядов оребрения. Тип 21 — 2 панели и 1 конвектор (глубина 67 мм), тип 22 — 2 панели и 2 конвектора (100 мм), тип 33 — 3 панели и 3 конвектора (160 мм). При размере 600 × 1000 мм наши модели дают 1265 Вт (JD-21K), 1614 Вт (JD-22K) и 2285 Вт (JD-33K) при ΔT 50 °C. См. [JD-21K](/ru/products/jd-21k) и [JD-33K](/ru/products/jd-33k).",
+        a: "Цифры обозначают количество панелей и рядов оребрения. Тип 21 — 2 панели и 1 конвектор (глубина 70 мм), тип 22 — 2 панели и 2 конвектора (100 мм), тип 33 — 3 панели и 3 конвектора (150 мм). При размере 600 × 1000 мм наши модели дают 1265 Вт (JD-21K), 1614 Вт (JD-22K) и 2285 Вт (JD-33K) при ΔT 50 °C. См. [JD-21K](/ru/products/jd-21k) и [JD-33K](/ru/products/jd-33k).",
       },
       {
         q: "Какая теплоотдача у JD-22K размером 600 × 1000 мм?",
