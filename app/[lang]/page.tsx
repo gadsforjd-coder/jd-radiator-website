@@ -88,7 +88,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   // Conversion-sprint hero CTAs: primary → same-page #quick-inquiry short form
   // (keeps paid visitors ON the homepage instead of sending them to /contact,
-  // where they dropped off before submitting), secondary → WhatsApp. Both tracked
+  // where they dropped off before submitting), secondary → products. Both tracked
   // under src=home_hero so umami can separate hero clicks from footer (wa_click) /
   // contact page. `anchor` makes it a plain in-page <a> that smooth-scrolls
   // (html{scroll-behavior:smooth}); the hero_quote_click event is kept so the
@@ -100,15 +100,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     event: "hero_quote_click",
     eventSrc: "home_hero",
   };
+  // Brand slide secondary → product overview (owner 12-22, after reviewing 16
+  // competitor sites: "see products + one inquiry action" is the norm; WhatsApp
+  // stays reachable via the site-wide floating ContactWidget).
   const heroCta2: NonNullable<HeroSlide["cta2"]> = {
-    label: d.hero.cta2,
-    // href is the SSR/crawler default (Lu Nan); `salesWa` makes HeroCarousel
-    // resolve it to the visitor's assigned salesperson at runtime (rotation).
-    href: "https://wa.me/8617742252991",
-    event: "hero_wa_click",
+    label: d.hero.ctaProducts,
+    href: `/${locale}/products`,
+    event: "hero_product_click",
     eventSrc: "home_hero",
-    external: true,
-    salesWa: true,
   };
 
   // Hero carousel slides. The original static hero is always present; extra
