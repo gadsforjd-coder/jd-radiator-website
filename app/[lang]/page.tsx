@@ -135,8 +135,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       kicker: steelColumn.kicker,
       title: steelColumn.title,
       lead: steelColumn.lead,
-      cta1: heroCta1,
-      cta2: heroCta2,
+      // Product slide → its own buttons (owner 12-22: same two buttons on every slide was repetitive).
+      // cta2 still lands on the homepage quick-inquiry form so inquiry clicks are kept.
+      cta1: { label: steelColumn.cta1, href: `/${locale}/products#column`, event: "hero_product_click", eventSrc: "home_hero_column" },
+      cta2: { label: steelColumn.cta2, href: `/${locale}#quick-inquiry`, event: "hero_quote_click", eventSrc: "home_hero_column" },
       focal: "left center", // radiator on the left — keep it from being cropped on narrow viewports
     });
   }
@@ -149,8 +151,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       title: panel.title,
       lead: panel.lead,
       advantages: panel.advantages,
-      cta1: heroCta1,
-      cta2: heroCta2,
+      // Product slide → its own buttons (owner 12-22: same two buttons on every slide was repetitive).
+      // cta2 still lands on the homepage quick-inquiry form so inquiry clicks are kept.
+      cta1: { label: panel.cta1, href: `/${locale}/products#panel`, event: "hero_product_click", eventSrc: "home_hero_panel" },
+      cta2: { label: panel.cta2, href: `/${locale}#quick-inquiry`, event: "hero_quote_click", eventSrc: "home_hero_panel" },
       // Panel radiator spans ~4–37% of the photo width. A centred crop left only
       // a sliver on phones (image review #01) and touched its left end on
       // 1440×900; 8% keeps the body centred in the ~30%-wide mobile window and
