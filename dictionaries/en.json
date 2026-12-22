@@ -28,7 +28,12 @@
     "cta1": "Talk to an Engineer",
     "cta2": "WhatsApp Us",
     "ctaProducts": "View Products",
-    "ctaAbout": "About Us"
+    "ctaAbout": "About Us",
+    "advantages": [
+      "Founded in 2002 · Family-run",
+      "Column, panel, designer radiators & towel rails — one supplier",
+      "For homes, hotels and commercial projects"
+    ]
   },
   "heroSlides": {
     "steelColumn": {
