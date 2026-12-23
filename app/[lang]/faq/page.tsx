@@ -31,6 +31,11 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
   const d = await getDictionary(locale);
 
   const faqs = [
+    // ru-only product scope + factory location (GPT check 12-23, Q08/Q10;
+    // other locales do not define qScope/aScope)
+    ...((d.faq as Record<string, string>).qScope
+      ? [{ q: (d.faq as Record<string, string>).qScope, a: (d.faq as Record<string, string>).aScope }]
+      : []),
     { q: d.faq.q1, a: d.faq.a1 },
     { q: d.faq.q2, a: d.faq.a2 },
     { q: d.faq.q3, a: d.faq.a3 },
