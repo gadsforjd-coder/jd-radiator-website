@@ -8,6 +8,7 @@ import { BASE_URL } from "@/lib/constants";
 import { VRTour } from "../VRTour";
 import { vrTourUrl } from "@/lib/vr";
 import { pageOpenGraph } from "@/lib/og";
+import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 
 export async function generateMetadata({
@@ -69,8 +70,33 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
     certListLink?: string;
   };
 
+  // CCTV-2 《经济半小时》 segment (broadcast 2025-09-08), one subtitled cut per
+  // locale (Chinese line + locale line burned in; zh has Chinese only). Files
+  // live in public/assets/video/ (H.264 720p, ~7.8 MB, faststart); the poster is
+  // the 36.5 s frame (CCTV-2 logo + column fins) of the same locale's cut.
+  const tv = d.about.tvVideo;
+  const tvBase = `/assets/video/cctv-economic-half-hour-2025-${locale}`;
+  const tvSrc = `${tvBase}.mp4`;
+  const tvJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: tv.title,
+    description: tv.description,
+    thumbnailUrl: [`${BASE_URL}${tvBase}-poster.jpg`],
+    uploadDate: "2025-09-08",
+    duration: "PT2M1S",
+    contentUrl: `${BASE_URL}${tvSrc}`,
+    inLanguage: "zh",
+    publisher: { "@type": "Organization", name: "Tianjin Jiuding Yangguang HVAC Co., Ltd.", url: BASE_URL },
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(tvJsonLd) }}
+      />
+
       {/* Hero */}
       <section className="jd-sec px-6 lg:px-14 bg-[#FFF7ED]">
         <p className="uppercase jd-kicker-gap jd-kicker jd-light">{d.about.kicker}</p>
@@ -126,6 +152,31 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p className="text-[var(--jd-muted)] jd-small mt-7 pt-6 border-t border-[#F1E7DC]">{d.about.brandStory.bridgeText}</p>
           </div>
         </div>
+      </section>
+
+      {/* CCTV-2 Economic Half Hour segment */}
+      <section id="cctv" className="jd-sec px-6 lg:px-14 bg-[#FFF7ED] scroll-mt-24">
+        <div className="max-w-3xl jd-head">
+          <p className="uppercase jd-kicker-gap jd-kicker jd-light">{tv.kicker}</p>
+          <h2 className="text-[#1E293B] jd-section">{tv.title}</h2>
+        </div>
+        <figure className="max-w-5xl">
+          <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#F1E7DC] bg-[#111] shadow-[0_12px_40px_rgba(30,41,59,0.12)]">
+            <video
+              controls
+              preload="none"
+              playsInline
+              poster={`${tvBase}-poster.webp`}
+              aria-label={tv.title}
+              className="absolute inset-0 w-full h-full object-contain"
+            >
+              <source src={tvSrc} type="video/mp4" />
+              {tv.fallback}{" "}
+              <a href={tvSrc} download>{tv.download}</a>
+            </video>
+          </div>
+          <figcaption className="mt-3 max-w-3xl jd-small jd-note">{tv.caption}</figcaption>
+        </figure>
       </section>
 
       {/* Capabilities */}

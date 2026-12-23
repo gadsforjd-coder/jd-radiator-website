@@ -203,6 +203,14 @@
       "promiseTitle": "A promise kept, every time",
       "promiseText": "We treat “a word worth nine tripods” as a standard, not just a name — every radiator built with care, every commitment taken seriously. Two decades of focus, so our partners can rely on us for the long run.",
       "bridgeText": "Read on to learn more about our manufacturing, quality system and milestones."
+    },
+    "tvVideo": {
+      "kicker": "In the Media",
+      "title": "JIUDING on CCTV-2 Economic Half Hour (2025)",
+      "caption": "A segment from CCTV-2's Economic Half Hour, broadcast on 8 September 2025 and filmed at our factory in Tianjin. Chinese audio with Chinese and English subtitles.",
+      "description": "Segment from CCTV-2 Economic Half Hour (8 September 2025) featuring Tianjin Jiuding Yangguang HVAC Co., Ltd. (JIUDING Radiator) and its radiator factory in Tianjin. Chinese audio with Chinese and English subtitles.",
+      "fallback": "Your browser cannot play this video.",
+      "download": "Download the video (MP4)"
     }
   },
   "cases": {

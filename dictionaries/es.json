@@ -250,6 +250,14 @@
       "promiseTitle": "Una palabra que siempre se cumple",
       "promiseText": "Para nosotros «una palabra que vale nueve calderos» es un estándar, no solo un nombre: cada radiador se fabrica con cuidado y cada compromiso se cumple. Más de dos décadas de dedicación para que nuestros socios puedan confiar en nosotros a largo plazo.",
       "bridgeText": "Siga leyendo para conocer más sobre nuestra fabricación, sistema de calidad y trayectoria."
+    },
+    "tvVideo": {
+      "kicker": "En los medios",
+      "title": "JIUDING en «Media hora económica» de CCTV-2 (2025)",
+      "caption": "Fragmento del programa «Media hora económica» de CCTV-2, emitido el 8 de septiembre de 2025 y grabado en nuestra fábrica de Tianjin. Audio en chino, con subtítulos en chino y español.",
+      "description": "Fragmento del programa «Media hora económica» de CCTV-2 (8 de septiembre de 2025) sobre Tianjin Jiuding Yangguang HVAC Co., Ltd. (JIUDING Radiator) y su fábrica de radiadores en Tianjin. Audio en chino, con subtítulos en chino y español.",
+      "fallback": "Tu navegador no puede reproducir este vídeo.",
+      "download": "Descargar el vídeo (MP4)"
     }
   },
   "cases": {
