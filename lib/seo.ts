@@ -146,27 +146,27 @@ export const PAGE_SEO: Record<string, Partial<Record<Locale, Meta>>> = {
     en: {
       title: "Credentials — CE, UKCA, EN 442 & ISO Certifications",
       description:
-        "JIUDING radiators are EN 442 compliant, with CE marking on certified panel and column models and ISO 9001/14001 held; BSRIA-tested steel multi-column radiator models hold UKCA for the UK market; test reports are available on request.",
+        "JIUDING radiators are EN 442 compliant, with CE marking on certified panel and column models and ISO 9001/14001 held; UKCA is held for the UK market; test reports are available on request.",
     },
     zh: {
       title: "资质认证 — CE、UKCA、EN 442 与 ISO 认证",
       description:
-        "九鼎散热器钢制暖气片符合 EN 442 标准,并持有 CE、ISO 9001/14001 等面向欧洲、俄罗斯及中亚市场的质量与合规认证,经 BSRIA 实测的钢制多柱散热器型号另持有英国 UKCA,为经销商与工程商提供经核验、可查证的品质资质。",
+        "九鼎散热器钢制暖气片符合 EN 442 标准,并持有 CE、ISO 9001/14001 等面向欧洲、俄罗斯及中亚市场的质量与合规认证,另持有英国 UKCA,为经销商与工程商提供经核验、可查证的品质资质。",
     },
     ru: {
       title: "Сертификаты — CE, UKCA, EN 442 и ISO",
       description:
-        "Радиаторы JIUDING соответствуют EN 442, сертифицированные панельные и колончатые модели имеют маркировку CE, испытанные в BSRIA многоколонные модели — UKCA для Великобритании; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
+        "Радиаторы JIUDING соответствуют EN 442, сертифицированные панельные и колончатые модели имеют маркировку CE, компания имеет UKCA для Великобритании; документы доступны по запросу. Подтверждённое качество для партнёров по всему миру.",
     },
     mn: {
       title: "Гэрчилгээ — CE, UKCA, EN 442, ISO",
       description:
-        "JIUDING радиатор нь EN 442-д нийцсэн, гэрчилгээжсэн хавтан болон баганат загварууд CE тэмдэглэгээтэй, BSRIA-д туршигдсан олон баганат загварууд Их Британид UKCA-тай; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
+        "JIUDING радиатор нь EN 442-д нийцсэн, гэрчилгээжсэн хавтан болон баганат загварууд CE тэмдэглэгээтэй, JIUDING нь Их Британид UKCA-тай; баримт бичгийг хүсэлтээр өгнө. Дэлхийн түншүүдэд баталгаажсан чанарын гэрчилгээ.",
     },
     es: {
       title: "Certificaciones — CE, UKCA, EN 442 e ISO",
       description:
-        "Los radiadores JIUDING cumplen con EN 442 y los modelos de panel y columna certificados llevan el marcado CE; los modelos multicolumna ensayados por BSRIA, UKCA para el Reino Unido; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
+        "Los radiadores JIUDING cumplen con EN 442 y los modelos de panel y columna certificados llevan el marcado CE; JIUDING cuenta con UKCA para el Reino Unido; documentación disponible bajo petición. Credenciales de calidad verificadas para socios globales.",
     },
   },
   faq: {
