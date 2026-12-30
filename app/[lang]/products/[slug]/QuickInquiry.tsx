@@ -214,14 +214,17 @@ export default function QuickInquiry({
     }
 
     if (captured) {
-      track("inquiry", { form_location: location });
-      // GA4 key event (success-only, same signal as Umami "inquiry").
-      gaEvent("generate_lead", { form_location: location });
-      try {
-        (
-          window as unknown as { ym?: (id: number, m: string, g: string) => void }
-        ).ym?.(110104115, "reachGoal", "inquiry");
-      } catch {}
+      // track:false = filed as 运输物流, not a lead: no conversion events.
+      if (j.track !== false) {
+        track("inquiry", { form_location: location });
+        // GA4 key event (success-only, same signal as Umami "inquiry").
+        gaEvent("generate_lead", { form_location: location });
+        try {
+          (
+            window as unknown as { ym?: (id: number, m: string, g: string) => void }
+          ).ym?.(110104115, "reachGoal", "inquiry");
+        } catch {}
+      }
       setStatus("success");
       form.reset();
       setCountry(null);

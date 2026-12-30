@@ -149,14 +149,16 @@ export function CollaborateForm({
       return;
     }
 
-    track("inquiry", { form_location: FORM_LOCATION });
-    // Separate Yandex goal: partner leads must NOT count toward the customer
-    // "inquiry" goal that Direct's cost-per-lead is computed from.
-    try {
-      (
-        window as unknown as { ym?: (id: number, m: string, g: string) => void }
-      ).ym?.(110104115, "reachGoal", "partner_inquiry");
-    } catch {}
+    if (r.json.track !== false) {
+      track("inquiry", { form_location: FORM_LOCATION });
+      // Separate Yandex goal: partner leads must NOT count toward the customer
+      // "inquiry" goal that Direct's cost-per-lead is computed from.
+      try {
+        (
+          window as unknown as { ym?: (id: number, m: string, g: string) => void }
+        ).ym?.(110104115, "reachGoal", "partner_inquiry");
+      } catch {}
+    }
     setStatus("success");
     form.reset();
     setCountry(null);

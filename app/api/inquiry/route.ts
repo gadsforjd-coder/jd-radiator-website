@@ -33,6 +33,7 @@ import { COLLAB_TYPES, inquiryErrorMessage, validateInquiry } from "@/lib/inquir
 import { normalizePhone } from "@/lib/phone-normalize";
 import { DedupStore, cleanSubmitKey, ledgerKeyTag } from "@/lib/inquiry-dedup";
 import { signUploadToken, tokenExpiry } from "@/lib/upload-token";
+import { detectLogistics, logisticsLedgerNote, type LogisticsHit } from "@/lib/inquiry-logistics";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
 // channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS, then the after() 通道异常 alert
@@ -701,10 +702,31 @@ async function capture(
   b: InquiryBody,
   startedAt: number,
   failed: { channels?: Record<string, boolean | string> },
+  logistics: LogisticsHit | null = null,
 ): Promise<Captured | null> {
   const now = new Date(startedAt);
   const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const inquiryId = makeInquiryId(now);
+
+  // 运输物流 (珊 2026-12-30): 台账 row only, status 「无效·运输物流」 + the
+  // matched word. No group push, no DM, no email, no 通道异常 alert. The value
+  // never contains 「待发送」, so the resend patrol skips it. The visitor gets
+  // the normal success reply either way (a failed 台账 write is only logged).
+  if (logistics) {
+    const note = logisticsLedgerNote(logistics);
+    const tk = await feishuToken();
+    const rec = tk
+      ? await bitableCreate(tk, { ...bitableFields(b, iso, inquiryId), 通知是否送达: note })
+      : null;
+    console.log(`[inquiry] ${inquiryId} blocked: ${note}${rec ? "" : " (台账 write failed)"}`);
+    return {
+      id: inquiryId,
+      phoneOnly: !b.email && !!b.phone,
+      files: 0, // no upload credential: attachments would go to the group
+      ledger: rec ? 1 : 0,
+      channels: { bitable: rec !== null, blocked: "logistics" },
+    };
+  }
 
   // ── 落库先行 (persist-FIRST) ──────────────────────────────────────────────
   // Before any notification, write the FULL inquiry to the Feishu Bitable 台账.
@@ -845,6 +867,9 @@ export async function POST(request: Request) {
   // plain capture (old clients keep working).
   const key = cleanSubmitKey(b.submit_key);
   b.submit_key = key;
+  // 运输物流 filter (lib/inquiry-logistics.ts). Deterministic on the body, so a
+  // retry of a blocked submission is blocked again.
+  const logistics = detectLogistics(b);
   const isRetry = Number(b.submit_attempt) > 1;
   const failed: { channels?: Record<string, boolean | string> } = {};
   let result: Captured | null;
@@ -859,12 +884,12 @@ export async function POST(request: Request) {
           return found;
         }
       }
-      return capture(b, startedAt, failed);
+      return capture(b, startedAt, failed, logistics);
     });
     result = r.value;
     dup = dup || r.dup;
   } else {
-    result = await capture(b, startedAt, failed);
+    result = await capture(b, startedAt, failed, logistics);
   }
 
   // A duplicate or an all-channels failure (our outage) is not counted.
@@ -876,7 +901,10 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
-  const token = uploadToken(result);
+  // Blocked: no upload credential (a retry may have found the row with its
+  // declared attachment count) and no conversion tracking on the client, so
+  // ad goals and the daily inquiry count only see real leads.
+  const token = logistics ? null : uploadToken(result);
   return Response.json(
     {
       ok: true,
@@ -884,6 +912,7 @@ export async function POST(request: Request) {
       phoneOnly: result.phoneOnly,
       channels: result.channels,
       ...(dup ? { duplicate: true } : {}),
+      ...(logistics ? { track: false } : {}),
       ...(token ? { uploadToken: token } : {}),
     },
     { status: 200 },

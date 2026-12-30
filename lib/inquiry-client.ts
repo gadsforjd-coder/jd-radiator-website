@@ -14,6 +14,9 @@ export type InquiryReply = {
   id?: string;
   phoneOnly?: boolean;
   uploadToken?: string;
+  // false when the server filed the submission as 运输物流 (not a lead): the
+  // form still shows success, but fires no inquiry / ad-conversion events.
+  track?: boolean;
 };
 
 export async function postInquiry(

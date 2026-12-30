@@ -341,17 +341,20 @@ export function ContactForm({
     }
 
     // Track a custom "inquiry" event in Umami — now fires ONLY on real capture,
-    // so the daily report count reflects genuinely-received leads.
-    try {
-      (window as unknown as { umami?: { track: (n: string) => void } }).umami?.track("inquiry");
-    } catch {}
-    // GA4 key event (success-only, same signal as Umami "inquiry").
-    gaEvent("generate_lead", { form_location: "contact_page" });
-    try {
-      // Mirror the same success-only signal to Yandex Metrica (counter in app/layout.tsx)
-      // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.
-      (window as unknown as { ym?: (id: number, m: string, g: string) => void }).ym?.(110104115, "reachGoal", "inquiry");
-    } catch {}
+    // so the daily report count reflects genuinely-received leads. Skipped when
+    // the server filed it as 运输物流 (track:false) — not a lead.
+    if (j.track !== false) {
+      try {
+        (window as unknown as { umami?: { track: (n: string) => void } }).umami?.track("inquiry");
+      } catch {}
+      // GA4 key event (success-only, same signal as Umami "inquiry").
+      gaEvent("generate_lead", { form_location: "contact_page" });
+      try {
+        // Mirror the same success-only signal to Yandex Metrica (counter in app/layout.tsx)
+        // as a JS-event goal, so Direct campaign CPL uses real captures, not raw submits.
+        (window as unknown as { ym?: (id: number, m: string, g: string) => void }).ym?.(110104115, "reachGoal", "inquiry");
+      } catch {}
+    }
 
     // The message itself is captured: show success NOW, attachments or not.
     // Files upload afterwards and the success screen reports their outcome.
