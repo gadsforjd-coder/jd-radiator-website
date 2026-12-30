@@ -158,3 +158,22 @@ test("cargo pitches still block (price words or our product addressed to us)", (
     assert.equal(classifyLogistics(b)?.action, "block", JSON.stringify(b));
   }
 });
+
+// 店小二 round 3: buyers say "your products" all the time; only a transport
+// verb right before it marks a carrier pitch.
+test("buyers naming 'your' products are NOT blocked; carriers shipping them are", () => {
+  for (const b of [
+    { company: "Kaz Logistics", message: "Interested in your towel rails for our hotel project" },
+    { company: "X Cargo", message: "интересуют ваши радиаторы" },
+    { company: "某某物流", message: "对贵司的暖气片很感兴趣" },
+  ]) {
+    assert.notEqual(classifyLogistics(b)?.action, "block", JSON.stringify(b));
+  }
+  for (const b of [
+    { company: "X Cargo", message: "We can ship your radiators to Almaty" },
+    { company: "X Cargo", message: "Доставим ваши радиаторы в Москву" },
+    { company: "某某物流", message: "可以运输贵司的暖气片到莫斯科" },
+  ]) {
+    assert.equal(classifyLogistics(b)?.action, "block", JSON.stringify(b));
+  }
+});

@@ -113,15 +113,24 @@ const BUY_PATTERNS: RegExp[] = [
   /нужн(?![^.,;:!?。，；：！？]{0,25}(?:доставк|перевоз|логисти|карго|груз))/i,
 ];
 
-// Our products. A product addressed to US ("your radiators", «ваши радиаторы»,
-// 贵司的暖气片) is how a carrier pitches shipping them, so it does not count.
+// Our products. A product of OURS right after a transport verb in the same
+// clause ("we can ship your radiators", «доставим ваши радиаторы», 运输贵司的
+// 暖气片) is a carrier pitching to move them, so it does not count; "interested
+// in your towel rails" / «интересуют ваши радиаторы» does (店小二 round 3).
 const PRODUCT_RE =
   /暖气片|散热器|毛巾架|radiators?\b|towel[\s-]*(?:rails?|warmers?)\b|радиатор|полотенцесушител/i;
-const ADDRESSED_PRODUCT_RE =
-  /(?:\b(?:your|you)\s+(?:\S+\s+){0,2}?(?:radiators?|towel)|ваш\S*\s+(?:\S+\s+){0,2}?(?:радиатор|полотенцесушител)|(?:贵司|贵公司|你们|您们|您)的?[^\s。，；！？,.;!?]{0,4}?(?:暖气片|散热器|毛巾架))/i;
+const NP = "[^.,;:!?。，；：！？\\s]+"; // one word, same clause
+const ADDRESSED_PRODUCT_RE = new RegExp(
+  [
+    `\\b(?:ship|shipping|deliver|delivering|transport|transporting|carry|move|haul)\\s+(?:${NP}\\s+){0,2}?(?:your|you)\\s+(?:${NP}\\s+){0,2}?(?:radiators?|towel)`,
+    `(?:достав|перевез|перевоз|отправ|транспортир)\\S*\\s+(?:${NP}\\s+){0,2}?ваш\\S*\\s+(?:${NP}\\s+){0,2}?(?:радиатор|полотенцесушител)`,
+    `(?:运输|发运|承运|运送|配送|托运)[^\\s。，；！？,.;!?]{0,3}?(?:贵司|贵公司|你们|您们|您)的?[^\\s。，；！？,.;!?]{0,4}?(?:暖气片|散热器|毛巾架)`,
+  ].join("|"),
+  "giu",
+);
 
 export function mentionsProduct(message: string): boolean {
-  return PRODUCT_RE.test(message.replace(new RegExp(ADDRESSED_PRODUCT_RE.source, "gi"), " "));
+  return PRODUCT_RE.test(message.replace(ADDRESSED_PRODUCT_RE, " "));
 }
 
 export function hasPurchaseIntent(message: string): boolean {
