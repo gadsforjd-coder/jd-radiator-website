@@ -85,8 +85,9 @@ const MSG_PATTERNS: RegExp[] = [
   new RegExp(`(?:предлагаем|оказываем|предоставляем)\\s+(?:${W}\\s+){0,2}?услуг\\S*\\s+(?:${W}\\s+){0,2}?${RU_BIZ}`, "iu"),
 ];
 
-function firstIdTerm(s: string): string | null {
-  if (!s) return null;
+function firstIdTerm(raw: string): string | null {
+  if (!raw) return null;
+  const s = stripLogisticsPark(raw);
   for (const { term, re } of ID_TERMS) if (re.test(s)) return term;
   return null;
 }
@@ -94,7 +95,7 @@ function firstIdTerm(s: string): string | null {
 // Purchase intent (店小二 2026-12-30). 「代理」 preceded by a transport word
 // (货运代理 / 物流代理 / 运输代理 / 报关代理) is the logistics service itself,
 // not a dealer enquiry, so it does not count.
-const INTENT_PATTERNS: RegExp[] = [
+const PRICE_PATTERNS: RegExp[] = [
   /报价|价格|价单|询价|采购|经销|起订/,
   /(?<!货运|物流|运输|报关)代理/,
   /\bMOQ\b/i,
@@ -102,13 +103,45 @@ const INTENT_PATTERNS: RegExp[] = [
   /цен|прайс|закуп|дилер|дистрибьют|оптом|заказ/i,
 ];
 
+// Asking to buy (店小二 2026-12-30, round 2). 「нужн」 followed in the same
+// clause by a transport word ("нужна доставка груза") is a cargo pitch, not a
+// buyer, so it does not count.
+const BUY_PATTERNS: RegExp[] = [
+  /多少钱|购买|订购|订货|批发|求购|想买/,
+  /\b(?:buy|how\s+much|how\s+many\s+pcs)\b/i,
+  /купить|покуп|сколько\s+стоит/i,
+  /нужн(?![^.,;:!?。，；：！？]{0,25}(?:доставк|перевоз|логисти|карго|груз))/i,
+];
+
+// Our products. A product addressed to US ("your radiators", «ваши радиаторы»,
+// 贵司的暖气片) is how a carrier pitches shipping them, so it does not count.
+const PRODUCT_RE =
+  /暖气片|散热器|毛巾架|radiators?\b|towel[\s-]*(?:rails?|warmers?)\b|радиатор|полотенцесушител/i;
+const ADDRESSED_PRODUCT_RE =
+  /(?:\b(?:your|you)\s+(?:\S+\s+){0,2}?(?:radiators?|towel)|ваш\S*\s+(?:\S+\s+){0,2}?(?:радиатор|полотенцесушител)|(?:贵司|贵公司|你们|您们|您)的?[^\s。，；！？,.;!?]{0,4}?(?:暖气片|散热器|毛巾架))/i;
+
+export function mentionsProduct(message: string): boolean {
+  return PRODUCT_RE.test(message.replace(new RegExp(ADDRESSED_PRODUCT_RE.source, "gi"), " "));
+}
+
 export function hasPurchaseIntent(message: string): boolean {
-  return INTENT_PATTERNS.some((re) => re.test(message));
+  return (
+    PRICE_PATTERNS.some((re) => re.test(message)) ||
+    BUY_PATTERNS.some((re) => re.test(message)) ||
+    mentionsProduct(message)
+  );
+}
+
+// 「物流园(区)」 is a logistics-park project (an engineering buyer), not a
+// carrier — drop it before any logistics matching (店小二 2026-12-30).
+function stripLogisticsPark(s: string): string {
+  return s.replace(/物流园/g, "园");
 }
 
 function messageHit(message: string): LogisticsHit | null {
+  const text = stripLogisticsPark(message);
   for (const re of MSG_PATTERNS) {
-    const m = message.match(re);
+    const m = text.match(re);
     if (m) return { field: "留言", term: m[0].trim().slice(0, 60) };
   }
   return null;
@@ -136,10 +169,13 @@ export function classifyLogistics(b: {
       ? { field: "邮箱", term: e }
       : null;
 
+  // Message itself introduces a logistics business / pitches its services:
+  // blocks, unless it also names our product (a carrier buying radiators for
+  // its warehouse) — price words alone ("best price") never relax it.
   const msg = messageHit(message);
-  if (idHit && !hasPurchaseIntent(message)) return { action: "block", hit: idHit };
-  if (msg) return { action: "block", hit: msg };
-  if (idHit) return { action: "suspect", hit: idHit };
+  if (msg) return mentionsProduct(message) ? { action: "suspect", hit: msg } : { action: "block", hit: msg };
+  // Company / email hit: blocks only without any purchase intent.
+  if (idHit) return hasPurchaseIntent(message) ? { action: "suspect", hit: idHit } : { action: "block", hit: idHit };
   return null;
 }
 

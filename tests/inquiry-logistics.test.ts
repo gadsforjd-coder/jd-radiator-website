@@ -128,3 +128,33 @@ test("a logistics pitch mentioning price still blocks; 货运代理 is not deale
   assert.equal(hasPurchaseIntent("提供中俄货运代理"), false);
   assert.equal(hasPurchaseIntent("想做你们哈萨克斯坦代理"), true);
 });
+
+// 店小二 2026-12-30 round 2: logistics firms buying radiators must never block.
+test("logistics firms buying our products are NOT blocked", () => {
+  const cases: Record<string, string>[] = [
+    { company: "天津XX物流有限公司", message: "我们仓库需要暖气片200组，多少钱" },
+    { company: "ABC Logistics LLP", message: "We need 300 panel radiators for our new warehouse, how much?" },
+    { company: "ТОО Карго Сервис", message: "Нужны радиаторы 22 тип 500 шт, сколько стоит?" },
+    { company: "", message: "Мы логистическая компания, интересует покупка радиаторов для склада" },
+    { company: "", message: "我们是做物流园区项目的，需要暖气片" },
+  ];
+  for (const b of cases) {
+    assert.notEqual(classifyLogistics(b)?.action, "block", JSON.stringify(b));
+  }
+  // 物流园 alone (no product word) is not a carrier either
+  assert.equal(detectLogistics({ message: "我们是做物流园区项目的" }), null);
+  assert.equal(detectLogistics({ company: "天津某物流园管理有限公司" }), null);
+});
+
+test("cargo pitches still block (price words or our product addressed to us)", () => {
+  const pitches: Record<string, string>[] = [
+    { message: "We offer cargo services from China to Russia, best price" },
+    { message: "Мы карго компания, доставим ваши радиаторы в Москву" },
+    { message: "We are a freight forwarder, we can ship your radiators to Almaty" },
+    { company: "N1118 Cargo", message: "Если вам нужна доставка грузов из Китая — пишите" },
+    { company: "N1118 Cargo", message: "Здравствуйте! Можем организовать доставку ваших образцов из Китая в Россию." },
+  ];
+  for (const b of pitches) {
+    assert.equal(classifyLogistics(b)?.action, "block", JSON.stringify(b));
+  }
+});
