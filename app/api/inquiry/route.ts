@@ -33,7 +33,12 @@ import { COLLAB_TYPES, inquiryErrorMessage, validateInquiry } from "@/lib/inquir
 import { normalizePhone } from "@/lib/phone-normalize";
 import { DedupStore, cleanSubmitKey, ledgerKeyTag } from "@/lib/inquiry-dedup";
 import { signUploadToken, tokenExpiry } from "@/lib/upload-token";
-import { detectLogistics, logisticsLedgerNote, type LogisticsHit } from "@/lib/inquiry-logistics";
+import {
+  classifyLogistics,
+  logisticsLedgerNote,
+  LOGISTICS_SUSPECT_NOTE,
+  type LogisticsHit,
+} from "@/lib/inquiry-logistics";
 
 // Worst case with every upstream timing out: token + 台账 create + parallel
 // channels + 台账 update ≈ 4 × EXT_TIMEOUT_MS, then the after() 通道异常 alert
@@ -703,6 +708,7 @@ async function capture(
   startedAt: number,
   failed: { channels?: Record<string, boolean | string> },
   logistics: LogisticsHit | null = null,
+  suspect: LogisticsHit | null = null,
 ): Promise<Captured | null> {
   const now = new Date(startedAt);
   const iso = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
@@ -768,7 +774,13 @@ async function capture(
   const summary =
     (groupOk ? "" : "待发送 · ") +
     `飞书${groupOk ? "✓" : "✗"} / 邮件${emailOk ? "✓" : "✗"}` +
-    (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "");
+    (dm.total > 0 ? ` / 私信${dm.sent}/${dm.total}` : "") +
+    // Logistics-named sender WITH purchase intent: pushed as usual, flagged
+    // for review (店小二 2026-12-30). Keeps any 「待发送」 prefix intact.
+    (suspect
+      ? ` · ${LOGISTICS_SUSPECT_NOTE}${groupOk ? "，已推送" : ""}（${suspect.field}「${suspect.term}」）`
+      : "");
+  if (suspect) console.log(`[inquiry] ${inquiryId} suspect logistics, pushed: ${suspect.field}「${suspect.term}」`);
   let updateOk = false;
   if (bitableRecordId && token) {
     updateOk = await bitableUpdateDelivery(token, bitableRecordId, summary);
@@ -869,7 +881,9 @@ export async function POST(request: Request) {
   b.submit_key = key;
   // 运输物流 filter (lib/inquiry-logistics.ts). Deterministic on the body, so a
   // retry of a blocked submission is blocked again.
-  const logistics = detectLogistics(b);
+  const verdict = classifyLogistics(b);
+  const logistics = verdict?.action === "block" ? verdict.hit : null;
+  const suspect = verdict?.action === "suspect" ? verdict.hit : null;
   const isRetry = Number(b.submit_attempt) > 1;
   const failed: { channels?: Record<string, boolean | string> } = {};
   let result: Captured | null;
@@ -884,12 +898,12 @@ export async function POST(request: Request) {
           return found;
         }
       }
-      return capture(b, startedAt, failed, logistics);
+      return capture(b, startedAt, failed, logistics, suspect);
     });
     result = r.value;
     dup = dup || r.dup;
   } else {
-    result = await capture(b, startedAt, failed, logistics);
+    result = await capture(b, startedAt, failed, logistics, suspect);
   }
 
   // A duplicate or an all-channels failure (our outage) is not counted.

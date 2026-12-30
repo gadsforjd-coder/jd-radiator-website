@@ -12,6 +12,12 @@
 // A buyer merely asking about freight ("quote CIF Almaty, shipping by rail",
 // "海运多少钱", "стоимость доставки") never matches. Anything uncertain is NOT
 // blocked — 宁可漏拦不误拦.
+//
+// Relaxation (店小二 2026-12-30): a company-name / email hit blocks only when
+// the message shows NO purchase intent (报价/price/цена…). With intent the lead
+// is pushed as usual and the 台账 notes 「疑似物流·有询价，已推送」 — real
+// Central-Asian distributors are often named "XX Trade & Logistics LLP". A
+// message that itself introduces a logistics business still blocks.
 
 export type LogisticsHit = {
   field: "公司名" | "邮箱" | "留言";
@@ -63,6 +69,9 @@ const MSG_PATTERNS: RegExp[] = [
   // we offer / provide / specialize in … (≤4 words) … freight forwarding services
   new RegExp(`\\bwe\\s+(?:can\\s+)?(?:offer|provide|specialize\\s+in|specialise\\s+in)(?:\\s+${W}){0,4}?\\s+${EN_SVC}\\b`, "i"),
   // 我们是/我司是/本公司是/我们专业/我们专注 … (同一分句) 物流/货运/货代/专线
+  // 我们/我司/本公司(是)(专门/主要)做/跑 … 运输/物流/货运/货代 — N1118 原文
+  // 「我们是做运输的，专跑俄罗斯」 (店小二 2026-12-30; works with the company blank)
+  new RegExp(`(?:我们|我司|本公司)(?:是)?(?:专门|主要|专业)?(?:做|跑)[^\\s。，；！？,.;!?]{0,4}?(?:运输|物流|货运|货代)`),
   new RegExp(`(?:我们是|我司是|本公司是|我们专业|我们专注|我司专业|我司专注|本公司专业|本公司专注|我司主营|本公司主营)[^\\s。，；！？,.;!?]{0,15}?${ZH_BIZ}`),
   // 提供…物流/货运/货代服务
   new RegExp(`提供[^\\s。，；！？,.;!?]{0,12}?${ZH_BIZ}[^\\s。，；！？,.;!?]{0,4}?服务`),
@@ -82,26 +91,66 @@ function firstIdTerm(s: string): string | null {
   return null;
 }
 
-export function detectLogistics(b: {
-  company?: string;
-  email?: string;
-  message?: string;
-}): LogisticsHit | null {
-  const company = (b.company || "").trim();
-  const email = (b.email || "").trim();
-  const message = (b.message || "").trim();
+// Purchase intent (店小二 2026-12-30). 「代理」 preceded by a transport word
+// (货运代理 / 物流代理 / 运输代理 / 报关代理) is the logistics service itself,
+// not a dealer enquiry, so it does not count.
+const INTENT_PATTERNS: RegExp[] = [
+  /报价|价格|价单|询价|采购|经销|起订/,
+  /(?<!货运|物流|运输|报关)代理/,
+  /\bMOQ\b/i,
+  /\b(?:quote|quotation|price|prices|price\s+list|purchase|order|orders|distributor|distributors|dealer|dealers)\b/i,
+  /цен|прайс|закуп|дилер|дистрибьют|оптом|заказ/i,
+];
 
-  const c = firstIdTerm(company);
-  if (c) return { field: "公司名", term: c };
+export function hasPurchaseIntent(message: string): boolean {
+  return INTENT_PATTERNS.some((re) => re.test(message));
+}
 
-  const e = firstIdTerm(email);
-  if (e) return { field: "邮箱", term: e };
-
+function messageHit(message: string): LogisticsHit | null {
   for (const re of MSG_PATTERNS) {
     const m = message.match(re);
     if (m) return { field: "留言", term: m[0].trim().slice(0, 60) };
   }
   return null;
+}
+
+export type LogisticsVerdict =
+  | { action: "block"; hit: LogisticsHit }
+  | { action: "suspect"; hit: LogisticsHit } // pushed as usual, 台账 noted
+  | null;
+
+export function classifyLogistics(b: {
+  company?: string;
+  email?: string;
+  message?: string;
+}): LogisticsVerdict {
+  const company = (b.company || "").trim();
+  const email = (b.email || "").trim();
+  const message = (b.message || "").trim();
+
+  const c = firstIdTerm(company);
+  const e = c ? null : firstIdTerm(email);
+  const idHit: LogisticsHit | null = c
+    ? { field: "公司名", term: c }
+    : e
+      ? { field: "邮箱", term: e }
+      : null;
+
+  const msg = messageHit(message);
+  if (idHit && !hasPurchaseIntent(message)) return { action: "block", hit: idHit };
+  if (msg) return { action: "block", hit: msg };
+  if (idHit) return { action: "suspect", hit: idHit };
+  return null;
+}
+
+// Blocking hit only (null for a suspect that is pushed as usual).
+export function detectLogistics(b: {
+  company?: string;
+  email?: string;
+  message?: string;
+}): LogisticsHit | null {
+  const v = classifyLogistics(b);
+  return v?.action === "block" ? v.hit : null;
 }
 
 // The 台账 「通知是否送达」 value for a blocked lead. Never contains 「待发送」,
@@ -112,3 +161,6 @@ export const LOGISTICS_STATUS = "无效·运输物流";
 export function logisticsLedgerNote(hit: LogisticsHit): string {
   return `${LOGISTICS_STATUS} · 命中${hit.field}「${hit.term}」`;
 }
+
+// Appended to the normal delivery summary for a suspect that was pushed.
+export const LOGISTICS_SUSPECT_NOTE = "疑似物流·有询价";

@@ -1,7 +1,7 @@
 // 运输物流 filter (珊 2026-12-30). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectLogistics, logisticsLedgerNote, LOGISTICS_STATUS } from "../lib/inquiry-logistics.ts";
+import { classifyLogistics, detectLogistics, hasPurchaseIntent, logisticsLedgerNote, LOGISTICS_STATUS } from "../lib/inquiry-logistics.ts";
 
 // INQ-20261230-030833-6B — must be blocked.
 test("N1118 Cargo (INQ-20261230-030833-6B) is blocked on the company name", () => {
@@ -78,4 +78,53 @@ test("buyer freight questions are NOT blocked", () => {
 test("empty / missing fields → not blocked", () => {
   assert.equal(detectLogistics({}), null);
   assert.equal(detectLogistics({ company: "  ", email: "", message: "" }), null);
+});
+
+// 店小二 2026-12-30: company/email hit + purchase intent → pushed, 台账 noted.
+test("logistics-named distributor asking for a price list is NOT blocked (suspect)", () => {
+  const b = {
+    company: "Altyn Trade & Logistics LLP",
+    email: "buyer@altyn.kz",
+    message: "Please send price list for 22K radiators",
+  };
+  assert.equal(detectLogistics(b), null);
+  assert.deepEqual(classifyLogistics(b), {
+    action: "suspect",
+    hit: { field: "公司名", term: "logistics" },
+  });
+  // email-only hit with intent, Chinese and Russian intent words
+  for (const [email, message] of [
+    ["sales@asia-logistic.ru", "Интересует прайс на панельные радиаторы"],
+    ["ops@xx-cargo.cn", "请报价22型600x1000，起订量多少"],
+    ["info@kz-freight.kz", "We are distributor, MOQ for 33 type?"],
+  ]) {
+    assert.equal(classifyLogistics({ email, message })?.action, "suspect", message);
+  }
+});
+
+test("N1118 message (no intent words) is still blocked on the company name", () => {
+  const msg = "Здравствуйте! Можем организовать доставку ваших образцов из Китая в Россию.";
+  assert.equal(hasPurchaseIntent(msg), false);
+  assert.equal(classifyLogistics({ company: "N1118 Cargo", message: msg })?.action, "block");
+});
+
+test("N1118 original Chinese wording blocks with the company left blank", () => {
+  const hit = detectLogistics({ company: "", email: "a@gmail.com", message: "我们是做运输的，专跑俄罗斯" });
+  assert.equal(hit?.field, "留言");
+  for (const message of ["我司做物流，中俄专线", "本公司是跑货运的", "我们专门做货代"]) {
+    assert.equal(detectLogistics({ message })?.field, "留言", message);
+  }
+  // buyers: different clause / not a self-introduction
+  for (const message of ["我们是做暖通工程的，运输怎么安排？", "我们做进口，物流自己安排"]) {
+    assert.equal(detectLogistics({ message }), null, message);
+  }
+});
+
+test("a logistics pitch mentioning price still blocks; 货运代理 is not dealer intent", () => {
+  assert.equal(
+    classifyLogistics({ company: "Silk Road Logistics", message: "We are a logistics company, best price to Moscow" })?.action,
+    "block",
+  );
+  assert.equal(hasPurchaseIntent("提供中俄货运代理"), false);
+  assert.equal(hasPurchaseIntent("想做你们哈萨克斯坦代理"), true);
 });
