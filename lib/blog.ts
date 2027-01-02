@@ -10002,6 +10002,68 @@ export const blogPosts: BlogPost[] = [
       }
     }
   },
+  {
+    slug: "radiator-valve-balancing-guide-for-buyers",
+    date: "2027-01-02",
+    content: {
+      en: {
+        title: "Radiator Valves and Balancing: What Project Buyers Should Specify",
+        excerpt: "A radiator can be correctly sized and still heat unevenly when valves and water flow are not specified together. This practical guide helps project buyers brief the factory and installer.",
+        body: [
+          "Radiator performance depends on the whole circuit. A panel radiator may have the right dimensions and output on paper, yet rooms can heat unevenly when valve type, connection layout and water flow are left open to interpretation.",
+          "At order stage, specify the connection position, thread size, centre distance and whether the system uses thermostatic radiator valves. Confirm that the chosen valve body fits the radiator connection and the pipework shown on the project drawings.",
+          "Balancing is completed on site by adjusting lockshield valves or presetting valve inserts so each circuit receives the flow it needs. A radiator near the heat source often needs more resistance than one at the end of a branch. The factory can supply a clear connection schedule, while the installer sets the final flow.",
+          "Ask for one schedule covering radiator model, height, length, type, connection side, valve arrangement and room reference. Keeping those fields together makes later checks easier and reduces the chance of a correct radiator being installed with the wrong connection set.",
+          "For project buyers in Europe, Russia and Central Asia, request the product data, installation instructions and applicable compliance documents with the quotation. A family-run manufacturer since 2002 can help review the specification before production, but system design and commissioning remain project responsibilities."
+        ]
+      },
+      ru: {
+        title: "Радиаторные клапаны и балансировка: что указать в заказе для проекта",
+        excerpt: "Даже правильно подобранный радиатор может нагреваться неравномерно, если клапаны и расход воды не согласованы. Разбираем, что указать заводу и монтажнику.",
+        body: [
+          "Работа радиатора зависит от всей системы. Панельный радиатор может иметь правильные размеры и расчётную мощность, но комнаты будут прогреваться неравномерно, если тип клапана, схема подключения и расход воды не указаны заранее.",
+          "При заказе укажите место подключения, размер резьбы, межосевое расстояние и использование термостатических клапанов. Проверьте, что корпус клапана подходит к подключению радиатора и трубам по проекту.",
+          "Балансировку выполняют на объекте с помощью настроечных клапанов или предварительной настройки вставок. Радиатор рядом с источником тепла часто требует большего сопротивления, чем радиатор в конце ветви. Завод может подготовить понятную схему подключений, а окончательный расход настраивает монтажник.",
+          "Запросите одну таблицу с моделью, высотой, длиной, типом, стороной подключения, комплектом клапанов и помещением. Так проще проверить заказ и избежать установки правильного радиатора с неподходящим комплектом.",
+          "Для проектов в Европе, России и Центральной Азии запросите технические данные, инструкции и применимые документы вместе с предложением. Производитель, работающий семейной компанией с 2002 года, может проверить спецификацию до запуска в производство, но проектирование и наладка системы остаются задачами проекта."
+        ]
+      },
+      mn: {
+        title: "Радиаторын хавхлага ба системийн баланс: захиалгад юуг тодорхой бичих вэ",
+        excerpt: "Хэмжээ зөв сонгосон радиатор ч хавхлага болон усны зарцуулалт тохироогүй бол жигд халахгүй. Үйлдвэр, угсрагчид өгөх үндсэн мэдээллийг тайлбарлая.",
+        body: [
+          "Радиаторын ажиллагаа бүхэл системээс хамаарна. Самбар радиаторын хэмжээ, тооцооны чадал зөв байсан ч хавхлагын төрөл, холболтын байрлал, усны зарцуулалтыг урьдчилан тохироогүй бол өрөөнүүд жигд халахгүй.",
+          "Захиалгадаа холболтын байрлал, резьбаны хэмжээ, тэнхлэг хоорондын зай болон термостатик хавхлага хэрэглэх эсэхийг бичнэ. Хавхлагын их бие радиаторын холболт болон зурагт заасан хоолойд тохирохыг шалгана.",
+          "Баланс тохируулгыг объект дээр тохируулах хавхлага эсвэл хавхлагын урьдчилсан тохиргоогоор хийдэг. Дулааны эх үүсвэрт ойр радиатор нь салааны төгсгөлд байгаа радиатораас илүү эсэргүүцэл шаардаж болно. Үйлдвэр холболтын хүснэгт гаргаж, эцсийн зарцуулалтыг угсрагч тохируулна.",
+          "Модель, өндөр, урт, төрөл, холболтын тал, хавхлагын иж бүрдэл, өрөөний дугаарыг нэг хүснэгтэд оруулахыг хүс. Ингэснээр захиалга шалгах, буруу иж бүрдэлтэй радиатор угсрах эрсдэлийг багасгана.",
+          "Европ, Орос болон Төв Азийн төслүүдэд техникийн мэдээлэл, угсралтын заавар, шаардлагатай нийцлийн баримтыг үнийн саналтай хамт хүс. 2002 оноос хойш гэр бүлийн үйлдвэрээр ажиллаж буй үйлдвэрлэгч үйлдвэрлэл эхлэхээс өмнө үзүүлэлтийг шалгаж чадна, харин системийн зураг төсөл, тохируулга нь төслийн хариуцлага хэвээр байна."
+        ]
+      },
+      es: {
+        title: "Válvulas y equilibrado de radiadores: qué deben especificar los compradores de proyectos",
+        excerpt: "Un radiador bien dimensionado puede calentar de forma irregular si las válvulas y el caudal no se especifican juntos. Esta guía ayuda a preparar el pedido y la instalación.",
+        body: [
+          "El rendimiento del radiador depende de todo el circuito. Un radiador de panel puede tener las dimensiones y la potencia correctas, pero las habitaciones se calentarán de forma desigual si no se definen antes la válvula, la conexión y el caudal.",
+          "En el pedido indique la posición de conexión, el tamaño de rosca, la distancia entre ejes y si el sistema utiliza válvulas termostáticas. Confirme que el cuerpo de la válvula sea compatible con el radiador y las tuberías de los planos.",
+          "El equilibrado se realiza en la obra ajustando las válvulas de retorno o los insertos preajustables. Un radiador cerca de la fuente de calor suele necesitar más resistencia que uno situado al final de una rama. La fábrica puede preparar un esquema claro, mientras el instalador ajusta el caudal final.",
+          "Solicite una tabla con modelo, altura, longitud, tipo, lado de conexión, conjunto de válvulas y referencia de la habitación. Mantener estos datos juntos facilita la revisión y evita instalar un radiador correcto con un conjunto de conexión incorrecto.",
+          "Para proyectos en Europa, Rusia y Asia Central, solicite los datos técnicos, las instrucciones y los documentos de conformidad aplicables junto con la oferta. Un fabricante familiar desde 2002 puede revisar la especificación antes de producir, pero el diseño y la puesta en marcha corresponden al proyecto."
+        ]
+      },
+      zh: {
+        title: "暖气片阀门和水力平衡：工程采购要在订单里写清什么",
+        excerpt: "暖气片尺寸选对了，如果阀门和水流量没有一起确定，房间仍可能冷热不均。这篇文章列出工程采购和安装前要核对的内容。",
+        body: [
+          "暖气片的效果取决于整套系统。板式暖气片的尺寸和散热量算对了，如果阀门类型、接管方式和水流量没有提前说清，房间还是可能出现冷热不均。",
+          "下单时要写明接管位置、螺纹尺寸、中心距，以及系统是否使用温控阀。还要确认阀体能和暖气片接口、项目图纸中的管路匹配。",
+          "水力平衡通常在现场通过调节回水锁闭阀或预设阀芯完成，让每个回路得到合适的流量。靠近热源的暖气片，往往需要比支路末端的暖气片更大的阻力。工厂可以提供清晰的接管表，最终流量由安装人员调试。",
+          "建议让供应商提供一张完整表格，包含型号、高度、长度、类型、接管侧、阀门配置和房间编号。信息集中在一起，后续核对更方便，也能减少暖气片正确但接管套件配错的情况。",
+          "面向欧洲、俄罗斯和中亚的项目采购，可以把产品资料、安装说明和适用的合规文件一起纳入报价资料。2002 年起经营的家族工厂可以在生产前协助复核规格，但系统设计和现场调试仍由项目负责。"
+        ]
+      }
+    }
+  },
+
 ];
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
